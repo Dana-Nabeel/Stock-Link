@@ -1,0 +1,383 @@
+# Specification: StockLink · Version 1.0
+
+> **Governance Foundation Document 02:** Formal User Stories & Gherkin Acceptance Criteria.
+> Iteration 1 covers the Green-priority use cases of the FYP report (section 3.2.6) plus registration (U2, U3),
+> account deactivation (U34) and category management (U36), moved up by the project owner on 2026-12-18.
+> Approved stories are never edited: deprecate and replace instead.
+
+---
+
+## 1. Goal
+
+Replace WhatsApp and phone ordering between Gaza retail stores and their suppliers with one web platform where only
+approved businesses trade, store owners order from several suppliers in one cart, and every order moves through a
+documented, timestamped status pipeline. Fulfilment is pickup: the store owner collects the goods from the supplier.
+
+---
+
+## 2. Roles & Permissions
+
+| Role                     | Permissions                                                                                                                         |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Store Owner**          | Browse approved, active suppliers and their available products; manage own cart; submit orders; see own orders and notifications.   |
+| **Supplier**             | Manage own products; see orders addressed to them; change the status of those orders; see own notifications.                       |
+| **System Administrator** | Approve or reject registrations; deactivate and reactivate supplier and store accounts; manage categories; see own notifications.   |
+| **Visitor**              | View the landing page, submit a registration request, use a re-application link, log in. No access to catalogs, orders or prices. |
+
+Public API routes (no token): registration, re-application, login. Every other API route requires a Sanctum token;
+a request without a valid token gets HTTP 401 `Unauthenticated`.
+
+---
+
+## 3. Scope (MoSCoW)
+
+- **Must Have (iteration 1):** registration (U2, U3), login and role-based access (U4, U31), registration approval
+  (U32, U33), account deactivation (U34), category management (U36), product catalog (U6, U7), supplier directory and
+  catalog browsing (U17, U18), cart (U20, U21), order submission (U22), supplier order dashboard and status updates
+  (U12, U13), automatic expiry of pending orders after 72 hours, order history and timeline (U23), real-time
+  notifications (U38).
+- **Should Have (iteration 2):** bulk price update (U10), price lock (U11), product search (U19), order cancellation by
+  the store (U24), PDF invoice (U25), AI recommendations (U26), analytics (U14, U27, U35), favorite suppliers (U28).
+- **Could Have:** password reset (U5), profile updates (U15, U29), logout (U16, U30, U37).
+- **Won't Have (v1):** native mobile apps, ERP or accounting integration, GPS delivery tracking, online payments.
+
+---
+
+## 4. User Stories & Acceptance Criteria
+
+### 4.0 Conventions used by every criterion
+
+- **Errors.** Every error body is `{ "code": <code>, "message": <text in the request language>, "details": {...} }`.
+
+  | HTTP | Codes                                                                                                                                       |
+  | :--- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+  | 400  | `IdempotencyKeyRequired`                                                                                                                    |
+  | 401  | `Unauthenticated`, `InvalidCredentials`                                                                                                     |
+  | 403  | `Forbidden` (wrong role), `NotApproved`, `AccountSuspended`, `CannotDeactivateAdmin`                                                        |
+  | 404  | `NotFound` (also for records that exist but belong to someone else)                                                                         |
+  | 409  | `NotPending`, `InvalidTransition`, `InsufficientStock`, `ProductUnavailable`, `CartEmpty`, `CartChanged`, `IdempotencyKeyReused`, `OrderExpired`, `AlreadySuspended`, `AlreadyActive`, `CategoryNameTaken` |
+  | 410  | `LinkExpired`                                                                                                                               |
+  | 422  | `ValidationFailed`, with `details.errors` keyed by field name (missing, blank, wrong format or out-of-range values, including `reason` and `quantity`) |
+  | 423  | `AccountLocked`                                                                                                                             |
+
+- **Blank.** A text is blank when it is empty after removing Unicode whitespace, zero-width characters and the Arabic
+  tatweel (ـ). Stored texts are trimmed the same way.
+- **Ordering.** "Newest first" is `created_at` descending, then `id` descending; "oldest first" is the reverse.
+- **Language.** The request language comes from `Accept-Language` (`ar` by default, or `en`). Names that exist in both
+  languages are returned in the request language.
+- **Notification.** One row in `notifications` for the named user with the named `type` and a `data` object, plus one
+  broadcast of it on that user's private channel. Its text is rendered from `type` and `data` in the reader's language.
+- **Email.** One mail of the named class queued to the named address, and no other mail.
+- **Time.** All times come from an injected clock, so tests set "now" exactly. Dates in reference numbers use the
+  `Asia/Gaza` time zone.
+- **Concurrency.** "Concurrently" means a forced interleaving on two database connections: transaction A does its
+  update and is held open by a test barrier, transaction B starts and blocks, A commits, then B finishes.
+
+### Story 1: Log In With Role-Based Access
+
+**As a** registered supplier, store owner or administrator,  
+**I want to** log in with my email and password,  
+**So that** I reach my own dashboard and only the features of my role.
+
+| ID   | Given                                                                              | When                                                                  | Then                                                                                                       |
+| :--- | :--------------------------------------------------------------------------------- | :-------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| 1.1  | An approved supplier account with status `active`                                  | The correct email and password are submitted                          | HTTP 200 with a new API token and `role = supplier`                                                         |
+| 1.2  | An existing account, and an email that has no account                              | A wrong password is submitted for each                                | Both get `InvalidCredentials` with identical status and body; the password hash check runs in both cases   |
+| 1.3  | An email (with an account, and another without) with 4 consecutive failed logins   | A 5th failed login happens at time T                                  | That request and every login for the email until T + 15 min return `AccountLocked`, for both emails         |
+| 1.4  | An account with 3 consecutive failed logins                                         | The correct password is submitted                                     | Login succeeds and the failed-login count becomes 0                                                        |
+| 1.5  | A supplier or store account whose registration is `pending` or `rejected`          | The correct email and password are submitted                          | `NotApproved` and no token                                                                                 |
+| 1.6  | An approved account whose status is `suspended`                                    | The correct email and password are submitted                          | `AccountSuspended` and no token                                                                            |
+| 1.7  | An email locked at time T                                                          | The correct password is submitted at exactly T + 15 min               | Login succeeds and the failed-login count becomes 0                                                        |
+| 1.8  | An email locked at time T                                                          | Wrong passwords are submitted at T + 5 min and T + 10 min             | Both return `AccountLocked`; the lock still ends at T + 15 min                                             |
+| 1.9  | An email locked at time T                                                          | One wrong password is submitted at T + 15 min                         | `InvalidCredentials` (not locked); the failed-login count is 1 (a new count starts after a lock)           |
+| 1.10 | A logged-in store owner                                                             | The store owner calls a supplier-only endpoint                        | `Forbidden` and no data changes                                                                            |
+| 1.11 | An account registered as `supplier@x.com`                                          | The login email is `" Supplier@X.com "`                               | It is treated as `supplier@x.com` (trimmed, lower-cased) and login succeeds                                 |
+
+---
+
+### Story 2: Approve or Reject a Registration
+
+**As a** system administrator,  
+**I want to** review pending supplier and store registrations and approve or reject them,  
+**So that** only reviewed businesses trade on StockLink.
+
+| ID  | Given                                                                     | When                                                       | Then                                                                                                                     |
+| :-- | :------------------------------------------------------------------------ | :--------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| 2.1 | Pending registrations: two stores and two suppliers, plus one approved    | The administrator opens the pending queue                  | Exactly the four pending ones, oldest first, each with role, business name and license number (empty for a store that gave none) |
+| 2.2 | A pending supplier registration                                           | The administrator approves it                              | Approval status `approved`; the supplier can log in (1.1); an `ApprovalEmail` is sent whose rendered parts do not contain the registration password |
+| 2.3 | A pending store registration                                              | The administrator rejects it with a blank reason           | `ValidationFailed` with error key `reason`; the status stays `pending`; no email                                        |
+| 2.4 | A pending store registration                                              | The administrator rejects it with a reason                 | Approval status `rejected`; the reason is stored; a `RejectionEmail` containing the reason is sent                      |
+| 2.5 | A registration that is `approved` or `rejected`                           | The administrator tries to approve or reject it            | `NotPending` and nothing changes                                                                                         |
+| 2.6 | A logged-in supplier                                                      | The supplier calls the approve endpoint                    | `Forbidden`                                                                                                              |
+
+---
+
+### Story 3: Manage the Product Catalog
+
+**As an** approved supplier,  
+**I want to** add, edit and deactivate products in my catalog,  
+**So that** store owners always see what I can actually sell and at what price.
+
+| ID  | Given                                                     | When                                                                                         | Then                                                                                                        |
+| :-- | :-------------------------------------------------------- | :------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
+| 3.1 | An approved supplier and an active category               | The supplier adds a product with name, that category, unit "carton", price 12.50 and stock 40 | HTTP 201; the product has `is_active = true`, belongs to the supplier and is in the supplier's product list |
+| 3.2 | An approved supplier                                      | The supplier adds a product with price 0, stock −1, a blank name and a 31-character unit     | `ValidationFailed` with error keys exactly `name`, `price`, `stock_quantity`, `unit`; nothing is created     |
+| 3.3 | A category that does not exist or is inactive             | The supplier creates a product with it, or changes a product's category to it                | `ValidationFailed` with error key `category_id`; nothing is saved                                           |
+| 3.4 | A product of the supplier                                 | The supplier changes its price to 15.00                                                      | The supplier's product list returns price 15.00 for it                                                      |
+| 3.5 | A product of the supplier with `is_active = true`         | The supplier deactivates it                                                                  | It stays in the supplier's list with `is_active = false`, is absent from the store-facing catalog (4.2), and adding it to a cart returns `ProductUnavailable` |
+| 3.6 | A product that belongs to another supplier                | The supplier tries to edit or deactivate it                                                  | `NotFound` and the product is unchanged                                                                     |
+
+---
+
+### Story 4: Browse Suppliers and Their Catalogs
+
+**As a** store owner,  
+**I want to** browse the approved suppliers and open a supplier's catalog,  
+**So that** I can choose what to order without calling anyone.
+
+| ID  | Given                                                                                       | When                                          | Then                                                                                                    |
+| :-- | :------------------------------------------------------------------------------------------ | :-------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| 4.1 | Four suppliers: two approved and active, one pending, one approved but suspended            | The store owner opens the supplier directory  | Exactly the two approved, active suppliers, with business name                                          |
+| 4.2 | An approved, active supplier with 5 products with `is_active = true` and 2 with `false`     | The store owner opens that supplier's catalog | Exactly the 5, ordered by name then `id`, each with name, category name, unit and price                 |
+| 4.3 | A supplier that is pending, rejected or suspended                                           | The store owner requests its catalog by id    | `NotFound`                                                                                              |
+| 4.4 | An approved, active supplier with 120 products with `is_active = true`                      | The store owner opens page 1, then page 3     | Page 1 has 50 products and `total = 120`; page 3 has the last 20                                         |
+
+---
+
+### Story 5: Build a Multi-Supplier Cart
+
+**As a** store owner,  
+**I want to** put products from different suppliers in one cart and adjust it,  
+**So that** I prepare all my restocking in one place.
+
+| ID  | Given                                                                                      | When                                                                | Then                                                                                                    |
+| :-- | :----------------------------------------------------------------------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| 5.1 | An empty cart; supplier A sells A1 at 10.00 and A2 at 5.50; supplier B sells B1 at 7.00     | The store owner adds A1 × 2, A2 × 1 and B1 × 3                      | Group A subtotal 25.50, group B subtotal 21.00, grand total 46.50                                       |
+| 5.2 | A product already in the cart with quantity 3                                              | The store owner adds the same product with quantity 2               | One line for it with quantity 5                                                                         |
+| 5.3 | Any available product                                                                      | The store owner adds it with quantity 0, −1 or 1.5                  | `ValidationFailed` with error key `quantity`; the cart is unchanged                                    |
+| 5.4 | A product with `is_active = false`, or whose supplier is not approved and active           | The store owner tries to add it                                     | `ProductUnavailable`; the cart is unchanged                                                             |
+| 5.5 | A product with stock 10, of which quantity 8 is already in the cart                        | The store owner adds 3 more                                         | `InsufficientStock` with `details.stock = 10` and `details.in_cart = 8`; the cart keeps quantity 8       |
+| 5.6 | A cart line with quantity 5 for a product with stock 10                                    | The store owner sets its quantity to 2, then to 11                  | The line becomes 2; the second call returns `InsufficientStock` and the line stays 2                    |
+| 5.7 | A cart with two lines                                                                      | The store owner removes one line                                    | The cart has one line and the totals are recalculated                                                   |
+
+---
+
+### Story 6: Submit Orders From the Cart
+
+**As a** store owner,  
+**I want to** submit my cart once,  
+**So that** each supplier receives its own documented order.
+
+Checks run in this order: idempotency key present → key already used → cart empty → cart changed → create.
+
+| ID   | Given                                                                                    | When                                                                          | Then                                                                                                                                                          |
+| :--- | :--------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 6.1  | A cart with lines of supplier A and supplier B                                           | The store owner submits it with key K and the note "after 10 am"              | HTTP 201; exactly two `pending` orders, one per supplier, each with a distinct reference `SL-YYYYMMDD-NNNNNN`, the note, and only lines of its own supplier |
+| 6.2  | An order submitted with a line at unit price 10.00                                       | The supplier later changes the product price to 12.00                         | The order line keeps unit price 10.00 and the order total does not change                                                                                     |
+| 6.3  | A successful submission                                                                  | It completes                                                                  | The cart is empty; each supplier gets one `order.submitted` notification whose `data.reference` is its order's reference                                      |
+| 6.4  | An empty cart                                                                            | The store owner submits it with a new key                                     | `CartEmpty`; no order is created                                                                                                                              |
+| 6.5  | A submission that succeeded with key K and note N                                        | The same request (key K, note N) is sent again                                | HTTP 200 with the original reference numbers; no new orders                                                                                                   |
+| 6.6  | A submission that succeeded with key K and note N                                        | A request with key K and a different note is sent                             | `IdempotencyKeyReused`; nothing is created                                                                                                                    |
+| 6.7  | Two requests with the same new key K for the same cart                                   | They run concurrently                                                         | Exactly one set of orders is created; both requests return the same reference numbers                                                                         |
+| 6.8  | A non-empty cart                                                                         | The request has no idempotency key                                            | `IdempotencyKeyRequired`; nothing is created                                                                                                                  |
+| 6.9  | A cart line added at price 10.00 whose product now costs 12.00                           | The store owner submits                                                       | `CartChanged` listing that line with `old_price = 10.00` and `new_price = 12.00`; no order; the cart line now shows 12.00; submitting again (same or new key) succeeds at 12.00 |
+| 6.10 | A cart line whose product was deactivated, or whose supplier was suspended, after it was added | The store owner submits                                                 | `CartChanged` listing that line as `unavailable`; the line is removed from the cart; no order                                                                 |
+| 6.11 | A cart line of quantity 5 whose product stock dropped to 3 after it was added            | The store owner submits                                                       | `CartChanged` listing that line as `insufficient_stock` with `stock = 3`; the line keeps quantity 5; no order (the owner fixes it with 5.6 or 5.7)              |
+
+---
+
+### Story 7: Process Incoming Orders
+
+**As a** supplier,  
+**I want to** see the orders addressed to me and move each one through its status pipeline,  
+**So that** the store owner always knows where the order stands.
+
+| ID   | Given                                                                    | When                                                                     | Then                                                                                                                                                          |
+| :--- | :----------------------------------------------------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.1  | Orders addressed to supplier A and to supplier B                         | Supplier A opens the incoming orders list                                | Only supplier A's orders, newest first, each with reference, store business name, status and total                                                           |
+| 7.2  | A `pending` order of 4 units of a product with stock 10                  | The supplier confirms it                                                 | Status `confirmed`; stock 6; one status change (`pending` → `confirmed`, actor = the supplier's user, time = now); the store owner gets an `order.status_changed` notification with `data.reference` |
+| 7.3  | A `confirmed` order                                                      | The supplier marks it ready                                              | Status `ready`, with a status change and a store-owner notification                                                                                           |
+| 7.4  | A `ready` order                                                          | The supplier marks it completed                                          | Status `completed`, with a status change and a store-owner notification                                                                                       |
+| 7.5  | A `pending` order                                                        | The supplier tries to mark it `ready` or `completed`                     | `InvalidTransition`; the status stays `pending`                                                                                                               |
+| 7.6  | A `pending` order                                                        | The supplier rejects it with a blank reason                              | `ValidationFailed` with error key `reason`; the status stays `pending`                                                                                        |
+| 7.7  | A `pending` order                                                        | The supplier rejects it with a reason                                    | Status `rejected`; the status change stores `reason_code = supplier_reason` and the text; the store owner's notification has `data.reason` equal to the text    |
+| 7.8  | An order addressed to another supplier                                   | The supplier tries to change its status                                  | `NotFound`; the order is unchanged                                                                                                                            |
+| 7.9  | An order that is `completed`, `rejected` or `cancelled`                  | The supplier tries any status change                                     | `InvalidTransition`                                                                                                                                           |
+| 7.10 | A `pending` order of 4 units of a product whose stock is now 3           | The supplier confirms it                                                 | `InsufficientStock`; the status stays `pending`; the stock stays 3                                                                                            |
+| 7.11 | Two `pending` orders of 4 units each of a product with stock 6           | Both are confirmed concurrently                                          | The first commits `confirmed`; the second returns `InsufficientStock`; the stock ends at 2                                                                    |
+| 7.12 | One `pending` order                                                      | A confirm and a reject run concurrently                                  | The first to commit succeeds; the other returns `InvalidTransition`                                                                                           |
+| 7.13 | A `pending` order created at time T                                      | The expiry job runs at T + 71 h 59 min, then at T + 72 h                 | It stays `pending` after the first run; after the second it is `cancelled` with `reason_code = expired` and no actor; the store owner and the supplier are notified |
+| 7.14 | A `pending` order created at time T that the expiry job has not processed yet | The supplier confirms or rejects it at T + 73 h                      | `OrderExpired`; the order becomes `cancelled` with `reason_code = expired`, exactly as in 7.13; the stock does not change                                      |
+
+---
+
+### Story 8: Track Order History and Timeline
+
+**As a** store owner,  
+**I want to** see all my orders and the timeline of each one,  
+**So that** I know what was confirmed, what is ready for pickup, and when.
+
+| ID  | Given                                                                  | When                                     | Then                                                                                                      |
+| :-- | :--------------------------------------------------------------------- | :--------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| 8.1 | Store X has 3 orders and store Y has 2                                 | Store X's owner opens order history      | Exactly store X's 3 orders, newest first, each with its current status                                    |
+| 8.2 | An order that went `pending` → `confirmed` → `ready`                   | The store owner opens the order          | The timeline statuses equal [`pending`, `confirmed`, `ready`], times ascending, none missing              |
+| 8.3 | An order that belongs to another store                                 | The store owner requests it by id        | `NotFound`                                                                                                 |
+| 8.4 | An order with two lines                                                | The store owner opens the order          | Both lines with product name, quantity, unit price and subtotal, and the order total                      |
+
+---
+
+### Story 9: Receive and Read Notifications
+
+**As any** logged-in user (store owner, supplier or administrator),  
+**I want to** see my notifications live and mark them as read,  
+**So that** I react to new orders, registrations and status changes without checking each page.
+
+| ID  | Given                                                      | When                                                                   | Then                                                                                                                       |
+| :-- | :--------------------------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| 9.1 | A user with 3 unread and 2 read notifications              | The user opens the notification list                                   | All 5, newest first, and `unread_count = 3`                                                                                |
+| 9.2 | An unread notification of the user                         | The user marks it as read twice                                        | After the first call it is read and `unread_count` drops by 1; the second call changes nothing                             |
+| 9.3 | A notification of another user                             | The user tries to read or mark it                                      | `NotFound`; it is unchanged                                                                                                |
+| 9.4 | A notification about an order                              | The user opens it                                                      | The response contains that order's `order_id`                                                                              |
+| 9.5 | The same notification                                      | It is read with `Accept-Language: ar`, then `en`                       | The text is returned in Arabic, then in English                                                                            |
+| 9.6 | A store owner                                              | A supplier confirms one of the store's orders                          | The notification is broadcast on the private channel of that store owner's user with its `type`, `data.reference` and `order_id` |
+| 9.7 | A store owner with StockLink open (end-to-end, local broadcaster) | A supplier's confirm call returns                               | Within 3 s, an element with `role="alert"` shows the `order.status_changed` text with the reference, and the unread badge equals its previous value + 1, without a reload |
+| 9.8 | A logged-in user                                           | The user requests authorization for another user's private channel     | HTTP 403                                                                                                                   |
+| 9.9 | A browser set offline while 2 notifications are created (end-to-end) | It is set online again                                       | Within 5 s the client requests the notification list once, and the badge equals the returned `unread_count`               |
+
+---
+
+### Story 10: Register a Supplier or Store Account
+
+**As a** visitor,  
+**I want to** register my business as a supplier or as a store,  
+**So that** an administrator can review it and give me access to StockLink.
+
+| ID    | Given                                                      | When                                                                                                    | Then                                                                                                                                                      |
+| :---- | :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10.1  | No account for the email                                   | A visitor registers as supplier with name, email, password and confirmation, business name, license number and phone | HTTP 202 `RegistrationReceived`; a `supplier` account with approval status `pending`; every administrator gets a `registration.submitted` notification; no token |
+| 10.2  | No account for the email                                   | A visitor registers as store with the same fields, once with a license number and once (other email) without | Same as 10.1 with a `store` account in both cases; the license number is stored when given and empty otherwise |
+| 10.3  | An account with that email that is `pending` or `approved` | A visitor registers with that email                                                                     | Same status and body as 10.1; no account is created or changed; one `RegistrationAttemptEmail` is sent to that address                                    |
+| 10.4  | A `rejected` account with that email                       | A visitor registers with that email                                                                     | Same status and body as 10.1; nothing changes yet; one `ReapplicationEmail` with a one-time link valid 24 h is sent; earlier unused links stop working    |
+| 10.5  | A re-application link sent at time T                       | It is used before T + 24 h with new name, password, business name, license number (required for a supplier) and phone            | Those fields are replaced (email and role stay); approval status `pending`; the old reason is cleared; administrators are notified; the link cannot be used again |
+| 10.6  | A re-application link sent at time T                       | It is used at T + 24 h or later                                                                         | `LinkExpired`; nothing changes                                                                                                                            |
+| 10.7  | Three registration emails already sent to one address in the last hour | A 4th registration with that address arrives                                            | Same status and body as 10.1; no email is sent                                                                                                            |
+| 10.8  | Any visitor                                                | The password is shorter than 8 characters or differs from its confirmation                              | `ValidationFailed` with error key `password`; nothing is created                                                                                          |
+| 10.9  | Any visitor                                                | The requested role is `admin` or any value other than `supplier` or `store`                             | `ValidationFailed` with error key `role`; nothing is created                                                                                              |
+| 10.10 | A completed registration                                   | The stored password is read from the database                                                           | It is a bcrypt hash with cost ≥ 10 and does not equal the plain password                                                                                 |
+| 10.11 | An account for `shop@x.com`                                | A visitor registers with `" Shop@X.com "`                                                               | It is treated as `shop@x.com` and handled as in 10.3                                                                                                      |
+| 10.12 | Any visitor                                                | A visitor registers as supplier with a blank license number, or one longer than 50 characters          | `ValidationFailed` with error key `license_number`; nothing is created                                                                                    |
+| 10.13 | Any visitor                                                | A visitor registers as store with a license number longer than 50 characters                            | `ValidationFailed` with error key `license_number`; nothing is created                                                                                    |
+
+---
+
+### Story 11: Deactivate and Reactivate Accounts
+
+**As a** system administrator,  
+**I want to** deactivate an approved supplier or store account and reactivate it later,  
+**So that** a business that breaks the rules stops trading.
+
+| ID   | Given                                                                     | When                                                           | Then                                                                                                                                                                  |
+| :--- | :------------------------------------------------------------------------ | :------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11.1 | An approved, active supplier with a valid API token                       | The administrator deactivates it                               | Status `suspended`; a request with the old token gets `Unauthenticated`; the supplier is absent from the directory (4.1); login returns `AccountSuspended`            |
+| 11.2 | A supplier with 1 `pending` order, 1 `confirmed` order of 4 units and 1 `ready` order of 2 units of a product with stock 10 | The administrator deactivates it | All three become `cancelled` with `reason_code = supplier_deactivated` and actor = the administrator; the stock becomes 16 (the confirmed and ready units return); each store owner gets an `order.cancelled_account_deactivated` notification saying the supplier's account was deactivated; `completed` orders are unchanged |
+| 11.3 | An approved, active store with a valid API token, 1 `pending` order and 1 `confirmed` order of 3 units of a product with stock 5 | The administrator deactivates it | Status `suspended`; the old token gets `Unauthenticated`; both orders become `cancelled` with `reason_code = store_deactivated`; the stock becomes 8; each supplier gets an `order.cancelled_account_deactivated` notification saying the store's account was deactivated |
+| 11.4 | A `suspended` account                                                     | The administrator reactivates it                               | Status `active`; login works again; orders cancelled by the deactivation stay `cancelled`                                                                            |
+| 11.5 | An administrator account (including the administrator's own)              | An administrator tries to deactivate it                        | `CannotDeactivateAdmin`; nothing changes                                                                                                                             |
+| 11.6 | A `suspended` account, and an `active` one                                | The administrator deactivates the first and reactivates the second | `AlreadySuspended` and `AlreadyActive`; nothing changes                                                                                                         |
+| 11.7 | A supplier or store whose registration is `pending` or `rejected`         | The administrator tries to deactivate it                       | `NotApproved`; nothing changes                                                                                                                                       |
+| 11.8 | A logged-in supplier                                                      | The supplier calls the deactivate endpoint                     | `Forbidden`                                                                                                                                                          |
+
+---
+
+### Story 12: Manage Product Categories
+
+**As a** system administrator,  
+**I want to** keep the list of product categories,  
+**So that** suppliers classify products the same way and store owners can find them.
+
+Names are compared after normalisation: blank-trimming (4.0), lower-casing for English, and for Arabic removing
+diacritics and tatweel and mapping أ إ آ → ا, ى → ي, ة → ه. The display form is stored unchanged.
+
+| ID   | Given                                          | When                                                                   | Then                                                                                                     |
+| :--- | :--------------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| 12.1 | No category named "مواد غذائية" / "Groceries"  | The administrator creates it with both names                           | HTTP 201; it is active and `GET /api/categories` as a supplier includes it                               |
+| 12.2 | A category with English name "Groceries" and Arabic name "مواد غذائية" | The administrator creates one with " groceries ", or with Arabic "مواد غذائيه" | `CategoryNameTaken`; nothing is created                                                    |
+| 12.3 | A category used by 3 products                  | The administrator renames it                                           | The 3 products keep the same `category_id`, and both the supplier list and the store catalog show the new name |
+| 12.4 | An active category used by 3 products          | The administrator deactivates it                                       | `GET /api/categories` as a supplier excludes it; the 3 products keep it and can still be edited (for example 3.4) |
+| 12.5 | Any create or rename                           | The Arabic or the English name is blank                                | `ValidationFailed` with the error key of the blank name                                                  |
+| 12.6 | A logged-in supplier                           | The supplier calls the create-category endpoint                        | `Forbidden`                                                                                              |
+
+---
+
+## 5. Non-Functional Requirements (NFRs)
+
+| ID        | Quality Attribute  | Target Metric & Measurement Condition                                                                                                                                                         |
+| :-------- | :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **NFR-1** | Performance        | The load script in `tests/load/` (500 virtual users; browse, add-to-cart, submit, confirm; 10 minutes; seeded data set) on a 2 vCPU / 4 GB server: p95 under 2 s, error rate under 1 %.    |
+| **NFR-2** | Availability       | Operational target 99.5 % monthly uptime, watched by an external monitor. Testable part: the daily backup job and a restore job that exits 0 with equal row counts per table.               |
+| **NFR-3** | Privacy & Security | bcrypt cost ≥ 10. A test runs every route × {visitor, store, supplier, admin} against an allowed-matrix fixture: every disallowed pair gets 401 or 403, and a route missing from the matrix fails the test. TLS 1.2+ is checked by a scanner on the deployed host. |
+| **NFR-4** | Localization       | Arabic (RTL) is the default and English (LTR) the second language. A test fails if the Arabic and English message key sets differ, or if any error code or notification type lacks a key.  |
+| **NFR-5** | Capacity           | With 5,000 products for one supplier in the load data set, the store-facing catalog page (4.4) has p95 under 2 s.                                                                           |
+| **NFR-6** | Retention          | Orders, order lines and status changes are kept at least 7 years. Tests: no DELETE route exists for them, and a SQL `DELETE` of a store, supplier or product that has orders fails.        |
+| **NFR-7** | Compatibility      | End-to-end tests of Stories 1, 5 and 6 pass on Chromium, Firefox and WebKit at 1366×768 and 820×1180.                                                                                       |
+
+---
+
+## 6. Invariants & Business Constraints
+
+- Only accounts whose registration is `approved` and whose status is `active` (and administrators) can log in.
+- Registration never creates an administrator; administrators are created by a seed command.
+- An email is unique after trimming and lower-casing.
+- Login and registration answers never reveal whether an email has an account.
+- Five consecutive failed logins for an email lock it for 15 minutes; failures during the lock do not extend it, and
+  a new count starts when the lock ends.
+- At most three registration emails are sent to one address per hour.
+- Rejecting a registration or an order requires a non-blank reason.
+- A registration changes only from `pending` (approve or reject), or from `rejected` back to `pending` through a valid
+  re-application link. Only approved accounts can be deactivated.
+- One order is created per supplier per submission; every line of an order belongs to that order's supplier.
+- Every order has a unique reference `SL-YYYYMMDD-NNNNNN` (daily sequence, `Asia/Gaza` date).
+- Order lines are never changed after the order is created; they keep the unit price of submission time.
+- Stock is checked when a line is added or changed in the cart, when the cart is submitted, and when an order is
+  confirmed. Only confirmation reduces stock, atomically, and stock is never negative. Stock is given back only when a
+  `confirmed` or `ready` order is cancelled because an account was deactivated.
+- Deactivating a supplier or store cancels all its `pending`, `confirmed` and `ready` orders and tells the other side
+  that the order was cancelled because the account was deactivated.
+- If a cart line's price, availability or stock changed since it was added, submission creates nothing, refreshes
+  prices, removes unavailable lines and answers `CartChanged`; the store owner must submit again.
+- Order status changes only along the arrows of the order state machine in `03-domain.md`.
+- A `pending` order expires 72 hours after creation; any action on it after that cancels it as expired.
+- A supplier sees and changes only its own products and the orders addressed to it; a store owner sees only its own
+  cart and orders; every user sees only their own notifications. Records of others always answer `NotFound`.
+- A user receives live events only on their own private channel.
+- An invoice is issued once an order is `ready`: lines never change, so the invoice matches exactly what the store
+  collects (story U25, iteration 2).
+
+---
+
+## 7. Assumptions
+
+| Assumption                                                                                                          | Confirmed By                                          |
+| :------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------- |
+| The interface is bilingual with Arabic as the default language.                                                     | Project owner, 2026-12-18                             |
+| Registration (U2, U3), account deactivation (U34) and category management (U36) are part of iteration 1.          | Project owner, 2026-12-18                             |
+| Confirming an order reduces stock; a store cannot order more than the stock shown.                                 | Project owner, 2026-12-18                             |
+| Login lockout lasts 15 minutes and ends by itself.                                                                  | Project owner, 2026-12-18                             |
+| Messages never reveal whether an email is registered.                                                               | Project owner, 2026-12-18                             |
+| Approval and rejection are sent by email; the approval email carries no password.                                  | Project owner, 2026-12-18                             |
+| A rejected applicant may re-apply through a one-time link (24 h) sent to their email address.                       | Project owner delegated the choice, 2026-12-18        |
+| A changed cart (price, availability, stock) stops submission and asks the store owner to submit again.             | Project owner, 2026-12-18                             |
+| Pending orders expire after 72 hours (covers a weekend without supplier activity).                                  | Project owner delegated the choice, 2026-12-18        |
+| Categories are a list managed by the administrator, with Arabic and English names.                                  | Project owner, 2026-12-18                             |
+| A license number is required for suppliers and optional for stores ("priority to the supplier").                   | Project owner, 2026-12-18 (Q1)                        |
+| Deactivation cancels `pending`, `confirmed` and `ready` orders, returns their stock and notifies the other side.   | Project owner, 2026-12-18 (Q2)                        |
+| A store can cancel only `pending` orders (story U24, iteration 2); invoices are issued from `ready` onward.        | Project owner, 2026-12-18                             |
+| Notifications are pushed live to the browser and shown as an alert; the database row is the source of truth.       | Project owner, 2026-12-18                             |
+| Administrators are created by a seed command; the schema additions in `03-domain.md` are accepted.                 | Project owner delegated the choice, 2026-12-18        |
+| Product units are free text of 1–30 characters; reference numbers have a 6-digit daily sequence.                   | Agent proposal after review, 2026-12-18               |
+
+---
+
+## 8. Open Questions
+
+None. Q1 (license number) and Q2 (orders of a deactivated account) were answered by the project owner on 2026-12-18.
