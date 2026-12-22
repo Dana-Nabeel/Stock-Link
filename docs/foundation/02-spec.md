@@ -24,7 +24,7 @@ documented, timestamped status pipeline. Fulfilment is pickup: the store owner c
 | **System Administrator** | Approve or reject registrations; deactivate and reactivate supplier and store accounts; manage categories; see own notifications.   |
 | **Visitor**              | View the landing page, submit a registration request, use a re-application link, log in. No access to catalogs, orders or prices. |
 
-Public API routes (no session): registration, re-application, login. Every other API route requires a logged-in
+Public API routes (no session): registration, email verification, re-application, login. Every other API route requires a logged-in
 session (Sanctum SPA authentication: an HttpOnly session cookie plus a CSRF token on every state-changing request);
 a request without a valid session gets HTTP 401 `Unauthenticated`, and a state-changing request without a valid CSRF
 token gets HTTP 419.
@@ -33,7 +33,7 @@ token gets HTTP 419.
 
 ## 3. Scope (MoSCoW)
 
-- **Must Have (iteration 1):** registration (U2, U3), login and role-based access (U4, U31), registration approval
+- **Must Have (iteration 1):** registration with email verification (U2, U3), login and role-based access (U4, U31), registration approval
   (U32, U33), account deactivation (U34), category management (U36), product catalog (U6, U7), supplier directory and
   catalog browsing (U17, U18), cart (U20, U21), order submission (U22), supplier order dashboard and status updates
   (U12, U13), automatic expiry of pending orders after 72 hours, order history and timeline (U23), real-time
@@ -57,11 +57,13 @@ token gets HTTP 419.
   | 401  | `Unauthenticated`, `InvalidCredentials`                                                                                                     |
   | 403  | `Forbidden` (wrong role), `NotApproved`, `AccountSuspended`, `CannotDeactivateAdmin`                                                        |
   | 404  | `NotFound` (also for records that exist but belong to someone else)                                                                         |
-  | 409  | `NotPending`, `InvalidTransition`, `InsufficientStock`, `ProductUnavailable`, `CartEmpty`, `CartChanged`, `IdempotencyKeyReused`, `OrderExpired`, `AlreadySuspended`, `AlreadyActive`, `CategoryNameTaken` |
+  | 409  | `NotPending`, `InvalidTransition`, `InsufficientStock`, `ProductUnavailable`, `CartEmpty`, `CartChanged`, `IdempotencyKeyReused`, `OrderExpired`, `AlreadySuspended`, `AlreadyActive`, `CategoryNameTaken`, `CategoryLimitReached` |
   | 410  | `LinkExpired`                                                                                                                               |
   | 419  | `CsrfTokenMismatch` (state-changing request without a valid CSRF token)                                                                     |
   | 422  | `ValidationFailed`, with `details.errors` keyed by field name (missing, blank, wrong format or out-of-range values, including `reason` and `quantity`) |
   | 423  | `AccountLocked`                                                                                                                             |
+  | 429  | `RateLimited` (section 4.1)                                                                                                                 |
+  | 503  | `ReferenceSequenceExhausted` (section 4.1)                                                                                                  |
 
 - **Blank.** A text is blank when it is empty after removing Unicode whitespace, zero-width characters and the Arabic
   tatweel (ـ). Stored texts are trimmed the same way.
@@ -75,6 +77,46 @@ token gets HTTP 419.
   `Asia/Gaza` time zone.
 - **Concurrency.** "Concurrently" means a forced interleaving on two database connections: transaction A does its
   update and is held open by a test barrier, transaction B starts and blocks, A commits, then B finishes.
+
+### 4.1 Security and limits used by every story
+
+Added on 2026-12-22 from the threat models (`docs/lifecycle/threat-model/`), approved by the project owner.
+
+- **Rate limits.** Over a limit the answer is HTTP 429 `RateLimited` with a `Retry-After` header, and nothing changes.
+
+  | Route group                                   | Limit                                   | Counted per                |
+  | :-------------------------------------------- | :-------------------------------------- | :------------------------- |
+  | Login                                         | 10 requests per minute                  | client IP                  |
+  | Registration, re-application, email verification | 5 requests per minute                | client IP                  |
+  | Directory, catalogs, categories (reads)       | 120 requests per minute                 | logged-in user             |
+  | Order submission                              | 10 new submissions per minute           | store; a replay of an already used key (AC 6.5) is not counted |
+  | Every other authenticated route               | 60 requests per minute                  | logged-in user             |
+
+- **Size limits** (over a limit: `ValidationFailed` with the field's error key, unless another code is named):
+  person name 1–120 characters; business name 1–150; phone 1–20; product name 1–150; category name 1–80 per language;
+  order note 0–500; reason text 1–500; idempotency key 8–100 characters of `A–Z a–z 0–9 - _`; price at most
+  99,999,999.99 with at most 2 decimals; stock and quantity at most 1,000,000; at most 200 lines per cart (error key
+  `cart`); at most 500 categories (`CategoryLimitReached`, HTTP 409). If the daily reference sequence would pass
+  999,999, submission answers HTTP 503 `ReferenceSequenceExhausted` and creates nothing.
+- **Lists.** Every list is paginated with 50 items per page and returns `total`: the pending registration queue,
+  supplier product list, store catalog, incoming orders, order history and notifications. A page parameter outside the
+  range returns an empty page; any other query parameter is ignored.
+- **Response fields.** Each response returns only the fields its criterion names. Store-facing responses never contain
+  another user's email, phone, license number or user id; a timeline entry names the actor's role and business name only.
+- **Sessions.** A session ends after 120 minutes without a request; there is no "remember me". Every authenticated
+  request re-reads the account, and a suspended or no longer approved account gets `Unauthenticated` and its session
+  is deleted.
+- **Headers.** Every response sends a Content-Security-Policy without inline scripts (`connect-src` allows the
+  application and its secure WebSocket host), `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and
+  `Referrer-Policy: no-referrer`. Links sent by email carry their token in the URL path, and the page sends it to the
+  API in a POST body.
+- **Audit records.** Registration decisions store `decided_by` and `decided_at`. An `audit_log` row (actor, action,
+  target, old and new values, time) is written for: price changes, category create, rename and deactivate, account
+  deactivate and reactivate. Login attempts are logged with time, result code, client IP and an HMAC of the email
+  (keyed by the application key); registrations and re-applications store the client IP. Logs and audit rows never
+  contain passwords, tokens or plain email addresses, and log-only entries are kept 90 days.
+- **Email ownership.** A registration enters the administrator's pending queue (Story 2) only after its email address
+  is verified (Story 13).
 
 ### Story 1: Log In With Role-Based Access
 
@@ -249,7 +291,7 @@ Checks run in this order: idempotency key present → key already used → cart 
 
 ---
 
-### Story 10: Register a Supplier or Store Account
+### Story 10 [DEPRECATED: SUPERSEDED BY STORY 13]: Register a Supplier or Store Account
 
 **As a** visitor,  
 **I want to** register my business as a supplier or as a store,  
@@ -312,6 +354,40 @@ diacritics and tatweel and mapping أ إ آ → ا, ى → ي, ة → ه. The di
 
 ---
 
+### Story 13: Register a Supplier or Store Account With Email Verification
+
+Replaces Story 10 (decided by the project owner on 2026-12-22): a registration reaches the administrator only after
+the applicant proves they own the email address.
+
+**As a** visitor,  
+**I want to** register my business as a supplier or as a store and confirm my email address,  
+**So that** an administrator can review a registration that really belongs to me and give me access to StockLink.
+
+| ID    | Given                                                                  | When                                                                                                    | Then                                                                                                                                                      |
+| :---- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 13.1  | No account for the email                                               | A visitor registers as supplier with name, email, password and confirmation, business name, license number and phone | HTTP 202 `RegistrationReceived`; a `supplier` account with approval status `pending` and no verified email; one `VerificationEmail` with a one-time link valid 24 h; no administrator notification; not in the pending queue; no session |
+| 13.2  | No account for the email                                               | A visitor registers as store with the same fields, once with a license number and once (other email) without | Same as 13.1 with a `store` account in both cases; the license number is stored when given and empty otherwise                                          |
+| 13.3  | A verification link sent at time T                                     | It is used before T + 24 h                                                                              | The email is verified at that time; every administrator gets a `registration.submitted` notification; the registration is in the pending queue (2.1); the link cannot be used again |
+| 13.4  | A verification link sent at time T                                     | It is used at T + 24 h or later, or a second time                                                       | `LinkExpired`; nothing changes                                                                                                                            |
+| 13.5  | An account with that email whose email is not verified yet             | A visitor registers with that email                                                                     | Same status and body as 13.1; the account is not changed; a new `VerificationEmail` is sent and earlier unused links stop working                       |
+| 13.6  | An account with that email that is verified and `pending`, or `approved` | A visitor registers with that email                                                                   | Same status and body as 13.1; nothing is created or changed; one `RegistrationAttemptEmail` is sent to that address                                       |
+| 13.7  | A verified, `rejected` account with that email                         | A visitor registers with that email                                                                     | Same status and body as 13.1; nothing changes yet; one `ReapplicationEmail` with a one-time link valid 24 h is sent; earlier unused links stop working    |
+| 13.8  | A re-application link sent at time T                                   | It is used before T + 24 h with new name, password, business name, license number (required for a supplier) and phone | Those fields are replaced (email and role stay); approval status `pending`; the old reason is cleared; administrators are notified; the link cannot be used again |
+| 13.9  | A re-application link sent at time T                                   | It is used at T + 24 h or later                                                                         | `LinkExpired`; nothing changes                                                                                                                            |
+| 13.10 | One unused verification or re-application link                         | It is used by two requests concurrently                                                                 | Exactly one succeeds; the other returns `LinkExpired`                                                                                                     |
+| 13.11 | Three registration emails already sent to one address in the last hour | A 4th registration with that address arrives                                                            | Same status and body as 13.1; no email is sent                                                                                                            |
+| 13.12 | Any visitor                                                            | The password is shorter than 8 characters or differs from its confirmation                              | `ValidationFailed` with error key `password`; nothing is created                                                                                          |
+| 13.13 | An existing account for the email, and a new email                     | Each registration has a 7-character password and is otherwise valid                                     | Both get `ValidationFailed` with exactly the error key `password` (the email never causes a different error)                                              |
+| 13.14 | Any visitor                                                            | The requested role is `admin` or any value other than `supplier` or `store`                             | `ValidationFailed` with error key `role`; nothing is created                                                                                              |
+| 13.15 | A visitor                                                              | The request also carries `approval_status`, `status`, `email_verified_at` or `role = admin` fields       | Those fields are ignored or rejected as in 13.14; the account is `pending` and unverified                                                                |
+| 13.16 | A completed registration                                               | The stored password is read from the database                                                           | It is a bcrypt hash with cost ≥ 10 and does not equal the plain password                                                                                 |
+| 13.17 | An account for `shop@x.com`                                            | A visitor registers with `" Shop@X.com "`                                                               | It is treated as `shop@x.com` and handled as in 13.5–13.7                                                                                                 |
+| 13.18 | Any visitor                                                            | A visitor registers as supplier with a blank license number, or one longer than 50 characters          | `ValidationFailed` with error key `license_number`; nothing is created                                                                                    |
+| 13.19 | Any visitor                                                            | A visitor registers as store with a license number longer than 50 characters                            | `ValidationFailed` with error key `license_number`; nothing is created                                                                                    |
+| 13.20 | An unverified account                                                  | Its correct email and password are submitted to login                                                   | `NotApproved` and no session                                                                                                                             |
+
+---
+
 ## 5. Non-Functional Requirements (NFRs)
 
 | ID        | Quality Attribute  | Target Metric & Measurement Condition                                                                                                                                                         |
@@ -330,6 +406,7 @@ diacritics and tatweel and mapping أ إ آ → ا, ى → ي, ة → ه. The di
 
 - Only accounts whose registration is `approved` and whose status is `active` (and administrators) can log in.
 - Registration never creates an administrator; administrators are created by a seed command.
+- A registration reaches the administrator only after its email address is verified through a one-time, 24-hour link.
 - An email is unique after trimming and lower-casing.
 - Login and registration answers never reveal whether an email has an account.
 - Five consecutive failed logins for an email lock it for 15 minutes; failures during the lock do not extend it, and
@@ -378,6 +455,8 @@ diacritics and tatweel and mapping أ إ آ → ا, ى → ي, ة → ه. The di
 | Notifications are pushed live to the browser and shown as an alert; the database row is the source of truth.       | Project owner, 2026-12-18                             |
 | Administrators are created by a seed command; the schema additions in `03-domain.md` are accepted.                 | Project owner delegated the choice, 2026-12-18        |
 | Product units are free text of 1–30 characters; reference numbers have a 6-digit daily sequence.                   | Agent proposal after review, 2026-12-18               |
+| Registrations are verified by email before review (Story 13 replaces Story 10).                                    | Project owner, 2026-12-22                             |
+| The rate limits, size limits, pagination and audit records of section 4.1 apply to every story.                    | Project owner, 2026-12-22                             |
 
 ---
 
