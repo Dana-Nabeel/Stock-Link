@@ -16,7 +16,10 @@
 | **Store**                   | A retail business; its profile belongs to exactly one user with role `store`.                                  | `Store`                            |
 | **Store Owner**             | The user who operates a store.                                                                                 | user with `Role::Store`            |
 | **Registration**            | A business's request to join; its state is the approval status on the supplier or store profile.               | `ApprovalStatus`: `pending`, `approved`, `rejected` |
-| **Re-application Link**     | A one-time, 24-hour link emailed to a rejected applicant that reopens the registration.                       | `ReapplicationToken`               |
+| **Email Link**              | A one-time, 24-hour link emailed to an applicant, stored only as a hash. Purpose `verify_email` confirms the address of a new registration (Story 13); purpose `reapply` reopens a rejected one. A newer link of the same purpose revokes older ones. | `EmailLink` (table `email_links`) |
+| **Verified Email**          | An account whose `email_verified_at` is set; only these registrations reach the administrator's queue.        | `User::hasVerifiedEmail()`         |
+| **Audit Entry**             | A row recording who changed what and when (price, category, account status), with old and new values; never holds passwords, tokens or plain emails. | `AuditEntry` (table `audit_log`) |
+| **Rate Limit**              | The number of requests a client IP, user or store may send to a route group per minute (spec 4.1); above it, `RateLimited`. | Laravel rate limiter               |
 | **Account Status**          | Whether a user may use the platform: `active` or `suspended` (deactivated by an administrator).                | `AccountStatus`                    |
 | **Login Attempts**          | The count of consecutive failed logins for one normalised email, and the end of its lock.                     | `LoginAttempts`                    |
 | **Lock**                    | The 15-minute period after five consecutive failures during which every login for that email fails.          | error `AccountLocked`              |
@@ -31,7 +34,7 @@
 | **Submission**              | One successful submit of a cart, identified by the store's idempotency key and the hash of its note; creates one order per supplier. | `OrderSubmission` |
 | **Idempotency Key**         | A client-generated key that makes a repeated submit return the first result instead of creating new orders.   | `IdempotencyKey`                   |
 | **Order**                   | The request one store sends to one supplier.                                                                   | `Order`                            |
-| **Reference Number**        | The unique, human-readable identifier of an order: `SL-YYYYMMDD-NNNNN`.                                        | `OrderReference`                   |
+| **Reference Number**        | The unique, human-readable identifier of an order: `SL-YYYYMMDD-NNNNNN`.                                        | `OrderReference`                   |
 | **Order Line**              | A product, quantity and unit price frozen at submission; never changed afterwards.                            | `OrderLine` (table `order_items`)  |
 | **Order Status**            | `pending`, `confirmed`, `ready`, `completed`, `rejected` or `cancelled`.                                       | `OrderStatus`                      |
 | **Status Change**           | One transition of an order: from, to, actor (null for the system), reason and time. The ordered list is the order's **timeline**. | `OrderStatusChange`   |
@@ -52,13 +55,13 @@ category flag, and is always written with its subject; "available" is the store-
 | #  | Invariant Rule                                                                                                    | Enforcement (Code / DB / Both)                                                                                                                            |
 | :- | :---------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1  | Only users that are `active` and, for suppliers and stores, `approved` can log in; `NotApproved` is checked first. | Code: `Authenticate` (AC 1.5, 1.6).                                                                                                                       |
-| 2  | An email is unique after trim and lower-case.                                                                     | Both: `UNIQUE(email)` on the normalised column; code normalises before every lookup (AC 1.11, 10.11).                                                    |
-| 3  | Login and registration answers never reveal whether an email exists.                                             | Code: same status and body; the hash check runs even without an account; attempts counted per email (AC 1.2, 1.3, 10.3, 10.4, 10.7).                    |
+| 2  | An email is unique after trim and lower-case.                                                                     | Both: `UNIQUE(email)` on the normalised column; code normalises before every lookup (AC 1.11, 13.17).                                                    |
+| 3  | Login and registration answers never reveal whether an email exists.                                             | Code: same status and body; a bcrypt check against a dummy hash of the same cost runs when the email has no account; the password is checked before approval status; registration does the same work for new and existing emails and validates without a unique-email rule; attempts counted per email (AC 1.2, 1.3, 13.6, 13.7, 13.11, 13.13).                    |
 | 4  | Five consecutive failures lock an email for 15 minutes; failures during a lock do not extend it; a new count starts after the lock. | Both: `LoginAttempts` value object with injected clock; atomic `UPDATE ... SET failed_count = failed_count + 1` (AC 1.3, 1.7–1.9).   |
-| 5  | At most three registration emails per address per hour.                                                          | Code: rate limiter keyed by the normalised email (AC 10.7).                                                                                               |
+| 5  | At most three registration emails per address per hour.                                                          | Code: rate limiter keyed by the normalised email (AC 13.11).                                                                                               |
 | 6  | A user has exactly one profile matching its role (supplier or store), administrators none.                        | Both: `UNIQUE(user_id)` on `suppliers` and `stores`; user and profile created in one transaction.                                                       |
-| 7  | Registration creates only `supplier` or `store` users with approval status `pending`; a supplier must give a license number, a store may. | Both: closed role enum in `Register`; `suppliers.license_number` NOT NULL with a not-blank `CHECK`, `stores.license_number` nullable (AC 10.1, 10.2, 10.9, 10.12, 10.13). |
-| 8  | Approval status changes only along the registration FSM (section 4b); a re-application link is single-use, 24 h, and the newest one invalidates older ones. | Both: `canTransition()`; `UPDATE ... WHERE approval_status = :from`; `used_at` / `expires_at` on tokens (AC 2.5, 10.4–10.6). |
+| 7  | Registration creates only `supplier` or `store` users with approval status `pending`; a supplier must give a license number, a store may. | Both: closed role enum in `Register`; `suppliers.license_number` NOT NULL with a not-blank `CHECK`, `stores.license_number` nullable (AC 13.1, 13.2, 13.14, 13.18, 13.19). |
+| 8  | Approval status changes only along the registration FSM (section 4b); an email link is single-use, 24 h, and the newest one of its purpose invalidates older ones; a decision stores `decided_by` and `decided_at`. | Both: `canTransition()`; `UPDATE ... WHERE approval_status = :from`; links used with `UPDATE ... WHERE used_at IS NULL AND revoked_at IS NULL AND expires_at > now` (AC 2.5, 13.3–13.10). |
 | 9  | Rejecting a registration or an order needs a non-blank reason text.                                               | Both: code validation (`reason`); DB `CHECK` that `rejection_reason` is not blank when `approval_status = 'rejected'`, and `reason_text` not blank when `reason_code = 'supplier_reason'` (AC 2.3, 7.6). |
 | 10 | Only approved suppliers and stores can be deactivated, never administrators; deactivation deletes all the user's sessions, closes their live connections and cancels the account's `pending`, `confirmed` and `ready` orders with the administrator as actor, returning the stock of the confirmed and ready ones. | Code: `DeactivateAccount` in one transaction, using the conditional updates of #20 and an atomic `stock_quantity = stock_quantity + :q` (AC 11.1–11.7). |
 | 11 | Category names are unique per language after normalisation; a product's category must be active when it is set or changed. | Both: unique indexes on the normalised columns; code validation only when `category_id` is set or changed (AC 3.3, 12.2, 12.4).          |
@@ -77,8 +80,15 @@ category flag, and is always written with its subject; "available" is the store-
 | 24 | Owners see only their own products, orders, cart and notifications; records of others answer `NotFound`.          | Code: every repository query scoped by the owner id from the session, never from the request (AC 3.6, 7.8, 8.3, 9.3).                                    |
 | 25 | A user receives live events only on their own private channel.                                                    | Code: broadcast channel authorization compares the channel's user id with the session's user (AC 9.8).                                                     |
 | 26 | Orders, order lines and status changes are never deleted (7-year retention).                                     | Both: no delete use case; triggers reject `DELETE` on `orders`, `order_items` and `order_status_changes`; `ON DELETE RESTRICT` on every foreign key that points from them (NFR-6).                                                       |
-| 27 | Passwords are stored only as bcrypt hashes with cost ≥ 10; no email contains a password.                          | Code and config: hashing rounds ≥ 10; mail templates have no password field (AC 2.2, 10.10).                                                             |
-| 28 | Notifications are stored language-neutral (`type` + `data`) and rendered per reader.                              | Code: renderer keyed by `type` in both languages; NFR-4 key-set test (AC 9.5).                                                                           |
+| 27 | Passwords are stored only as bcrypt hashes with cost ≥ 10; no email contains a password.                          | Code and config: hashing rounds ≥ 10; mail templates have no password field (AC 2.2, 13.16).                                                             |
+| 28 | Notifications are stored language-neutral (`type` + `data`) and rendered per reader.                              | Code: renderer keyed by `type` in both languages; NFR-4 key-set test (AC 9.5).                                   | 29 | A registration reaches the pending queue only after its email is verified; unverified accounts cannot log in.   | Code: queue query filters `email_verified_at IS NOT NULL`; `Authenticate` answers `NotApproved` (AC 13.1, 13.3, 13.20). |
+| 30 | Rate and size limits of spec 4.1 hold on every route; over a limit nothing changes.                             | Code: named rate limiters per route group; validation bounds; DB `CHECK` on lengths and ranges (spec 4.1). |
+| 31 | A cart has at most 200 lines; concurrent adds of the same product never fail or lose a quantity.                | Both: count check in `AddToCart`; `INSERT ... ON CONFLICT (store_id, product_id) DO UPDATE SET quantity = cart_items.quantity + :q` (AC 5.2). |
+| 32 | Stock updates of several products in one transaction lock them in ascending product id order, so they never deadlock. | Code: lines sorted by product id before the conditional updates; one retry on PostgreSQL deadlock `40P01` (AC 7.11, 11.2). |
+| 33 | Status changes are never updated or deleted.                                                                    | DB: triggers reject `UPDATE` and `DELETE` on `order_status_changes` (NFR-6). |
+| 34 | Price changes, category changes and account deactivation or reactivation each write one audit entry.            | Code: the use case writes the entry in the same transaction (spec 4.1). |
+| 35 | A suspended or no longer approved account is logged out on its next request and its live connections are closed. | Code: account re-read per request; deactivation deletes sessions and calls Reverb's terminate-connections API for the user (AC 11.1). |
+                                        |
 
 ---
 
@@ -92,7 +102,8 @@ erDiagram
   USERS ||--o| STORES : "has profile"
   USERS ||--o{ NOTIFICATIONS : receives
   USERS ||--o{ SESSIONS : "logs in with"
-  USERS ||--o{ REAPPLICATION_TOKENS : "re-applies with"
+  USERS ||--o{ EMAIL_LINKS : "verifies and re-applies with"
+  USERS ||--o{ AUDIT_LOG : "acts in"
   USERS ||--o{ ORDER_STATUS_CHANGES : "acts in"
   CATEGORIES ||--o{ PRODUCTS : classifies
   SUPPLIERS ||--o{ PRODUCTS : offers
@@ -113,6 +124,7 @@ erDiagram
     string password "bcrypt, cost >= 10"
     enum role "admin, supplier, store"
     enum status "active, suspended"
+    timestamp email_verified_at "null until verified"
     timestamp created_at
   }
   LOGIN_ATTEMPTS {
@@ -128,6 +140,9 @@ erDiagram
     string phone
     enum approval_status "pending, approved, rejected"
     string rejection_reason "not blank when rejected"
+    bigint decided_by FK "administrator, null while pending"
+    timestamp decided_at
+    string registered_ip
     timestamp created_at
   }
   STORES {
@@ -138,16 +153,34 @@ erDiagram
     string phone
     enum approval_status "pending, approved, rejected"
     string rejection_reason "not blank when rejected"
+    bigint decided_by FK "administrator, null while pending"
+    timestamp decided_at
+    string registered_ip
     timestamp created_at
   }
-  REAPPLICATION_TOKENS {
+  EMAIL_LINKS {
     bigint id PK
     bigint user_id FK
+    enum purpose "verify_email, reapply"
     string token_hash UK
     timestamp sent_at
     timestamp expires_at "sent_at + 24 h"
     timestamp used_at
     timestamp revoked_at "set when a newer link is sent"
+  }
+  AUDIT_LOG {
+    bigint id PK
+    bigint actor_id FK "null when the system acts"
+    string action "e.g. product.price_changed"
+    string target_type
+    bigint target_id
+    json old_values
+    json new_values
+    timestamp created_at
+  }
+  ORDER_REFERENCE_COUNTERS {
+    date day PK "Asia/Gaza date"
+    int last_value "<= 999999; row locked while incrementing"
   }
   SESSIONS {
     string id PK "regenerated at login"
@@ -230,7 +263,7 @@ erDiagram
 ```
 
 Additions to the report's ten tables and why: `login_attempts` (AC 1.3: lock emails without accounts too),
-`reapplication_tokens` (AC 10.4–10.6), `sessions` (Laravel database session driver, AC 1.1, 11.1), `categories` (Story 12),
+`email_links` (AC 13.1–13.10), `audit_log` and `order_reference_counters` (spec 4.1, invariants #19 and #34), `decided_by`/`decided_at`/`registered_ip` on the profiles and `users.email_verified_at` (spec 4.1), `sessions` (Laravel database session driver, AC 1.1, 11.1), `categories` (Story 12),
 `cart_items` (Story 5, AC 6.9), `order_submissions` (AC 6.5–6.8; one key creates several orders, so the key cannot sit
 on `orders`), `order_status_changes` (AC 8.2), `orders.submission_id`, `order_items.supplier_id` (for the composite
 keys of invariant #17), `products.category_id` instead of free text, `phone` on the profiles, and notifications stored as
@@ -268,12 +301,15 @@ cancel or reject after `confirmed`; only the deactivation of either account canc
 
 ```mermaid
 stateDiagram-v2
-  [*] --> pending : registration submitted
+  [*] --> pending : registration submitted (email not verified; hidden from administrators)
   pending --> approved : administrator approves
   pending --> rejected : administrator rejects (reason required)
   rejected --> pending : applicant uses a valid re-application link
   approved --> [*]
 ```
+
+A `pending` registration becomes visible in the administrator's queue when its email is verified (AC 13.3); verifying
+changes `email_verified_at` only, not the approval status.
 
 ## 4c. Account Status FSM (approved suppliers and stores only)
 
@@ -326,7 +362,7 @@ sequenceDiagram
 
 Sessions are also read on every authenticated request; that read is not repeated in each row.
 
-| Story                     | Users            | Login Attempts | Suppliers | Stores  | Re-app Tokens | Sessions   | Categories | Products       | Cart Items | Submissions | Orders | Order Items | Status Changes | Notifications |
+| Story                     | Users            | Login Attempts | Suppliers | Stores  | Email Links   | Sessions   | Categories | Products       | Cart Items | Submissions | Orders | Order Items | Status Changes | Notifications |
 | :------------------------ | :--------------- | :------------- | :-------- | :------ | :------------ | :--------- | :--------- | :------------- | :--------- | :---------- | :----- | :---------- | :------------- | :------------ |
 | **1: Log In**             | R                | C, R, U        | R         | R       | —             | C          | —          | —              | —          | —           | —      | —           | —              | —             |
 | **2: Approve**            | R                | —              | R, U      | R, U    | —             | —          | —          | —              | —          | —           | —      | —           | —              | —             |
@@ -337,9 +373,11 @@ Sessions are also read on every authenticated request; that read is not repeated
 | **7: Process**            | R                | —              | R         | R       | —             | —          | —          | R, U           | —          | —           | R, U   | R           | C              | C             |
 | **8: History**            | —                | —              | R         | R       | —             | —          | —          | R              | —          | —           | R      | R           | R              | —             |
 | **9: Notifications**      | R                | —              | —         | —       | —             | —          | —          | —              | —          | —           | R      | —           | —              | R, U          |
-| **10: Register**          | C, R, U          | —              | C, R, U   | C, R, U | C, R, U       | —          | —          | —              | —          | —           | —      | —           | —              | C             |
+| **10: Register** (deprecated) | C, R, U          | —              | C, R, U   | C, R, U | C, R, U       | —          | —          | —              | —          | —           | —      | —           | —              | C             |
+| **13: Register + Verify**  | C, R, U          | —              | C, R, U   | C, R, U | C, R, U       | —          | —          | —              | —          | —           | —      | —           | —              | C             |
 | **11: Deactivate**        | R, U             | —              | R         | R       | —             | D          | —          | —              | —          | —           | R, U   | —           | C              | C             |
 | **12: Categories**        | —                | —              | —         | —       | —             | —          | C, R, U    | R              | —          | —           | —      | —           | —              | —             |
 
-Every iteration-1 entity is touched by at least one story, and every story touches at least one entity.
+`audit_log` is written by Stories 3, 11 and 12 (C) and `order_reference_counters` by Story 6 (C, U); neither is read by a
+story. Every iteration-1 entity is touched by at least one story, and every story touches at least one entity.
 Iteration-2 entities (section 3b) are intentionally untouched.
