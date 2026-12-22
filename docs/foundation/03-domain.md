@@ -11,7 +11,7 @@
 | **User**                    | A person who can log in: an administrator, a supplier's user or a store owner.                                 | `User` (table `users`)             |
 | **Role**                    | What a user may do: `admin`, `supplier` or `store`.                                                            | `Role` enum                        |
 | **Administrator**           | A user with role `admin`; created only by a seed command.                                                      | `Role::Admin`                      |
-| **Visitor**                 | Someone who is not logged in.                                                                                  | (no token)                         |
+| **Visitor**                 | Someone who is not logged in.                                                                                  | (no session)                       |
 | **Supplier**                | A wholesale or distribution business; its profile belongs to exactly one user with role `supplier`.            | `Supplier`                         |
 | **Store**                   | A retail business; its profile belongs to exactly one user with role `store`.                                  | `Store`                            |
 | **Store Owner**             | The user who operates a store.                                                                                 | user with `Role::Store`            |
@@ -20,7 +20,7 @@
 | **Account Status**          | Whether a user may use the platform: `active` or `suspended` (deactivated by an administrator).                | `AccountStatus`                    |
 | **Login Attempts**          | The count of consecutive failed logins for one normalised email, and the end of its lock.                     | `LoginAttempts`                    |
 | **Lock**                    | The 15-minute period after five consecutive failures during which every login for that email fails.          | error `AccountLocked`              |
-| **API Token**               | A Sanctum token issued at login and revoked on deactivation.                                                   | `personal_access_tokens`           |
+| **Session**                 | The logged-in state of one browser: an HttpOnly cookie whose data is stored server-side with the user id; deleted on deactivation. | `sessions` (database driver) |
 | **Category**                | An administrator-managed product class with an Arabic and an English name; active or inactive.                 | `Category`                         |
 | **Product**                 | An item in one supplier's catalog with category, unit, price and stock.                                        | `Product`                          |
 | **Available Product**       | A product with `is_active = true` whose supplier is approved and active; only these are shown to store owners. | `Product::isAvailable()`           |
@@ -60,7 +60,7 @@ category flag, and is always written with its subject; "available" is the store-
 | 7  | Registration creates only `supplier` or `store` users with approval status `pending`; a supplier must give a license number, a store may. | Both: closed role enum in `Register`; `suppliers.license_number` NOT NULL with a not-blank `CHECK`, `stores.license_number` nullable (AC 10.1, 10.2, 10.9, 10.12, 10.13). |
 | 8  | Approval status changes only along the registration FSM (section 4b); a re-application link is single-use, 24 h, and the newest one invalidates older ones. | Both: `canTransition()`; `UPDATE ... WHERE approval_status = :from`; `used_at` / `expires_at` on tokens (AC 2.5, 10.4–10.6). |
 | 9  | Rejecting a registration or an order needs a non-blank reason text.                                               | Both: code validation (`reason`); DB `CHECK` that `rejection_reason` is not blank when `approval_status = 'rejected'`, and `reason_text` not blank when `reason_code = 'supplier_reason'` (AC 2.3, 7.6). |
-| 10 | Only approved suppliers and stores can be deactivated, never administrators; deactivation revokes all tokens and cancels the account's `pending`, `confirmed` and `ready` orders with the administrator as actor, returning the stock of the confirmed and ready ones. | Code: `DeactivateAccount` in one transaction, using the conditional updates of #20 and an atomic `stock_quantity = stock_quantity + :q` (AC 11.1–11.7). |
+| 10 | Only approved suppliers and stores can be deactivated, never administrators; deactivation deletes all the user's sessions, closes their live connections and cancels the account's `pending`, `confirmed` and `ready` orders with the administrator as actor, returning the stock of the confirmed and ready ones. | Code: `DeactivateAccount` in one transaction, using the conditional updates of #20 and an atomic `stock_quantity = stock_quantity + :q` (AC 11.1–11.7). |
 | 11 | Category names are unique per language after normalisation; a product's category must be active when it is set or changed. | Both: unique indexes on the normalised columns; code validation only when `category_id` is set or changed (AC 3.3, 12.2, 12.4).          |
 | 12 | Product price > 0, stock ≥ 0, name not blank, unit 1–30 characters.                                              | Both: DB `CHECK` constraints; code validation listing every invalid field (AC 3.2).                                                                       |
 | 13 | Store owners see only available products (`is_active` and supplier approved and active).                          | Code: one repository scope used by every store-facing query (AC 3.5, 4.1–4.3, 5.4).                                                                      |
@@ -69,14 +69,14 @@ category flag, and is always written with its subject; "available" is the store-
 | 16 | A used idempotency key returns the first result when the note is the same and is refused when it differs; concurrent uses of one key create one result. | Both: `order_submissions` with `UNIQUE(store_id, idempotency_key)` and `note_hash`; insert-or-wait on the unique key in the same transaction; a key is stored only on success (AC 6.5–6.8). |
 | 17 | Every line of an order belongs to the order's supplier.                                                            | Both: code splits by supplier; `order_items` has composite FKs `(product_id, supplier_id)` → `products(id, supplier_id)` and `(order_id, supplier_id)` → `orders(id, supplier_id)`, with `UNIQUE(id, supplier_id)` on both targets (AC 6.1). |
 | 18 | Order lines are never updated after insert and keep the unit price of submission.                                 | Both: no update use case; DB trigger rejecting `UPDATE` on `order_items` (AC 6.2).                                                                        |
-| 19 | Reference numbers are unique and follow `SL-YYYYMMDD-NNNNNN` with the `Asia/Gaza` date.                           | Both: `UNIQUE(reference_number)`; generator using a per-day sequence (AC 6.1).                                                                           |
+| 19 | Reference numbers are unique and follow `SL-YYYYMMDD-NNNNNN` with the `Asia/Gaza` date.                           | Both: `UNIQUE(reference_number)`; generator using a counter table with one row per date, locked while incrementing (AC 6.1).                                                                           |
 | 20 | Order status changes only along the FSM arrows; two concurrent transitions from the same status cannot both win.  | Both: `OrderStatus::canTransitionTo()`; `UPDATE orders SET status = :to WHERE id = :id AND status = :from` and check the affected row count; `CHECK` on status values (AC 7.5, 7.9, 7.12). |
 | 21 | Confirming reduces stock atomically and stock never becomes negative; stock returns only when a confirmed or ready order is cancelled by a deactivation. | Both: `UPDATE products SET stock_quantity = stock_quantity - :q WHERE id = :id AND stock_quantity >= :q` in the same transaction as the status change; `CHECK (stock_quantity >= 0)` (AC 7.2, 7.10, 7.11). |
 | 22 | Every order has a timeline whose last entry equals the order's current status; the first entry has no `from_status`. | Code: status and status change written in the same transaction (AC 8.2).                                                                              |
 | 23 | A pending order older than 72 hours is never confirmed or rejected; it is cancelled as `expired`.                 | Code: `ExpirePendingOrders` job and the same age check inside every pending-order action, with the conditional update of #20 (AC 7.13, 7.14).            |
 | 24 | Owners see only their own products, orders, cart and notifications; records of others answer `NotFound`.          | Code: every repository query scoped by the owner id from the session, never from the request (AC 3.6, 7.8, 8.3, 9.3).                                    |
-| 25 | A user receives live events only on their own private channel.                                                    | Code: broadcast channel authorization compares the channel's user id with the token's user (AC 9.8).                                                     |
-| 26 | Orders, order lines and status changes are never deleted (7-year retention).                                     | Both: no delete use case; `ON DELETE RESTRICT` on every foreign key that points from them (NFR-6).                                                       |
+| 25 | A user receives live events only on their own private channel.                                                    | Code: broadcast channel authorization compares the channel's user id with the session's user (AC 9.8).                                                     |
+| 26 | Orders, order lines and status changes are never deleted (7-year retention).                                     | Both: no delete use case; triggers reject `DELETE` on `orders`, `order_items` and `order_status_changes`; `ON DELETE RESTRICT` on every foreign key that points from them (NFR-6).                                                       |
 | 27 | Passwords are stored only as bcrypt hashes with cost ≥ 10; no email contains a password.                          | Code and config: hashing rounds ≥ 10; mail templates have no password field (AC 2.2, 10.10).                                                             |
 | 28 | Notifications are stored language-neutral (`type` + `data`) and rendered per reader.                              | Code: renderer keyed by `type` in both languages; NFR-4 key-set test (AC 9.5).                                                                           |
 
@@ -91,7 +91,7 @@ erDiagram
   USERS ||--o| SUPPLIERS : "has profile"
   USERS ||--o| STORES : "has profile"
   USERS ||--o{ NOTIFICATIONS : receives
-  USERS ||--o{ PERSONAL_ACCESS_TOKENS : "logs in with"
+  USERS ||--o{ SESSIONS : "logs in with"
   USERS ||--o{ REAPPLICATION_TOKENS : "re-applies with"
   USERS ||--o{ ORDER_STATUS_CHANGES : "acts in"
   CATEGORIES ||--o{ PRODUCTS : classifies
@@ -149,10 +149,11 @@ erDiagram
     timestamp used_at
     timestamp revoked_at "set when a newer link is sent"
   }
-  PERSONAL_ACCESS_TOKENS {
-    bigint id PK
-    bigint user_id FK
-    string token UK
+  SESSIONS {
+    string id PK "regenerated at login"
+    bigint user_id FK "nullable before login"
+    text payload
+    int last_activity
   }
   CATEGORIES {
     bigint id PK
@@ -229,7 +230,7 @@ erDiagram
 ```
 
 Additions to the report's ten tables and why: `login_attempts` (AC 1.3: lock emails without accounts too),
-`reapplication_tokens` (AC 10.4–10.6), `personal_access_tokens` (Sanctum, AC 1.1, 11.1), `categories` (Story 12),
+`reapplication_tokens` (AC 10.4–10.6), `sessions` (Laravel database session driver, AC 1.1, 11.1), `categories` (Story 12),
 `cart_items` (Story 5, AC 6.9), `order_submissions` (AC 6.5–6.8; one key creates several orders, so the key cannot sit
 on `orders`), `order_status_changes` (AC 8.2), `orders.submission_id`, `order_items.supplier_id` (for the composite
 keys of invariant #17), `products.category_id` instead of free text, `phone` on the profiles, and notifications stored as
@@ -323,9 +324,9 @@ sequenceDiagram
 
 ## 6. Consistency Matrix (CRUD)
 
-API tokens are also read on every authenticated request; that read is not repeated in each row.
+Sessions are also read on every authenticated request; that read is not repeated in each row.
 
-| Story                     | Users            | Login Attempts | Suppliers | Stores  | Re-app Tokens | API Tokens | Categories | Products       | Cart Items | Submissions | Orders | Order Items | Status Changes | Notifications |
+| Story                     | Users            | Login Attempts | Suppliers | Stores  | Re-app Tokens | Sessions   | Categories | Products       | Cart Items | Submissions | Orders | Order Items | Status Changes | Notifications |
 | :------------------------ | :--------------- | :------------- | :-------- | :------ | :------------ | :--------- | :--------- | :------------- | :--------- | :---------- | :----- | :---------- | :------------- | :------------ |
 | **1: Log In**             | R                | C, R, U        | R         | R       | —             | C          | —          | —              | —          | —           | —      | —           | —              | —             |
 | **2: Approve**            | R                | —              | R, U      | R, U    | —             | —          | —          | —              | —          | —           | —      | —           | —              | —             |
