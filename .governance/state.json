@@ -11,11 +11,18 @@
     "7": "4e156a0ed675e78f37027863240691575784750331afc246a3bb1b84146976d2",
     "8": "d2c58f6b6a2fc175b8be444f8ba7818248bef05ca347736bc6276b98cc035f68",
     "9": "de283ff4f7de50bde44857e70bfa00ae3c599fdff0c1f48f5f2c0d2d818a8834",
-    "10": "d05cb73ef2a4e62d1e812abe20abca493950ecda0323cb3de8fc5abebf65d5a5",
     "11": "fa1ab4fca96f972043f2cbfb0a48f2bcc8fefb9c72bce39e4fcf600c0b45a843",
-    "12": "d3dba22702eb1cd33b9d2db1286ad1b9a20d342dfda4e4fa88b517ef006cc9c1"
+    "12": "d3dba22702eb1cd33b9d2db1286ad1b9a20d342dfda4e4fa88b517ef006cc9c1",
+    "13": "e11528d2a23bda18cd26a8d5a6c64bdee2d5cca20941a530a686464c9ccb65d8"
   },
-  "deprecatedStories": {},
+  "deprecatedStories": {
+    "10": {
+      "reason": "Replaced by email-verified registration",
+      "deprecatedAt": "2026-12-22T11:30:44.526Z",
+      "author": "Engineer",
+      "supersededBy": "13"
+    }
+  },
   "auditLog": [
     {
       "index": 0,
@@ -59,10 +66,67 @@
         "specHash": "b5ed8d902a94a418e656937e2c2f788b3cbe4ee2590d2d26af846ab1cd6c5acf"
       },
       "hash": "5bcebb25440f0ed142e644c752b4200df5f898459918f71da57ad9c9e9c18ce2"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-12-22T11:30:47.605Z",
+      "action": "DEPRECATE_STORY",
+      "author": "Dana-Nabeel <213043608+Dana-Nabeel@users.noreply.github.com>",
+      "previousHash": "5bcebb25440f0ed142e644c752b4200df5f898459918f71da57ad9c9e9c18ce2",
+      "attestation": {
+        "isGit": true,
+        "userName": "Dana-Nabeel",
+        "userEmail": "213043608+Dana-Nabeel@users.noreply.github.com",
+        "commitSha": "bbd09577ceea14d19c57b640aa45d5e42d89d0aa",
+        "treeHash": "fb5c159edc248afb2da4df2ba2241c95917a58e6",
+        "signatureStatus": "N",
+        "signerName": "",
+        "signerKey": ""
+      },
+      "details": {
+        "storyNumber": "10",
+        "reason": "Replaced by email-verified registration",
+        "supersededBy": "13",
+        "wasActive": true,
+        "specHash": "b05b4738b53963ecbfca91b54c46480af6539abbf591470476f35a4da07a2935"
+      },
+      "hash": "2bac24b0f63918a05ce515abf87a331d84b36acf31cc4df4deecd0fe2212dca4"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-12-22T11:30:56.748Z",
+      "action": "APPROVE_SPEC",
+      "author": "Dana-Nabeel <213043608+Dana-Nabeel@users.noreply.github.com>",
+      "previousHash": "2bac24b0f63918a05ce515abf87a331d84b36acf31cc4df4deecd0fe2212dca4",
+      "attestation": {
+        "isGit": true,
+        "userName": "Dana-Nabeel",
+        "userEmail": "213043608+Dana-Nabeel@users.noreply.github.com",
+        "commitSha": "bbd09577ceea14d19c57b640aa45d5e42d89d0aa",
+        "treeHash": "fb5c159edc248afb2da4df2ba2241c95917a58e6",
+        "signatureStatus": "N",
+        "signerName": "",
+        "signerKey": "",
+        "tagAnchor": {
+          "tag": "governance/spec-v2",
+          "commitSha": "bbd09577ceea14d19c57b640aa45d5e42d89d0aa",
+          "treeHash": "fb5c159edc248afb2da4df2ba2241c95917a58e6"
+        }
+      },
+      "details": {
+        "addedStories": [
+          "13"
+        ],
+        "updatedStories": [],
+        "prunedStories": [],
+        "totalActiveStories": 12,
+        "specHash": "45d12d96d77dd3fbddee94a51a99ab89b3e17d3147260f276e08f847834ca6c4"
+      },
+      "hash": "d52736f4110abbfa11bf4dcf1ff21c1a1c4c2006499aeedd324fa695f9151b32"
     }
   ],
-  "lastVerifiedAt": "2026-12-22T10:56:17.938Z",
-  "lastApprovedAt": "2026-12-22T10:56:17.756Z",
+  "lastVerifiedAt": "2026-12-22T11:30:57.350Z",
+  "lastApprovedAt": "2026-12-22T11:30:56.748Z",
   "lastApprovedBy": "Dana-Nabeel <213043608+Dana-Nabeel@users.noreply.github.com>",
-  "headAnchor": "a7d9a433f2ad22fe8e9afa8c9ae3dcacbae14b301f0b66c1533779417a30a1d7"
+  "headAnchor": "7d1489679462fa76f5ff758460cd02b563311daa99037cef1cf57068b98c44e7"
 }
