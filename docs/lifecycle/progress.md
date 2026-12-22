@@ -2,9 +2,9 @@
 
 Updated: 2026-12-18
 
-## Stories (iteration 1, report Green priority + registration; Story 10 is built first)
+## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
-- [ ] Story 10: Register a Supplier or Store Account (Pending)
+- [ ] Story 13: Register a Supplier or Store Account With Email Verification (Pending; replaces Story 10)
 - [ ] Story 1: Log In With Role-Based Access (Pending)
 - [ ] Story 2: Approve or Reject a Registration (Pending)
 - [ ] Story 3: Manage the Product Catalog (Pending)
