@@ -271,6 +271,25 @@ that delays work. Animations use GSAP with the `useGSAP` hook from `@gsap/react`
 4. Animated movement on the inline axis follows the page direction: a panel that slides in from the start side comes
    from the right in Arabic and from the left in English.
 
+### Loading states
+
+On a slow network a screen never shows a blank area or a bare "loading" line. It shows a skeleton: neutral blocks in
+the shape of the content on its way, so the page does not jump when the content arrives (owner's request, 2026-12-23).
+
+1. **Three places, every screen.** The static skeleton in `resources/views/app.blade.php` shows until the JavaScript
+   starts; each page is loaded with `React.lazy`, and its `Suspense` fallback is a skeleton of that page; every API
+   request that fills content (a list, a table, a card, a result) shows a skeleton of that content while it waits.
+2. **Submitting is not loading.** A form being sent keeps its fields and shows the busy button ("جارٍ الإرسال…",
+   `aria-busy`), not a skeleton.
+3. **Component.** shadcn/ui `Skeleton` (`resources/js/components/ui/skeleton.jsx`) on `bg-track`, with the
+   `rounded-*` of the element it stands for. Shapes for a whole page live in `components/PageSkeleton.jsx`.
+4. **Motion.** The pulse is the one looping animation allowed (a loading indicator, see "Motion"); it is CSS, since
+   it must run before JavaScript, and stops under `prefers-reduced-motion`.
+5. **Accessibility.** The skeleton's container has `role="status"`, `aria-busy="true"` and one spoken label
+   ("جارٍ التحميل…" or what is being done); the blocks themselves are `aria-hidden`.
+6. **Tested.** Each screen has an `e2e_*` test that delays its request with `page.route` and checks that the skeleton
+   shows and then leaves.
+
 ---
 
 ## 5. Automated Verification (`governance audit:design`)

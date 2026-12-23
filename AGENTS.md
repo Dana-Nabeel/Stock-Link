@@ -24,7 +24,7 @@ PostgreSQL 18, Reverb WebSockets. Read `docs/index.md` first; follow `docs/stand
 - Tests are named `ac_<story>_<n>`, `sec_<story>_<topic>`, `e2e_<story>_<topic>`, and are written before the code.
 - UI follows `docs/standards/design-system.md`: token classes only, logical properties only (RTL), Arabic and English
   strings for every message, shadcn/ui components, Lucide icons, GSAP inside `useGSAP`.
-- One file per commit, Conventional Commit messages, noreply author email, branch per `docs/standards/git-workflow.md`.
+- One logical step per commit (related files together), Conventional Commit messages, noreply author email, branch per `docs/standards/git-workflow.md`.
 - Before saying work is done, run the checks in `docs/standards/definition-of-done.md` and report their real output.
 - Talk to the owner in Arabic; write code, docs and commit messages in English.
 

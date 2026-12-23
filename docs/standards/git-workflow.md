@@ -77,7 +77,8 @@ Documentation uses one long-lived branch per folder:
 | `docs/standards` | `docs/standards/*.md` |
 
 `main` receives merges, `docs/index.md` and `.governance/state.json` only; no code or document is committed directly
-to it. Each file gets its own commit, and the agent asks the owner which branch to use before every commit.
+to it. Files that make one logical step go in one commit (for example the font files, or a page with its components),
+as the owner decided on 2026-12-23; the agent asks the owner which branch to use before every commit.
 
 ---
 
