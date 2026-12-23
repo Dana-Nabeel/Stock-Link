@@ -4,9 +4,10 @@ Updated: 2026-12-23
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
-- [ ] Story 13: Register a Supplier or Store Account With Email Verification (In progress; replaces Story 10)
+- [x] Story 13: Register a Supplier or Store Account With Email Verification (Done except AC 13.20; replaces Story 10)
   - [x] Part 1, API: AC 13.1–13.19 and the `sec_13_*` tests pass (branch `feat/story-13-registration`)
-  - [ ] Part 2, screens: registration, verify-email and re-application pages in React, with `e2e_13_*` tests
+  - [x] Part 2, screens: registration, verify-email and re-application pages in React with Readex Pro self-hosted;
+    the six `e2e_13_*` tests pass on Chromium, Firefox and WebKit at 1366×768 and 820×1180 (36 runs)
   - [ ] AC 13.20 is tested with Story 1, because it needs log in
 - [ ] Story 1: Log In With Role-Based Access (Pending)
 - [ ] Story 2: Approve or Reject a Registration (Pending)
@@ -41,11 +42,13 @@ Updated: 2026-12-23
 
 ## Next
 
-- Story 13 part 2: self-host Readex Pro (WOFF2) and build the three React screens with `e2e_13_*` tests (needs the Playwright browsers)
 - Install PCOV before the first mutation test run
 - Story 1, including AC 13.20
 
 ## Open questions
+
+- Decided (project owner, 2026-12-23): `governance audit:design` allows only IBM Plex fonts (hard-coded in the tool),
+  so the approved Readex Pro makes that optional gate fail and the verdict `REQUIRES_REVIEW`; this result is accepted
 
 - Currency shown as ₪ (shekel) in the screen preview; confirm before building prices
 - No password-reset story in iteration 1 (U5 is Could Have); the log in screen has no "forgot password" link until one is approved
