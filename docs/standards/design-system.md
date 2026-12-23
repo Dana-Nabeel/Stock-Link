@@ -6,125 +6,178 @@
 
 ## 1. The 70-20-10 Color Architecture
 
-Color usage in the interface is strictly governed by the 70-20-10 distribution rule to ensure visual calm, strong hierarchy, and high legibility:
+Color usage follows the 70-20-10 rule, so the interface stays calm and the few colored things stand out:
 
 ```mermaid
 pie title 70-20-10 Visual Distribution
-    "Neutral Canvas & Surface (70%)" : 70
-    "Content & Typography (25%)" : 25
-    "Accent & Interactive Action (5%)" : 5
+    "Neutral canvas and surfaces (70%)" : 70
+    "Structure: navy sidebar, text, lines (20%)" : 20
+    "Accent: teal actions, coral alerts (10%)" : 10
 ```
 
-| Palette Role             | Ratio   | Semantic Purpose                                                    | Token Name                                                                   | Rules & Invariants                                                                          |
-| :----------------------- | :------ | :------------------------------------------------------------------ | :--------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| **Neutral / Canvas**     | **70%** | Page backgrounds, card containers, dialog backdrops, panel surfaces | `--color-canvas`<br/>`--color-surface`<br/>`--color-surface-subtle`          | Provides high contrast, visual breathing room, and low eye fatigue. Dominates the viewport. |
-| **Content / Structure**  | **25%** | Primary headlines, body prose, structural dividers, icon outlines   | `--color-ink`<br/>`--color-graphite`<br/>`--color-border`                    | Ensures clear typography, sharp readability, and distinct content boundaries.               |
-| **Accent / Interactive** | **5%**  | Primary action buttons, active states, key data highlights, badges  | `--color-accent`<br/>`--color-accent-subtle`<br/>`--color-accent-foreground` | Reserved for user attention and primary calls-to-action.                                    |
+| Palette role | Ratio | Purpose | Tokens | Rule |
+| :----------- | :---- | :------ | :----- | :--- |
+| **Neutral** | **70%** | Page background, cards, dialogs, form fields | `canvas`, `surface`, `surface-subtle`, `track` | Cards are white `surface` on the gray-blue `canvas`. |
+| **Structure** | **20%** | Navy sidebar, headings, body text, borders, the brand gradient | `ink`, `graphite`, `border`, `field-border`, `sidebar`, `sidebar-ink`, `navy-2` | Navy is structure, not an accent. |
+| **Accent** | **10%** | Primary buttons, active states, links, focus, counters, alerts | `accent`, `accent-ink`, `accent-subtle`, `coral` | Teal for actions; coral only for counts and things that need attention now. |
 
-### The Golden Accent Invariant
+### The accent invariant
 
-> **Rule:** The Accent color is an interactive accent, NEVER a canvas background.
+> **Rule:** Teal (`accent`) and coral are never a page or card background.
 >
-> Solid, full-screen canvas backgrounds filled with the accent color (or vibrant primary brand colors) cause severe eye fatigue and destroy visual hierarchy. The accent color may be applied only to interactive elements, indicator pills, focus rings, and compact callout badges.
+> They are used on buttons, pills, badges, focus rings, links and chart lines. The two places that show a large teal
+> area (the sidebar header and the panel of the login and registration screens) use the `brand-gradient` token, which
+> runs from teal into the sidebar navy and counts as structure.
 
 ---
 
 ## 2. Semantic Color Tokens
 
-Colors must always be referenced through CSS semantic tokens rather than hardcoded raw hex values:
+The owner chose this palette on 2026-12-22 from a reference CRM dashboard (navy sidebar, teal primary, coral accent),
+and it matches the redrawn StockLink logo. Colors are always referenced through these tokens, never raw hex values:
 
 ```css
 :root {
-  /* Neutral Canvas & Surfaces (70%) */
-  --color-canvas: #F1F5F9;
-  --color-surface: #FFFFFF;
-  --color-surface-subtle: #F8FAFC;
+  /* Neutral (70%) */
+  --color-canvas: #E4E9EF;          /* page background, also the active sidebar tab */
+  --color-surface: #FFFFFF;         /* cards, top bars, dialogs */
+  --color-surface-subtle: #F4F6F9;  /* info notes inside a card */
+  --color-track: #EEF2F6;           /* search field and icon buttons on a white bar, chart tracks */
 
-  /* Content & Structure (25%) */
-  --color-ink: #0F172A;
-  --color-graphite: #475569;
-  --color-border: #E2E8F0;
+  /* Structure (20%) */
+  --color-ink: #0B2540;             /* headings and body text */
+  --color-graphite: #4F5E72;        /* secondary text */
+  --color-border: #E3E8EF;          /* dividers and card lines */
+  --color-field-border: #D5DCE4;    /* form field outlines */
+  --color-sidebar: #0B2540;
+  --color-sidebar-ink: #A6B4C8;     /* inactive sidebar items */
+  --color-navy-2: #1E3A5F;          /* secondary stat cards and chart series */
+  --color-navy-2-subtle: #E6EDF6;
 
-  /* Accent & Interactive Focus (5%) */
-  --color-accent: #2563EB; /* Primary brand accent */
-  --color-accent-subtle: #DBEAFE;
+  /* Accent (10%) */
+  --color-accent: #0B7F7C;          /* primary buttons, selected items, today in calendars */
   --color-accent-foreground: #FFFFFF;
+  --color-accent-ink: #0A6360;      /* teal text and links on canvas or tints */
+  --color-accent-subtle: #E0F4F3;
+  --color-coral: #C44328;           /* counters and alert badges, white text */
+  --color-focus-on-dark: #14B8A6;   /* focus ring on the navy sidebar and the brand gradient */
 
-  /* Feedback & Alerts */
-  --color-danger: #B91C1C;
-  --color-warning: #B45309;
-  --color-success: #15803D;
-  --color-danger-subtle: #FEE2E2;
-  --color-warning-subtle: #FEF3C7;
-  --color-success-subtle: #DCFCE7;
+  /* Feedback */
+  --color-danger: #B93A22;
+  --color-danger-subtle: #FDE8E3;
+  --color-warning: #8A5200;
+  --color-warning-subtle: #FFF3DC;
+  --color-success: #0A6360;
+  --color-success-subtle: #E0F4F3;
 
-  /* Navigation sidebar (structure, not accent): the logo's navy */
-  --color-sidebar: #0F172A;
-  --color-sidebar-ink: #CBD5E1;
-
-  /* AI restocking suggestions only: the logo's cyan */
-  --color-ai: #0E7490;
-  --color-ai-subtle: #ECFEFF;
+  /* Brand gradient (structure): sidebar header, login and registration panel */
+  --brand-gradient: linear-gradient(180deg, #0B7F7C 0%, #0A5F6C 58%, #0B2540 100%);
 }
 ```
 
-### Why these colors
-
-The palette comes from the StockLink logo (navy background, blue-to-cyan "SL" mark) and the interface mockups in the
-FYP report (dark sidebar, blue actions, white cards on a light gray canvas, a cyan card for AI suggestions).
-The owner chose it on 2026-12-22.
-
 | Use | Tokens | Rule |
 | :-- | :----- | :--- |
-| Page and cards | `canvas`, `surface`, `surface-subtle` | Cards are `surface` on `canvas`. |
-| Text and lines | `ink` (headings, body), `graphite` (secondary text), `border` | Never put text in `border` gray. |
-| Actions | `accent` with `accent-foreground` text; `accent-subtle` for the active nav item and selected rows | One primary button per view. |
-| Order status pills | `pending` = `warning-subtle` + `warning`; `accepted` / `delivered` = `success-subtle` + `success`; `rejected` / `cancelled` = `danger-subtle` + `danger`; `shipped` = `accent-subtle` + `accent` | A pill always shows the status word too, never color alone. |
-| Sidebar | `sidebar` background, `sidebar-ink` text, active item `accent` | The sidebar is structure: it is not the accent and does not count toward the 5%. |
-| AI suggestions | `ai-subtle` background, `ai` text and icon | Only for AI restocking suggestions, so users can tell them from normal data. |
+| Page and cards | `canvas`, `surface`, `surface-subtle` | Cards and the top bar are `surface` with a 20px radius on `canvas`. |
+| Text and lines | `ink`, `graphite`, `border`, `field-border` | Never put text in a border gray. |
+| Actions | `accent` with `accent-foreground`; `accent-ink` for links | One primary button per view. |
+| Order status pills | `pending` = `warning-subtle` + `warning`; `confirmed` / `ready` = `navy-2-subtle` + `navy-2`; `completed` = `success-subtle` + `success`; `rejected` / `cancelled` = `danger-subtle` + `danger` (statuses from `03-domain.md`) | A pill always shows the status word too, never color alone. |
+| Counters | `coral` with white text | Only for numbers that need action (cart items, new orders, pending registrations). |
+| Sidebar | `sidebar` background, `sidebar-ink` items, `brand-gradient` header | See "Sidebar" below. |
+| AI suggestions | `navy-2-subtle` background, `navy-2` text and icon, with a visible "suggestion" label | Only for AI restocking suggestions, so users can tell them from normal data. |
 
 ### Contrast (WCAG 2.1 AA)
 
-Every text pair above reaches at least 4.5:1: `ink` on `canvas` 16.3:1, `graphite` on `surface` 7.6:1,
-`accent-foreground` on `accent` 5.2:1, `accent` on `surface` 5.2:1, `danger` on `danger-subtle` 5.3:1,
-`warning` on `warning-subtle` 4.5:1, `success` on `success-subtle` 4.6:1, `ai` on `ai-subtle` 5.2:1,
-`sidebar-ink` on `sidebar` 12.0:1. Focus rings are a 2px `accent` outline with a 2px offset.
+Every text pair reaches at least 4.5:1, measured with the WCAG 2.1 formula:
+
+| Pair | Ratio |
+| :--- | :---- |
+| `ink` on `canvas` / on `surface` | 12.71:1 / 15.52:1 |
+| `graphite` on `canvas` / on `surface` | 5.41:1 / 6.61:1 |
+| `accent-foreground` on `accent`, and `accent` on `surface` | 4.84:1 |
+| `accent-ink` on `canvas` / on `accent-subtle` | 5.80:1 / 6.20:1 |
+| white on `coral` | 5.02:1 |
+| `danger` on `danger-subtle` | 4.83:1 |
+| `warning` on `warning-subtle` | 5.81:1 |
+| `navy-2` on `navy-2-subtle` | 9.75:1 |
+| `sidebar-ink` on `sidebar` / white on `sidebar` | 7.38:1 / 15.52:1 |
+| white on the top of `brand-gradient` | 4.84:1 |
+
+Focus rings are a 2px outline with a 2px offset: `accent` on light backgrounds (4.84:1 on white) and
+`focus-on-dark` on the sidebar and the gradient (6.24:1 on navy). The lighter `#14B8A6` is never used for focus on
+white, where it reaches only 2.49:1. Coral `#E8553A` may draw a decorative chart line but never carries text
+(3.63:1 with white).
+
+### Sidebar
+
+The sidebar is the navigation for the store, supplier and administrator screens:
+
+1. A 256px navy column with a 28px radius and no shadow, held in place with `position: sticky` at the full height of
+   the screen. Only the main area scrolls. On short screens the menu and calendar scroll inside the sidebar, while
+   the header and "log out" stay put.
+2. The header uses `brand-gradient` with square bottom corners. It holds the logo and the account's avatar, business
+   name and person name.
+3. The active item has the `canvas` background, reaches 16px past the sidebar edge and is rounded on the content side
+   only, with two concave corners in `canvas`, so it reads as part of the page.
+4. Below the menu each role gets a small calendar: delivery dates for a store, preparation dates for a supplier,
+   registration requests for the administrator. The week starts on Saturday, and today is a filled `accent` circle.
+
+### Logo
+
+The mark is the "SL" monogram redrawn as one continuous double-line stroke. The files are in `docs/standards/brand/`:
+
+| File | Use |
+| :--- | :-- |
+| `stocklink-mark-dark-bg.svg` | On navy or the gradient: teal `#0FA3A0` to `#7FE3D8` |
+| `stocklink-mark-light-bg.svg` | On white or `canvas`: navy-2 `#1E3A5F` to `accent` |
+| `stocklink-mark-solid.svg` | Filled stroke without the inner line, for the favicon and sizes below 24px |
+
+The wordmark is "ستوك لينك" in Arabic screens and "STOCK LINK" (Readex Pro 600, letter spacing 0.06em) in English
+and in the faint watermark on the login and registration panel. The logo is never stretched, recolored outside these
+files, or placed on coral.
 
 ---
 
 ## 3. Typography Hierarchy
 
-Typography must harmonize bilingual interfaces across all weights and sizes:
-
 ```css
 font-family:
-  "Cairo",
+  "Readex Pro",
   ui-sans-serif,
   system-ui,
   -apple-system,
   sans-serif;
 ```
 
-**Cairo** (Arabic and Latin in one family), chosen by the owner on 2026-12-22 because it matches the report mockups.
-The font files (weights 400 and 600, WOFF2) are served from the application itself, not from Google Fonts: the
-Content-Security-Policy in spec 4.1 allows fonts only from our own origin, and no visitor IP goes to a third party.
-Cairo is under the SIL Open Font License 1.1; it is a font asset, not a code dependency, so it is not listed in
-`dependencies.md`.
+**Readex Pro** (Arabic and Latin in one family, weights 400, 500 and 600) was chosen on 2026-12-22 to replace Cairo:
+its rounded, even strokes match the redrawn logo and stay clear at small sizes in tables. The font files (WOFF2) are
+served from the application itself, not from Google Fonts: the Content-Security-Policy in spec 4.1 allows fonts only
+from our own origin, and no visitor IP goes to a third party. Readex Pro is under the SIL Open Font License 1.1; it is
+a font asset, not a code dependency, so it is not listed in `dependencies.md`.
 
 | Role | Size / line height | Weight |
 | :--- | :----------------- | :----- |
-| Page title | 1.5rem / 1.6 | 600 |
-| Section and card title | 1.125rem / 1.6 | 600 |
-| Body and table cells | 0.9375rem / 1.7 | 400 |
-| Labels, pills, captions | 0.8125rem / 1.6 | 400 |
+| Page title and greeting | 1.625rem / 1.4 | 600 |
+| Section and card title | 1.125rem / 1.5 | 600 |
+| Stat figure | 1.75rem / 1.3 | 600 |
+| Body and table cells | 0.9375rem / 1.6 | 400 |
+| Buttons and form labels | 0.875rem to 1rem / 1.5 | 500 to 600 |
+| Pills, captions, hints | 0.75rem to 0.8125rem / 1.5 | 400 to 500 |
 
-Arabic needs taller line heights than Latin; never go below 1.5.
+Arabic needs taller line heights than Latin; body text never goes below 1.5.
+
+### Language of the interface
+
+Arabic interface text (labels, buttons, errors, notifications, emails) is written in Modern Standard Arabic, not a
+spoken dialect: "يُلغى بعد يومين", not "بيُلغى بعد 2 يوم". Numbers agree with what they count ("صنفان", "3 أصناف",
+"14 طلبًا"). Every string exists in Arabic and English.
 
 ### Typographical Rules
 
-1. **Explicit Line Heights:** Always pair font size with appropriate line-height (`font-size: 1rem; line-height: 1.5;`) to avoid glyph clipping in complex scripts.
-2. **Tabular Figures for Data:** Numerical data, dates, and currency values must use monospace or tabular numbers (`font-variant-numeric: tabular-nums`) to prevent jitter in tables and timers.
-3. **Hierarchy Contrast:** Headlines must be distinguished by weight and size, not by decorative coloring.
+1. **Explicit Line Heights:** Always pair font size with a line height to avoid glyph clipping in Arabic.
+2. **Tabular Figures for Data:** Prices, quantities, dates and timers use `font-variant-numeric: tabular-nums`.
+3. **Hierarchy Contrast:** Headlines are set apart by weight and size, not by decorative coloring.
+4. **Latin data in Arabic text:** emails, order references (`SL-20261222-000418`) and phone numbers are wrapped in
+   `dir="ltr"` so their characters keep their order.
 
 ---
 
@@ -151,20 +204,20 @@ Styling is written with Tailwind CSS 4 utility classes. Tailwind is installed as
 `@tailwindcss/vite` (they come in Laravel's starter `package.json` and are pinned in `dependencies.md`); it is not
 part of React or Vite itself. The tokens above are declared once in `resources/css/app.css` and exposed to Tailwind
 with `@theme`, so `bg-canvas`, `bg-surface`, `text-ink`, `text-graphite`, `border-border`, `bg-accent`,
-`text-accent-foreground`, `bg-sidebar`, `bg-ai-subtle`, `text-ai` and the status colors are real Tailwind classes:
+`text-accent-foreground`, `text-accent-ink`, `bg-coral`, `bg-sidebar`, `bg-navy-2-subtle` and the status colors are real Tailwind classes:
 
 ```css
 @import "tailwindcss";
 
 @theme {
   --color-*: initial; /* only our tokens exist: no default blue-500 or slate-100 */
-  --color-canvas: #F1F5F9;
+  --color-canvas: #E4E9EF;
   /* ...every token from section 2... */
-  --font-sans: "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Readex Pro", ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-1. **Tokens only.** No arbitrary color values such as `bg-[#2563EB]` or `text-[#333]`, and no default palette
+1. **Tokens only.** No arbitrary color values such as `bg-[#0B7F7C]` or `text-[#333]`, and no default palette
    classes: `--color-*: initial` removes them, so a stray `bg-blue-500` produces no style and is caught in review.
 2. **Logical utilities only.** Use `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `border-s`, `border-e`,
    `rounded-s-*`, `rounded-e-*`, `text-start`, `text-end`. Never `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`,
@@ -184,7 +237,7 @@ they are our code and follow every rule in this file.
    `@theme` defines these as aliases of our tokens (`--color-background: var(--color-canvas)`,
    `--color-card: var(--color-surface)`, `--color-primary: var(--color-accent)`,
    `--color-primary-foreground: var(--color-accent-foreground)`, `--color-muted-foreground: var(--color-graphite)`,
-   `--color-border` and `--color-input: var(--color-border)`, `--color-ring: var(--color-accent)`,
+   `--color-input: var(--color-field-border)`, `--color-ring: var(--color-accent)`,
    `--color-destructive: var(--color-danger)`), so the components need no color edits.
 2. **RTL check on every added component.** After `shadcn add`, replace any physical class (`ml-`, `pr-`, `left-`,
    `text-left`, `space-x-` without `rtl:space-x-reverse`) with its logical form, and flip direction icons with
@@ -224,6 +277,6 @@ that delays work. Animations use GSAP with the `useGSAP` hook from `@gsap/react`
 
 The design system scanner validates the following invariants:
 
-- Zero occurrences of accent color applied as container or canvas background.
+- Zero occurrences of `accent` or `coral` applied as container or canvas background (`brand-gradient` is structure).
 - Zero hardcoded hex colors inside component markup.
 - Zero physical directional CSS rules (`margin-left`, `padding-right`) in directional containers.
