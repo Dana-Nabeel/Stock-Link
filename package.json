@@ -7,8 +7,9 @@
         "build": "vite build",
         "dev": "vite",
         "lint": "eslint .",
-        "format": "prettier --check \"resources/**/*.{js,jsx,css}\"",
-        "test": "php artisan test"
+        "format": "prettier --check \"resources/**/*.{js,jsx,css,json}\" \"tests/e2e/**/*.js\" playwright.config.js",
+        "test": "php artisan test",
+        "test:e2e": "playwright test"
     },
     "devDependencies": {
         "@eslint/js": "9.39.5",
