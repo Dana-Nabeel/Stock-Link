@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Providers;
+
+use App\Domain\Identity\Ports\AdminNotifier;
+use App\Domain\Identity\Ports\EmailLinkRepository;
+use App\Domain\Identity\Ports\EmailSendLimiter;
+use App\Domain\Identity\Ports\PasswordHasher;
+use App\Domain\Identity\Ports\RegistrationMailer;
+use App\Domain\Identity\Ports\TokenGenerator;
+use App\Domain\Identity\Ports\UserRepository;
+use App\Domain\Shared\Ports\Clock;
+use App\Domain\Shared\Ports\UnitOfWork;
+use App\Http\ApiResponse;
+use App\Infrastructure\Identity\BcryptPasswordHasher;
+use App\Infrastructure\Identity\CacheEmailSendLimiter;
+use App\Infrastructure\Identity\DatabaseAdminNotifier;
+use App\Infrastructure\Identity\DatabaseEmailLinkRepository;
+use App\Infrastructure\Identity\DatabaseUserRepository;
+use App\Infrastructure\Identity\QueuedRegistrationMailer;
+use App\Infrastructure\Identity\RandomTokenGenerator;
+use App\Infrastructure\Shared\DatabaseUnitOfWork;
+use App\Infrastructure\Shared\SystemClock;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+final class IdentityServiceProvider extends ServiceProvider
+{
+    /** @var array<class-string, class-string> */
+    public array $bindings = [
+        Clock::class => SystemClock::class,
+        UnitOfWork::class => DatabaseUnitOfWork::class,
+        UserRepository::class => DatabaseUserRepository::class,
+        EmailLinkRepository::class => DatabaseEmailLinkRepository::class,
+        RegistrationMailer::class => QueuedRegistrationMailer::class,
+        AdminNotifier::class => DatabaseAdminNotifier::class,
+        PasswordHasher::class => BcryptPasswordHasher::class,
+        TokenGenerator::class => RandomTokenGenerator::class,
+        EmailSendLimiter::class => CacheEmailSendLimiter::class,
+    ];
+
+    public function boot(): void
+    {
+        // Spec 4.1: registration, re-application and email verification share 5 requests a minute per client IP.
+        RateLimiter::for('identity', fn (Request $request) => Limit::perMinute(5)
+            ->by('identity:'.$request->ip())
+            ->response(fn (Request $request, array $headers) => ApiResponse::error('RateLimited', 429, headers: $headers)));
+    }
+}
