@@ -20,14 +20,31 @@ Every commit message must follow the Conventional Commits specification:
 
 | Type       | When to Use                                                 | Example                                                   |
 | :--------- | :---------------------------------------------------------- | :-------------------------------------------------------- |
-| `feat`     | A new user-facing capability or domain feature              | `feat({{SAMPLE_SCOPE}}): {{SAMPLE_FEAT_SUMMARY}}`         |
-| `fix`      | A bug fix or boundary correction                            | `fix({{SAMPLE_SCOPE}}): {{SAMPLE_FIX_SUMMARY}}`           |
-| `refactor` | Code restructuring without altering existing behavior       | `refactor({{SAMPLE_SCOPE}}): {{SAMPLE_REFACTOR_SUMMARY}}` |
-| `test`     | Adding missing tests, property tests, or test harness fixes | `test({{SAMPLE_SCOPE}}): {{SAMPLE_TEST_SUMMARY}}`         |
-| `docs`     | Documentation, templates, or ADR updates                    | `docs({{SAMPLE_SCOPE}}): {{SAMPLE_DOCS_SUMMARY}}`         |
-| `chore`    | Maintenance, build script updates, or lint adjustments      | `chore({{SAMPLE_SCOPE}}): {{SAMPLE_CHORE_SUMMARY}}`       |
-| `perf`     | A performance improvement with benchmark evidence           | `perf({{SAMPLE_SCOPE}}): {{SAMPLE_PERF_SUMMARY}}`         |
-| `build`    | Changes to build configuration or package tooling           | `build({{SAMPLE_SCOPE}}): {{SAMPLE_BUILD_SUMMARY}}`       |
+| `feat`     | A new user-facing capability or domain feature              | `feat(ordering): submit cart as one order per supplier`  |
+| `fix`      | A bug fix or boundary correction                            | `fix(identity): keep lockout counter on wrong password`  |
+| `refactor` | Code restructuring without altering existing behavior       | `refactor(catalog): move price rules into Money`         |
+| `test`     | Adding missing tests, property tests, or test harness fixes | `test(ordering): add ac_7_11 concurrent accept test`     |
+| `docs`     | Documentation, templates, or ADR updates                    | `docs(lifecycle): add STRIDE threat model for story 13`  |
+| `chore`    | Maintenance, build script updates, or lint adjustments      | `chore(governance): record story 13 approval`            |
+| `perf`     | A performance improvement with benchmark evidence           | `perf(catalog): index products by supplier and category` |
+| `build`    | Changes to build configuration or package tooling           | `build(deps): pin laravel/framework to 13.48.0`          |
+
+### Scopes
+
+| Scope | Used for |
+| :---- | :------- |
+| `identity`, `catalog`, `ordering`, `notifications`, `invoicing`, `insights` | Code in one module (`docs/foundation/04-architecture.md` section 4) |
+| `ui` | Shared React components, layout, design tokens |
+| `foundation`, `lifecycle`, `standards`, `adr` | Documents in the matching `docs/` folder |
+| `governance` | `.governance/state.json` and tool configuration |
+| `deps` | Dependency versions (`composer.json`, `package.json` and lockfiles) |
+| `infra` | Laravel configuration, Reverb, queue, scheduler, CI |
+
+### Trailer
+
+Commits written with the AI agent end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+Commits use the GitHub noreply address `213043608+Dana-Nabeel@users.noreply.github.com` as author email;
+GitHub rejects pushes that expose the private address.
 
 ### Formatting Rules
 
@@ -45,20 +62,37 @@ Branches must be prefixed with the intent type followed by a concise descriptive
 
 | Branch Pattern             | Intent                                    | Example                                      |
 | :------------------------- | :---------------------------------------- | :------------------------------------------- |
-| `feat/story-<n>-<slug>`    | Implementing a specific user story        | `feat/story-{{STORY_NUMBER}}-{{STORY_SLUG}}` |
-| `fix/<issue-slug>`         | Targeted bug fix or regression repair     | `fix/{{BUG_SLUG}}`                           |
-| `refactor/<target-module>` | Structural improvement or strangler phase | `refactor/{{MODULE_SLUG}}`                   |
-| `chore/<maintenance-task>` | Tooling, dependency, or config update     | `chore/{{TASK_SLUG}}`                        |
+| `feat/story-<n>-<slug>`    | Implementing a specific user story        | `feat/story-6-submit-cart`                   |
+| `fix/<issue-slug>`         | Targeted bug fix or regression repair     | `fix/lockout-counter-reset`                   |
+| `refactor/<target-module>` | Structural improvement or strangler phase | `refactor/ordering`                           |
+| `chore/<maintenance-task>` | Tooling, dependency, or config update     | `chore/laravel-setup`                         |
 
-Direct commits to `main` are strictly prohibited in collaborative and production repositories.
+Documentation uses one long-lived branch per folder:
+
+| Branch | Holds |
+| :----- | :---- |
+| `docs/foundation` | `docs/foundation/*.md` (brief, spec, domain, architecture) |
+| `docs/adr` | `docs/foundation/adr/*.md` |
+| `docs/lifecycle` | `docs/lifecycle/**` (progress, threat models, lessons) |
+| `docs/standards` | `docs/standards/*.md` |
+
+`main` receives merges, `docs/index.md` and `.governance/state.json` only; no code or document is committed directly
+to it. Each file gets its own commit, and the agent asks the owner which branch to use before every commit.
 
 ---
 
 ## 3. Atomic Commits Law
 
 1. **Single Responsibility:** Each commit must encapsulate one logical step. If a commit description needs the word "and", split it into multiple commits.
-2. **Green at Every Commit:** Every commit in the history must pass `governance check` independently. Broken intermediate states are forbidden.
-3. **Rebase over Merge:** Feature branches should be rebased onto `main` before merging to maintain a clean linear history.
+2. **Green at Every Commit:** Every commit in the history must pass `governance check` independently. Broken intermediate states are forbidden. During the documentation phase the test-suite gate fails because no code exists yet; this rule
+   applies to every commit from the Laravel setup onward.
+3. **Merge commits are Conventional too:** the governance audit checks every commit, merges included, so a merge
+   is written as `docs(<folder>): merge docs/<folder> into main` or `feat(<module>): merge feat/story-<n>-<slug>
+   into main`, never git's default "Merge branch" message.
+4. **Pull requests:** while the documentation is being written, no pull request is opened; one pull request covers all
+   documentation once every document is complete. After that, each story branch gets its own pull request, and
+   `governance check` must pass before it merges.
+5. **Tags:** each approved spec version is tagged `governance/spec-v<n>` and pushed with the commit.
 
 ---
 
