@@ -87,7 +87,7 @@ errors, zero static-analysis errors, 100% test pass rate.
 1. Update `docs/lifecycle/progress.md` with completed items and next steps.
 2. If an architectural discovery or immutable lesson was learned, add a 3-part row to `docs/lifecycle/lessons.md`.
 3. Present the completion report to the user including test counts, verification commands executed, and exact diff summary.
-4. Ask the owner which branch to commit to before any commit; commit each file on its own (`docs/standards/git-workflow.md`). Never push or open a pull request without the owner's instruction.
+4. Ask the owner which branch to commit to before any commit; group the related files of one logical step in one commit (`docs/standards/git-workflow.md`). Never push or open a pull request without the owner's instruction.
 
 ---
 

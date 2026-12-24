@@ -17,7 +17,9 @@ or logs.
 3. `php artisan key:generate`, then `php artisan migrate --seed` against the local PostgreSQL database.
 4. In four terminals: `php artisan serve`, `npm run dev`, `php artisan reverb:start`, `php artisan queue:work`
    (and `php artisan schedule:work` when testing expiry).
-5. `php artisan test` and `node "<governance tool>/bin/governance.mjs" check` before every commit.
+5. Create the first administrator with `php artisan stocklink:create-admin`. It asks for the name and email, then the
+   password twice at hidden prompts; type it yourself, never pass it as an argument or put it in a file.
+6. `php artisan test` and `node "<governance tool>/bin/governance.mjs" check` before every commit.
 
 ## Deploy
 
