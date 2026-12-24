@@ -1,0 +1,72 @@
+{
+    "app": { "name": "StockLink", "title_suffix": "StockLink" },
+    "language": { "switch": "العربية", "switch_label": "التبديل إلى العربية" },
+    "panel": {
+        "title": "Your store's orders from every supplier, in one place",
+        "lead": "Stores order from several suppliers with one cart, and suppliers receive the orders and follow them to delivery.",
+        "steps_title": "How registration works",
+        "step_1_title": "Create the account",
+        "step_1_body": "Choose the account type and enter your details and your business details.",
+        "step_2_title": "Confirm your email",
+        "step_2_body": "You get an email with a link that works once, for 24 hours.",
+        "step_3_title": "Your request waits for review",
+        "step_3_body": "An administrator reviews it, and you get the decision by email."
+    },
+    "fields": {
+        "role": "Account type",
+        "name": "Full name",
+        "email": "Email",
+        "password": "Password",
+        "password_hint": "At least 8 characters.",
+        "password_confirmation": "Confirm password",
+        "show_password": "Show password",
+        "hide_password": "Hide password",
+        "business_name_store": "Store name",
+        "business_name_supplier": "Company name",
+        "business_name_any": "Business name",
+        "license_number": "License number",
+        "optional": "(optional)",
+        "license_hint_supplier": "Required for suppliers, up to 50 characters.",
+        "license_hint_any": "Required if your account is a supplier account.",
+        "phone": "Phone number"
+    },
+    "roles": {
+        "store": "Store",
+        "store_body": "I order from several suppliers and follow my orders.",
+        "supplier": "Supplier",
+        "supplier_body": "I list my products and receive orders from stores."
+    },
+    "register": {
+        "title": "Create an account",
+        "lead": "Every account is reviewed before it is activated, so enter your business details as they appear on the license.",
+        "submit": "Create account",
+        "sent_title": "Check your email",
+        "sent_body": "An email with the next step will reach this address within a few minutes:",
+        "sent_hint": "No email? Look in your spam folder, or register again in a little while.",
+        "again": "Register with another email"
+    },
+    "verify": {
+        "title": "Confirm email",
+        "working": "Confirming your email…",
+        "done_title": "Your email is confirmed",
+        "done_body": "Your request has reached the administrator, who will review it. You get the decision by email."
+    },
+    "reapply": {
+        "title": "Submit your request again",
+        "lead": "Correct your details, then submit the request again. Your email and account type stay the same.",
+        "submit": "Submit again",
+        "done_title": "Your request was sent for review",
+        "done_body": "The administrator will review your updated request, and you get the decision by email."
+    },
+    "link": {
+        "invalid_title": "This link is not valid",
+        "back": "Back to registration"
+    },
+    "status": {
+        "loading": "Loading…",
+        "sending": "Sending…",
+        "network_title": "Could not reach the server",
+        "network_body": "Check your internet connection, then try again.",
+        "retry": "Try again"
+    }
+}

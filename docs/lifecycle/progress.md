@@ -1,10 +1,15 @@
 # Progress — StockLink
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
-- [ ] Story 13: Register a Supplier or Store Account With Email Verification (Pending; replaces Story 10)
+- [x] Story 13: Register a Supplier or Store Account With Email Verification (Done except AC 13.20; replaces Story 10)
+  - [x] Part 1, API: AC 13.1–13.19 and the `sec_13_*` tests pass (branch `feat/story-13-registration`)
+  - [x] Part 2, screens: registration, verify-email and re-application pages in React with Tajawal self-hosted;
+    the ten `e2e_13_*` tests (screens, loading skeletons, type scale) pass on Chromium, Firefox and WebKit at
+    1366×768 and 820×1180 (60 runs); redesigned 2026-12-24 with the owner: full-screen layout, one type scale
+  - [ ] AC 13.20 is tested with Story 1, because it needs log in
 - [ ] Story 1: Log In With Role-Based Access (Pending)
 - [ ] Story 2: Approve or Reject a Registration (Pending)
 - [ ] Story 3: Manage the Product Catalog (Pending)
@@ -31,15 +36,20 @@ Updated: 2026-12-23
 - Screen preview built outside the repository for the store dashboard, supplier catalog and cart, supplier incoming orders, administrator registrations, log in and registration; it is a reference for the React screens, not code to copy
 - `AGENTS.md` and `CLAUDE.md` added at the root
 
+## Done in iteration 1
+
+- Laravel 13 set up at the repository root with the pinned packages, Pest, Pint, Larastan, ESLint and Prettier (merged to `main`)
+- Story 13 API: migrations with CHECK constraints for the identity invariants, the three use cases in `app/Domain/Identity`, adapters in `app/Infrastructure`, and `POST /api/registrations`, `/api/email-verifications` and `/api/reapplications`
+
 ## Next
 
-- Merge the `docs/*` branches into `main` and open one pull request for all documentation
-- Scaffold Laravel 13 at the repository root with the installed Laravel Installer, with `.env` outside the repository (ADR-0003, `STOCKLINK_ENV_PATH`)
-- Add only the pinned packages from `docs/standards/dependencies.md`; set up Pest, Pint, Larastan, ESLint, Prettier and Playwright so `governance check` finds a test runner
-- Put the design tokens and Readex Pro (self-hosted WOFF2) in `resources/css/app.css`
-- Start Story 13 test-first (`ac_13_<n>`, `sec_13_<topic>`)
+- Install PCOV before the first mutation test run
+- Story 1, including AC 13.20
 
 ## Open questions
+
+- Decided (project owner, 2026-12-23): `governance audit:design` allows only IBM Plex fonts (hard-coded in the tool),
+  so the approved project font (Tajawal since 2026-12-24) makes that optional gate fail and the verdict `REQUIRES_REVIEW`; this result is accepted
 
 - Currency shown as ₪ (shekel) in the screen preview; confirm before building prices
 - No password-reset story in iteration 1 (U5 is Could Have); the log in screen has no "forgot password" link until one is approved

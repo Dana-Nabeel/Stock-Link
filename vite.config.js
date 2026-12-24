@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
 
 // ADR-0003: VITE_* values live with the other environment files, outside the repository.
 const envDir = process.env.STOCKLINK_ENV_PATH;
@@ -20,6 +21,10 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    resolve: {
+        // Same alias as jsconfig.json, used by the shadcn/ui components: '@/lib/utils' is resources/js/lib/utils.js.
+        alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) },
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

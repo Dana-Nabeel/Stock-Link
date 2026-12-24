@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\ApiResponse;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetRequestLanguage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 
 // ADR-0003: every environment file (.env, .env.testing) lives outside the repository, in the folder named by
 // STOCKLINK_ENV_PATH. Without that folder the application stops instead of guessing a path.
@@ -18,15 +22,22 @@ if (! is_string($environmentPath) || $environmentPath === '' || ! is_dir($enviro
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // The SPA signs in with Sanctum's cookie session, so API requests from it carry a CSRF token (ADR-0001).
+        $middleware->statefulApi();
+        $middleware->prepend(SetRequestLanguage::class);
+        $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        $exceptions->render(fn (TokenMismatchException $exception, Request $request) => $request->is('api/*')
+            ? ApiResponse::error('CsrfTokenMismatch', 419)
+            : null);
     })->create()
     ->useEnvironmentPath($environmentPath);
