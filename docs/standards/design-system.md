@@ -131,8 +131,9 @@ The mark is the "SL" monogram redrawn as one continuous double-line stroke. The 
 | `stocklink-mark-light-bg.svg` | On white or `canvas`: navy-2 `#1E3A5F` to `accent` |
 | `stocklink-mark-solid.svg` | Filled stroke without the inner line, for the favicon and sizes below 24px |
 
-The wordmark is "ستوك لينك" in Arabic screens and "STOCK LINK" (Readex Pro 600, letter spacing 0.06em) in English
-and in the faint watermark on the login and registration panel. The logo is never stretched, recolored outside these
+The wordmark is "ستوك لينك" in Arabic screens and "STOCK LINK" (Tajawal 700, letter spacing 0.06em) in English
+and in the watermark on the login and registration panel, where it is drawn like the mark (a wide stroke with a
+hollow line through it, the mark gradient at 10%) and always shown whole. The logo is never stretched, recolored outside these
 files, or placed on coral.
 
 ---
@@ -141,27 +142,39 @@ files, or placed on coral.
 
 ```css
 font-family:
-  "Readex Pro",
+  "Tajawal",
   ui-sans-serif,
   system-ui,
   -apple-system,
   sans-serif;
 ```
 
-**Readex Pro** (Arabic and Latin in one family, weights 400, 500 and 600) was chosen on 2026-12-22 to replace Cairo:
-its rounded, even strokes match the redrawn logo and stay clear at small sizes in tables. The font files (WOFF2) are
-served from the application itself, not from Google Fonts: the Content-Security-Policy in spec 4.1 allows fonts only
-from our own origin, and no visitor IP goes to a third party. Readex Pro is under the SIL Open Font License 1.1; it is
-a font asset, not a code dependency, so it is not listed in `dependencies.md`.
+**Tajawal** (Arabic and Latin in one family, weights 400, 500 and 700) is the platform font, chosen by the owner on
+2026-12-24 to replace Readex Pro (which had replaced Cairo on 2026-12-22). It has fixed weights, so a `600` request
+renders at 700. Arabic glyphs are drawn at 90% (`size-adjust` on the Arabic `@font-face` rules) because Arabic read
+too large next to Latin at the same size; English and every rem-based spacing are unchanged. The font files (WOFF2,
+one per script and weight) are served from the application itself, not from Google Fonts: the
+Content-Security-Policy in spec 4.1 allows fonts only from our own origin, and no visitor IP goes to a third party.
+Tajawal is under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`); it is a font asset, not a code dependency,
+so it is not listed in `dependencies.md`.
 
-| Role | Size / line height | Weight |
-| :--- | :----------------- | :----- |
-| Page title and greeting | 1.625rem / 1.4 | 600 |
-| Section and card title | 1.125rem / 1.5 | 600 |
-| Stat figure | 1.75rem / 1.3 | 600 |
-| Body and table cells | 0.9375rem / 1.6 | 400 |
-| Buttons and form labels | 0.875rem to 1rem / 1.5 | 500 to 600 |
-| Pills, captions, hints | 0.75rem to 0.8125rem / 1.5 | 400 to 500 |
+Every text uses one of five sizes, defined once in `resources/css/app.css` as `--text-*` tokens and used as
+`text-title`, `text-lead`, `text-body`, `text-label` and `text-caption` (owner, 2026-12-24: one consistent scale).
+Never write an arbitrary size such as `text-[0.8125rem]` or a Tailwind default such as `text-sm` in a screen.
+`resources/js/lib/utils.js` teaches tailwind-merge these names; without that, `cn()` reads `text-label` as a color and
+drops it. `e2e_13_type_scale` checks the computed sizes.
+
+| Token | Size / line height | Weight | Used for |
+| :---- | :----------------- | :----- | :------- |
+| `title` | 1.625rem / 1.4 | 700 | Page title, panel title, greeting |
+| `lead` | 1rem / 1.75 | 400 | The paragraph under a title |
+| `body` | 0.9375rem / 1.6 | 400; 700 for card titles | Inputs, buttons, card titles, table cells |
+| `label` | 0.875rem / 1.5 | 500 | Form labels, legends, small headings, notices |
+| `caption` | 0.8125rem / 1.6 | 400 | Hints, errors, card descriptions |
+
+Spacing follows a 4px grid: 8px from a title to its lead, 32px from the lead to the form, 20px between fields, 8px
+from a label to its input, 16px between columns. The log in and registration screens fill the window with an 8px
+margin around and between the two sections.
 
 Arabic needs taller line heights than Latin; body text never goes below 1.5.
 
@@ -213,7 +226,7 @@ with `@theme`, so `bg-canvas`, `bg-surface`, `text-ink`, `text-graphite`, `borde
   --color-*: initial; /* only our tokens exist: no default blue-500 or slate-100 */
   --color-canvas: #E4E9EF;
   /* ...every token from section 2... */
-  --font-sans: "Readex Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Tajawal", ui-sans-serif, system-ui, sans-serif;
 }
 ```
 

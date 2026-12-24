@@ -43,7 +43,7 @@ Engineering gates, compliance checklists, and operational runbooks:
 | :------------------------------------- | :------------------------------------------------------------------------------------------------- |
 | `docs/standards/definition-of-done.md` | The Quality Gates required before any code can be declared finished or merged.                     |
 | `docs/standards/git-workflow.md`       | Conventional Commits, branch naming conventions, atomic commit rules, and PR standards.            |
-| `docs/standards/design-system.md`      | Navy/teal/coral tokens, Readex Pro, sidebar, logo, Tailwind, RTL, shadcn/ui, Lucide and GSAP.      |
+| `docs/standards/design-system.md`      | Navy/teal/coral tokens, Tajawal, sidebar, logo, Tailwind, RTL, shadcn/ui, Lucide and GSAP.      |
 | `docs/standards/agent-lifecycle.md`    | The 6-stage operational protocol (context, threat modeling, TDD, mutation, audit, memory).         |
 | `docs/standards/coding-standards.md`   | Result types instead of throws, hexagonal ports/adapters, repository isolation, and PII redaction. |
 | `docs/standards/dependencies.md`       | Security-approved and pinned dependency registry.                                                  |
