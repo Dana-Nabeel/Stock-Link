@@ -16,7 +16,7 @@ export function FailureNotice({ outcome }) {
         <Notice tone="danger">
             {outcome.status === 0 ? (
                 <>
-                    <strong className="block font-semibold">{t('status.network_title')}</strong>
+                    <strong className="block font-bold">{t('status.network_title')}</strong>
                     {t('status.network_body')}
                 </>
             ) : (

@@ -10,9 +10,7 @@ export function Logo({ onDark = false, className }) {
     return (
         <span className={cn('inline-flex items-center gap-2.5', className)}>
             <img src={onDark ? markOnDark : markOnLight} alt="" aria-hidden="true" className="size-9" />
-            <span
-                className={cn('text-lg leading-normal font-semibold', onDark ? 'text-accent-foreground' : 'text-ink')}
-            >
+            <span className={cn('text-lg leading-normal font-bold', onDark ? 'text-accent-foreground' : 'text-ink')}>
                 {t('app.name')}
             </span>
         </span>

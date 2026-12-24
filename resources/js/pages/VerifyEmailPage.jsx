@@ -47,8 +47,8 @@ export default function VerifyEmailPage() {
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-success-subtle text-success">
                         <BadgeCheck className="size-6" aria-hidden="true" />
                     </span>
-                    <h1 className="text-[1.625rem] leading-[1.4] font-semibold text-ink">{t('verify.done_title')}</h1>
-                    <p className="leading-relaxed text-graphite">{t('verify.done_body')}</p>
+                    <h1 className="text-title font-bold text-ink">{t('verify.done_title')}</h1>
+                    <p className="text-lead text-graphite">{t('verify.done_body')}</p>
                 </div>
             </AuthLayout>
         );
@@ -65,7 +65,7 @@ export default function VerifyEmailPage() {
     return (
         <AuthLayout>
             <div className="space-y-5">
-                <h1 className="text-[1.625rem] leading-[1.4] font-semibold text-ink">{t('verify.title')}</h1>
+                <h1 className="text-title font-bold text-ink">{t('verify.title')}</h1>
                 <FailureNotice outcome={result} />
                 <Button onClick={retry}>{t('status.retry')}</Button>
             </div>

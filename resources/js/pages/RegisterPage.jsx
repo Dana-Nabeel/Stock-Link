@@ -38,9 +38,12 @@ export default function RegisterPage() {
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-subtle text-accent-ink">
                         <MailCheck className="size-6" aria-hidden="true" />
                     </span>
-                    <h1 className="text-[1.625rem] leading-[1.4] font-semibold text-ink">{t('register.sent_title')}</h1>
-                    <p className="leading-relaxed text-graphite">{t('register.sent_body')}</p>
-                    <p dir="ltr" className="w-fit rounded-xl bg-surface-subtle px-3 py-2 font-medium text-ink">
+                    <h1 className="text-title font-bold text-ink">{t('register.sent_title')}</h1>
+                    <p className="text-lead text-graphite">{t('register.sent_body')}</p>
+                    <p
+                        dir="ltr"
+                        className="w-fit rounded-xl bg-surface-subtle px-3 py-2 text-body font-medium text-ink"
+                    >
                         {values.email.trim()}
                     </p>
                     <Notice>{t('register.sent_hint')}</Notice>
@@ -56,13 +59,13 @@ export default function RegisterPage() {
 
     return (
         <AuthLayout>
-            <h1 className="text-[1.625rem] leading-[1.4] font-semibold text-ink">{t('register.title')}</h1>
-            <p className="mt-2 leading-relaxed text-graphite">{t('register.lead')}</p>
+            <h1 className="text-title font-bold text-ink">{t('register.title')}</h1>
+            <p className="mt-2 text-lead text-graphite">{t('register.lead')}</p>
 
             <form
                 noValidate
                 onSubmit={(event) => form.submit(event, { license_number: license })}
-                className="mt-7 space-y-5"
+                className="mt-8 space-y-5"
             >
                 {outcome && <FailureNotice outcome={outcome} />}
 

@@ -17,7 +17,7 @@ export function Notice({ tone = 'info', children, className }) {
             className={cn('flex gap-3 rounded-2xl p-4', toneClass, className)}
         >
             <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <div className="text-sm leading-normal">{children}</div>
+            <div className="text-label">{children}</div>
         </div>
     );
 }

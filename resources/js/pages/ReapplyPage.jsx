@@ -37,8 +37,8 @@ export default function ReapplyPage() {
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-success-subtle text-success">
                         <BadgeCheck className="size-6" aria-hidden="true" />
                     </span>
-                    <h1 className="text-[1.625rem] leading-[1.4] font-semibold text-ink">{t('reapply.done_title')}</h1>
-                    <p className="leading-relaxed text-graphite">{t('reapply.done_body')}</p>
+                    <h1 className="text-title font-bold text-ink">{t('reapply.done_title')}</h1>
+                    <p className="text-lead text-graphite">{t('reapply.done_body')}</p>
                 </div>
             </AuthLayout>
         );
@@ -48,13 +48,13 @@ export default function ReapplyPage() {
 
     return (
         <AuthLayout>
-            <h1 className="text-[1.625rem] leading-[1.4] font-semibold text-ink">{t('reapply.title')}</h1>
-            <p className="mt-2 leading-relaxed text-graphite">{t('reapply.lead')}</p>
+            <h1 className="text-title font-bold text-ink">{t('reapply.title')}</h1>
+            <p className="mt-2 text-lead text-graphite">{t('reapply.lead')}</p>
 
             <form
                 noValidate
                 onSubmit={(event) => form.submit(event, { token, license_number: license })}
-                className="mt-7 space-y-5"
+                className="mt-8 space-y-5"
             >
                 {outcome && <FailureNotice outcome={outcome} />}
 

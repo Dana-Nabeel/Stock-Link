@@ -8,7 +8,7 @@ export function FormField({ id, label, optional, hint, error, children, ...input
     const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
 
     return (
-        <div className="space-y-1.5">
+        <div className="space-y-2">
             <Label htmlFor={id}>
                 {label}
                 {optional && <span className="font-normal text-graphite">{optional}</span>}
@@ -19,12 +19,12 @@ export function FormField({ id, label, optional, hint, error, children, ...input
                 <Input id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...inputProps} />
             )}
             {error && (
-                <p id={errorId} className="text-sm leading-normal text-danger">
+                <p id={errorId} className="text-caption text-danger">
                     {error}
                 </p>
             )}
             {hint && !error && (
-                <p id={hintId} className="text-[0.8125rem] leading-normal text-graphite">
+                <p id={hintId} className="text-caption text-graphite">
                     {hint}
                 </p>
             )}

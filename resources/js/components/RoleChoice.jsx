@@ -15,8 +15,8 @@ export function RoleChoice({ value, onChange, error }) {
 
     return (
         <fieldset aria-describedby={error ? 'role-error' : undefined} aria-invalid={error ? true : undefined}>
-            <legend className="mb-1.5 text-sm leading-normal font-medium text-ink">{t('fields.role')}</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <legend className="mb-2 text-label font-medium text-ink">{t('fields.role')}</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
                 {roles.map(({ value: role, Icon }) => (
                     <label
                         key={role}
@@ -32,16 +32,14 @@ export function RoleChoice({ value, onChange, error }) {
                         />
                         <Icon className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden="true" />
                         <span>
-                            <span className="block font-semibold text-ink">{t(`roles.${role}`)}</span>
-                            <span className="block text-[0.8125rem] leading-normal text-graphite">
-                                {t(`roles.${role}_body`)}
-                            </span>
+                            <span className="block text-body font-bold text-ink">{t(`roles.${role}`)}</span>
+                            <span className="mt-0.5 block text-caption text-graphite">{t(`roles.${role}_body`)}</span>
                         </span>
                     </label>
                 ))}
             </div>
             {error && (
-                <p id="role-error" className="mt-1.5 text-sm leading-normal text-danger">
+                <p id="role-error" className="mt-2 text-caption text-danger">
                     {error}
                 </p>
             )}

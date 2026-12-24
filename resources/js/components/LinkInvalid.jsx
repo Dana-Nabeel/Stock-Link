@@ -12,8 +12,8 @@ export function LinkInvalid({ message }) {
             <span className="flex size-12 items-center justify-center rounded-2xl bg-danger-subtle text-danger">
                 <Link2Off className="size-6" aria-hidden="true" />
             </span>
-            <h1 className="text-[1.625rem] leading-[1.4] font-semibold text-ink">{t('link.invalid_title')}</h1>
-            <p className="leading-relaxed text-graphite">{message}</p>
+            <h1 className="text-title font-bold text-ink">{t('link.invalid_title')}</h1>
+            <p className="text-lead text-graphite">{message}</p>
             <Button asChild variant="outline">
                 <Link to="/register">{t('link.back')}</Link>
             </Button>
