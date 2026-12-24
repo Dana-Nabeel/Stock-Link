@@ -1,6 +1,12 @@
 {
-    "app": { "name": "StockLink", "title_suffix": "StockLink" },
-    "language": { "switch": "العربية", "switch_label": "التبديل إلى العربية" },
+    "app": {
+        "name": "StockLink",
+        "title_suffix": "StockLink"
+    },
+    "language": {
+        "switch": "العربية",
+        "switch_label": "التبديل إلى العربية"
+    },
     "panel": {
         "title": "Your store's orders from every supplier, in one place",
         "lead": "Stores order from several suppliers with one cart, and suppliers receive the orders and follow them to delivery.",
@@ -43,7 +49,9 @@
         "sent_title": "Check your email",
         "sent_body": "An email with the next step will reach this address within a few minutes:",
         "sent_hint": "No email? Look in your spam folder, or register again in a little while.",
-        "again": "Register with another email"
+        "again": "Register with another email",
+        "have_account": "Already have an account?",
+        "login_link": "Log in"
     },
     "verify": {
         "title": "Confirm email",
@@ -68,5 +76,24 @@
         "network_title": "Could not reach the server",
         "network_body": "Check your internet connection, then try again.",
         "retry": "Try again"
+    },
+    "login": {
+        "title": "Log in",
+        "lead": "Enter the email and password you registered with.",
+        "submit": "Log in",
+        "sending": "Logging in…",
+        "no_account": "No account yet?",
+        "register_link": "Create an account"
+    },
+    "home": {
+        "title": "Home",
+        "greeting": "Welcome, {name}",
+        "area_supplier": "Supplier dashboard",
+        "area_store": "Store dashboard",
+        "area_admin": "Admin dashboard",
+        "lead_supplier": "Here you will follow store orders and manage your products and prices.",
+        "lead_store": "Here you will order goods from suppliers and follow your orders until delivery.",
+        "lead_admin": "Here you will review registration requests and manage platform accounts.",
+        "coming": "The sections of this dashboard are added one by one."
     }
 }
