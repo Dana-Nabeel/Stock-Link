@@ -24,12 +24,12 @@ export function FormSkeleton() {
             <Skeleton className="h-9 w-2/3 rounded-lg" />
             <Skeleton className="mt-3 h-4 w-full" />
             <Skeleton className="mt-2 h-4 w-4/5" />
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 <Skeleton className="h-24 rounded-2xl" />
                 <Skeleton className="h-24 rounded-2xl" />
             </div>
             {[1, 2, 3].map((field) => (
-                <div key={field} className="mt-6 space-y-2">
+                <div key={field} className="mt-5 space-y-2">
                     <Skeleton className="h-4 w-28" />
                     <Skeleton className="h-11 rounded-xl" />
                 </div>
