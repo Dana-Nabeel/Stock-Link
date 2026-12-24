@@ -1,7 +1,6 @@
 import { BadgeCheck } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
-import { AuthLayout } from '@/components/AuthLayout';
 import { FailureNotice } from '@/components/FailureNotice';
 import { LinkInvalid } from '@/components/LinkInvalid';
 import { MessageSkeleton } from '@/components/PageSkeleton';
@@ -34,15 +33,15 @@ export default function VerifyEmailPage() {
 
     if (result === null) {
         return (
-            <AuthLayout>
+            <>
                 <MessageSkeleton label={t('verify.working')} />
-            </AuthLayout>
+            </>
         );
     }
 
     if (result.code === 'EmailVerified') {
         return (
-            <AuthLayout>
+            <>
                 <div className="space-y-5">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-success-subtle text-success">
                         <BadgeCheck className="size-6" aria-hidden="true" />
@@ -50,25 +49,25 @@ export default function VerifyEmailPage() {
                     <h1 className="text-title font-bold text-ink">{t('verify.done_title')}</h1>
                     <p className="text-lead text-graphite">{t('verify.done_body')}</p>
                 </div>
-            </AuthLayout>
+            </>
         );
     }
 
     if (result.code === 'LinkExpired') {
         return (
-            <AuthLayout>
+            <>
                 <LinkInvalid message={result.message} />
-            </AuthLayout>
+            </>
         );
     }
 
     return (
-        <AuthLayout>
+        <>
             <div className="space-y-5">
                 <h1 className="text-title font-bold text-ink">{t('verify.title')}</h1>
                 <FailureNotice outcome={result} />
                 <Button onClick={retry}>{t('status.retry')}</Button>
             </div>
-        </AuthLayout>
+        </>
     );
 }

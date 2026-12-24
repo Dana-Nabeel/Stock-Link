@@ -1,4 +1,3 @@
-import { AuthLayout } from '@/components/AuthLayout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLanguage } from '@/lib/i18n';
 
@@ -39,6 +38,35 @@ export function FormSkeleton() {
     );
 }
 
+/** The shape of the login form: title, lead, two fields and the button. */
+export function LoginSkeleton() {
+    return (
+        <Loading kind="page">
+            <Skeleton className="h-9 w-1/2 rounded-lg" />
+            <Skeleton className="mt-3 h-4 w-4/5" />
+            {[1, 2].map((field) => (
+                <div key={field} className="mt-5 space-y-2 first-of-type:mt-8">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-11 rounded-xl" />
+                </div>
+            ))}
+            <Skeleton className="mt-8 h-12 rounded-xl" />
+        </Loading>
+    );
+}
+
+/** The shape of the home page while the account loads: greeting, area name, two lines. */
+export function HomeSkeleton() {
+    return (
+        <Loading kind="home">
+            <Skeleton className="h-6 w-32 rounded-full" />
+            <Skeleton className="mt-5 h-9 w-2/3 rounded-lg" />
+            <Skeleton className="mt-4 h-4 w-full" />
+            <Skeleton className="mt-2 h-4 w-3/5" />
+        </Loading>
+    );
+}
+
 /** The shape of a result message: icon, title, two lines and a button. */
 export function MessageSkeleton({ label }) {
     return (
@@ -49,14 +77,5 @@ export function MessageSkeleton({ label }) {
             <Skeleton className="mt-2 h-4 w-2/3" />
             <Skeleton className="mt-6 h-11 w-44 rounded-xl" />
         </Loading>
-    );
-}
-
-/** Suspense fallback while a page's code downloads: the real layout, with the form drawn as a skeleton. */
-export function PageSkeleton() {
-    return (
-        <AuthLayout>
-            <FormSkeleton />
-        </AuthLayout>
     );
 }

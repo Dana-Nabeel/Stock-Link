@@ -18,10 +18,13 @@ function xsrfToken() {
     return match ? decodeURIComponent(match[1]) : '';
 }
 
-async function send(path, body, language) {
+async function send(path, body, language, method = 'POST') {
     const response = await fetch(`/api${path}`, {
-        method: 'POST',
+        method,
         credentials: 'same-origin',
+        // Pages send no referrer (spec 4.1 "Headers"), so a same-site GET would carry neither Origin nor Referer and
+        // Sanctum would not see it as the SPA. API calls send the site's origin alone, never the page's path.
+        referrerPolicy: 'origin',
         headers: {
             Accept: 'application/json',
             'Accept-Language': language,
@@ -29,7 +32,7 @@ async function send(path, body, language) {
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': xsrfToken(),
         },
-        body: JSON.stringify(body),
+        body: method === 'GET' ? undefined : JSON.stringify(body),
     });
     const data = await response.json().catch(() => ({}));
 
@@ -38,6 +41,7 @@ async function send(path, body, language) {
         code: data.code ?? null,
         message: data.message ?? '',
         errors: data.details?.errors ?? {},
+        data,
     };
 }
 
@@ -54,6 +58,15 @@ export async function post(path, body, language) {
         return result;
     } catch {
         return { status: 0, code: 'NetworkError', message: '', errors: {} };
+    }
+}
+
+/** GETs /api{path}; the answer's body is in `data`. Network failures come back as {status: 0, code: 'NetworkError'}. */
+export async function get(path, language) {
+    try {
+        return await send(path, null, language, 'GET');
+    } catch {
+        return { status: 0, code: 'NetworkError', message: '', errors: {}, data: {} };
     }
 }
 

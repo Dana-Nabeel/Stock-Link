@@ -258,6 +258,9 @@ they are our code and follow every rule in this file.
 3. **Keep the accessibility.** Do not remove the Radix focus handling, `aria-*` attributes or keyboard support from a
    copied component.
 4. **Pin the source.** Components are added with the approved CLI version only (`npx shadcn@4.24.1 add <name>`).
+5. **Clickable means the hand cursor.** Tailwind 4 resets buttons to the default cursor, so `resources/css/app.css`
+   gives every enabled `button`, `[role=button]` and `summary` `cursor: pointer` in the base layer. A new clickable
+   element that is none of these (a link styled as a card, a clickable label) adds `cursor-pointer` itself.
 
 ### Icons: Lucide
 
@@ -302,6 +305,10 @@ the shape of the content on its way, so the page does not jump when the content 
    ("جارٍ التحميل…" or what is being done); the blocks themselves are `aria-hidden`.
 6. **Tested.** Each screen has an `e2e_*` test that delays its request with `page.route` and checks that the skeleton
    shows and then leaves.
+7. **The frame stays.** A page's frame (`AuthLayout`, `HomeLayout`) is a parent route in `resources/js/app.jsx`
+   with the `Suspense` inside it, and pages draw only their content. So the logo, the language switch and the panel are
+   drawn once: they do not flash or replay their entrance while a page loads or when moving between pages, and a click
+   on them is never lost to a redraw.
 
 ---
 

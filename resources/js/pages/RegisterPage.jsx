@@ -1,6 +1,6 @@
 import { MailCheck } from 'lucide-react';
 import { useState } from 'react';
-import { AuthLayout } from '@/components/AuthLayout';
+import { Link } from 'react-router';
 import { FailureNotice } from '@/components/FailureNotice';
 import { FormField } from '@/components/FormField';
 import { Notice } from '@/components/Notice';
@@ -33,7 +33,7 @@ export default function RegisterPage() {
 
     if (outcome?.status === 202) {
         return (
-            <AuthLayout>
+            <>
                 <div className="space-y-5">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-subtle text-accent-ink">
                         <MailCheck className="size-6" aria-hidden="true" />
@@ -51,14 +51,14 @@ export default function RegisterPage() {
                         {t('register.again')}
                     </Button>
                 </div>
-            </AuthLayout>
+            </>
         );
     }
 
     const license = values.license_number.trim() === '' ? null : values.license_number;
 
     return (
-        <AuthLayout>
+        <>
             <h1 className="text-title font-bold text-ink">{t('register.title')}</h1>
             <p className="mt-2 text-lead text-graphite">{t('register.lead')}</p>
 
@@ -136,6 +136,13 @@ export default function RegisterPage() {
                     {form.sending ? t('status.sending') : t('register.submit')}
                 </Button>
             </form>
-        </AuthLayout>
+
+            <p className="mt-6 text-center text-body text-graphite">
+                {t('register.have_account')}{' '}
+                <Link to="/login" className="font-bold text-accent-ink underline-offset-4 hover:underline">
+                    {t('register.login_link')}
+                </Link>
+            </p>
+        </>
     );
 }

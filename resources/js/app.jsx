@@ -1,18 +1,37 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
+import { AuthLayout } from '@/components/AuthLayout';
+import { HomeLayout } from '@/components/HomeLayout';
+import { FormSkeleton, HomeSkeleton, LoginSkeleton } from '@/components/PageSkeleton';
 import { LanguageProvider } from '@/lib/i18n';
 
 // Each page is its own file, downloaded when it is first opened; meanwhile its skeleton shows (design-system.md).
+const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const HomePage = lazy(() => import('@/pages/HomePage'));
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
 const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmailPage'));
 const ReapplyPage = lazy(() => import('@/pages/ReapplyPage'));
 
-const page = (Page, Skeleton = PageSkeleton) => (
+const page = (Page, Skeleton = FormSkeleton) => (
     <Suspense fallback={<Skeleton />}>
         <Page />
     </Suspense>
+);
+
+/*
+ * The frame of each group of pages is a parent route, so it is drawn once: it stays while a page's code downloads and
+ * when moving between its pages. Only the content inside it waits, behind its own skeleton.
+ */
+const authFrame = (
+    <AuthLayout>
+        <Outlet />
+    </AuthLayout>
+);
+const homeFrame = (
+    <HomeLayout>
+        <Outlet />
+    </HomeLayout>
 );
 
 createRoot(document.getElementById('app')).render(
@@ -20,11 +39,16 @@ createRoot(document.getElementById('app')).render(
         <LanguageProvider>
             <BrowserRouter>
                 <Routes>
-                    <Route path="/register" element={page(RegisterPage)} />
-                    <Route path="/verify-email/:token" element={page(VerifyEmailPage)} />
-                    <Route path="/reapply/:token" element={page(ReapplyPage)} />
-                    {/* Log in arrives with Story 1; until then every other path opens registration. */}
-                    <Route path="*" element={<Navigate to="/register" replace />} />
+                    <Route element={authFrame}>
+                        <Route path="/login" element={page(LoginPage, LoginSkeleton)} />
+                        <Route path="/register" element={page(RegisterPage)} />
+                        <Route path="/verify-email/:token" element={page(VerifyEmailPage)} />
+                        <Route path="/reapply/:token" element={page(ReapplyPage)} />
+                    </Route>
+                    <Route element={homeFrame}>
+                        <Route path="/home" element={page(HomePage, HomeSkeleton)} />
+                    </Route>
+                    <Route path="*" element={<Navigate to="/login" replace />} />
                 </Routes>
             </BrowserRouter>
         </LanguageProvider>

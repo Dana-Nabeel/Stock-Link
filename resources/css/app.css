@@ -154,4 +154,15 @@
         outline: 2px solid var(--color-accent);
         outline-offset: 2px;
     }
+
+    /* Tailwind 4 gives buttons the default cursor; every clickable control here shows the hand, a disabled one does not. */
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    summary {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
 }

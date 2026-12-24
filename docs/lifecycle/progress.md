@@ -40,11 +40,17 @@ Updated: 2026-12-24
 
 - Laravel 13 set up at the repository root with the pinned packages, Pest, Pint, Larastan, ESLint and Prettier (merged to `main`)
 - Story 13 API: migrations with CHECK constraints for the identity invariants, the three use cases in `app/Domain/Identity`, adapters in `app/Infrastructure`, and `POST /api/registrations`, `/api/email-verifications` and `/api/reapplications`
+- Story 13 screens (register, verify email, re-apply) with loading skeletons, Tajawal and one type scale (merged to `main`)
+- Story 1 (with AC 13.20): `Authenticate` use case and `LoginAttempts` lock rules in `app/Domain/Identity`, the
+  `login_attempts` table locked per email, `POST /api/sessions`, `GET /api/me`, the `account.active` and `role:`
+  middleware, the login log with an HMAC of the email, `php artisan stocklink:create-admin`, and the `/login` and
+  `/home` screens; AC 1.10 runs on a test-only supplier route until Story 3 adds the real ones
 
 ## Next
 
 - Install PCOV before the first mutation test run
-- Story 1, including AC 13.20
+- Story 3 reruns AC 1.10 against its real supplier routes
+- Story 2 (administrator reviews registrations)
 
 ## Open questions
 

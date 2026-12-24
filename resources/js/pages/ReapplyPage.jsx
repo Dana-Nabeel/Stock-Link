@@ -1,7 +1,6 @@
 import { BadgeCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import { AuthLayout } from '@/components/AuthLayout';
 import { FailureNotice } from '@/components/FailureNotice';
 import { FormField } from '@/components/FormField';
 import { LinkInvalid } from '@/components/LinkInvalid';
@@ -24,15 +23,15 @@ export default function ReapplyPage() {
 
     if (outcome?.code === 'LinkExpired') {
         return (
-            <AuthLayout>
+            <>
                 <LinkInvalid message={outcome.message} />
-            </AuthLayout>
+            </>
         );
     }
 
     if (outcome?.code === 'ReapplicationReceived') {
         return (
-            <AuthLayout>
+            <>
                 <div className="space-y-5">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-success-subtle text-success">
                         <BadgeCheck className="size-6" aria-hidden="true" />
@@ -40,14 +39,14 @@ export default function ReapplyPage() {
                     <h1 className="text-title font-bold text-ink">{t('reapply.done_title')}</h1>
                     <p className="text-lead text-graphite">{t('reapply.done_body')}</p>
                 </div>
-            </AuthLayout>
+            </>
         );
     }
 
     const license = values.license_number.trim() === '' ? null : values.license_number;
 
     return (
-        <AuthLayout>
+        <>
             <h1 className="text-title font-bold text-ink">{t('reapply.title')}</h1>
             <p className="mt-2 text-lead text-graphite">{t('reapply.lead')}</p>
 
@@ -111,6 +110,6 @@ export default function ReapplyPage() {
                     {form.sending ? t('status.sending') : t('reapply.submit')}
                 </Button>
             </form>
-        </AuthLayout>
+        </>
     );
 }
