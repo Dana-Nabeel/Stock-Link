@@ -5,4 +5,10 @@ return [
     'LinkExpired' => 'This link has expired or was already used. Register again with the same email to get a new one.',
     'RateLimited' => 'Too many requests in a short time. Try again in a minute.',
     'CsrfTokenMismatch' => 'This page has expired. Reload it and try again.',
+    'InvalidCredentials' => 'The email or password is incorrect.',
+    'AccountLocked' => 'Too many failed attempts. Login for this email is locked for 15 minutes.',
+    'NotApproved' => 'Your account has not been approved yet. You will get an email when an administrator reviews it.',
+    'AccountSuspended' => 'This account is suspended. Contact the platform administration.',
+    'Unauthenticated' => 'Log in to continue.',
+    'Forbidden' => 'Your account cannot do this.',
 ];
