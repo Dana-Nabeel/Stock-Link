@@ -1,8 +1,9 @@
-import { ClipboardCheck, House, Package, Store, Tags } from 'lucide-react';
+import { ClipboardCheck, House, Package, ShoppingCart, Store, Tags } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccount } from '@/lib/account';
+import { useCart } from '@/lib/cart';
 import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -20,8 +21,29 @@ const menus = {
     store: [
         { to: '/home', key: 'nav.home', Icon: House },
         { to: '/store/suppliers', key: 'nav.suppliers', Icon: Store },
+        { to: '/store/cart', key: 'nav.cart', Icon: ShoppingCart, counted: true },
     ],
 };
+
+/** The number of cart lines beside the cart item, when there are any (Story 5). */
+function Count({ counted, onDark = false }) {
+    const { lineCount } = useCart();
+
+    if (!counted || lineCount === 0) {
+        return null;
+    }
+
+    return (
+        <span
+            className={cn(
+                'ms-auto min-w-6 rounded-full px-2 text-center text-caption font-bold tabular-nums',
+                onDark ? 'bg-accent text-accent-foreground' : 'bg-accent-subtle text-accent-ink',
+            )}
+        >
+            {lineCount}
+        </span>
+    );
+}
 
 /** Two Latin initials ("MS"), or one Arabic letter: Arabic initials side by side read as a word ("يا"). */
 function initials(name) {
@@ -79,7 +101,7 @@ export function AppSidebar() {
 
             <nav aria-label={t('nav.label')} className="flex-1 py-5 ps-3">
                 <ul className="space-y-1">
-                    {items.map(({ to, key, Icon }) => (
+                    {items.map(({ to, key, Icon, counted }) => (
                         <li key={to}>
                             <NavLink
                                 to={to}
@@ -95,6 +117,7 @@ export function AppSidebar() {
                             >
                                 <Icon className="size-5" aria-hidden="true" />
                                 {t(key)}
+                                <Count counted={counted} onDark />
                             </NavLink>
                         </li>
                     ))}
@@ -117,7 +140,7 @@ export function MobileNav() {
     return (
         <nav aria-label={t('nav.label')} className="overflow-x-auto lg:hidden">
             <ul className="flex gap-2 px-1">
-                {items.map(({ to, key, Icon }) => (
+                {items.map(({ to, key, Icon, counted }) => (
                     <li key={to} className="shrink-0">
                         <NavLink
                             to={to}
@@ -130,6 +153,7 @@ export function MobileNav() {
                         >
                             <Icon className="size-4" aria-hidden="true" />
                             {t(key)}
+                            <Count counted={counted} />
                         </NavLink>
                     </li>
                 ))}

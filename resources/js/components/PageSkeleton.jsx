@@ -297,3 +297,65 @@ export function BrowsePageSkeleton() {
         </div>
     );
 }
+
+/** The cart while it loads: supplier sections with their lines (cards, rows or the quick panel's rows), and the total. */
+export function CartSkeleton({ view = 'grid' }) {
+    const line = (key) =>
+        view === 'grid' ? (
+            <div key={key} className="space-y-3 rounded-2xl border border-border bg-surface p-4">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3.5 w-1/2" />
+                <div className="flex justify-between border-t border-border pt-3">
+                    <Skeleton className="h-10 w-36 rounded-xl" />
+                    <Skeleton className="h-5 w-16" />
+                </div>
+            </div>
+        ) : (
+            <div key={key} className="flex items-center gap-6 border-b border-border px-3 py-4 last:border-0">
+                <Skeleton className="h-4 flex-[2]" />
+                <Skeleton className="h-10 w-36 rounded-xl" />
+                <Skeleton className="h-4 w-16" />
+            </div>
+        );
+
+    return (
+        <Loading kind="cart" className="space-y-4">
+            {[1, 2].map((group) => (
+                <div key={group} className="space-y-4 rounded-2xl border border-border p-4 sm:p-5">
+                    <div className="flex justify-between">
+                        <Skeleton className="h-6 w-48" />
+                        <Skeleton className="h-4 w-16" />
+                    </div>
+                    <div
+                        className={
+                            view === 'grid'
+                                ? 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3'
+                                : 'rounded-2xl border border-border'
+                        }
+                    >
+                        {[1, 2].map((item) => line(item))}
+                    </div>
+                </div>
+            ))}
+            {view !== 'compact' && <Skeleton className="h-16 w-full rounded-2xl" />}
+        </Loading>
+    );
+}
+
+/** The cart page while its code downloads. */
+export function CartPageSkeleton() {
+    return (
+        <div>
+            <div className="flex items-end justify-between gap-4">
+                <div className="flex-1">
+                    <Skeleton className="h-9 w-32 rounded-lg" />
+                    <Skeleton className="mt-2 h-4 w-1/3" />
+                </div>
+                <Skeleton className="h-10 w-44 rounded-xl" />
+            </div>
+            <div className="mt-6">
+                <CartSkeleton />
+            </div>
+        </div>
+    );
+}
