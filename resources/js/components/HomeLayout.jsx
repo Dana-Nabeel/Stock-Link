@@ -11,7 +11,7 @@ export function HomeLayout({ children }) {
                     <LanguageToggle />
                 </header>
                 <main className="flex-1 rounded-[28px] bg-surface px-5 py-8 sm:p-10">
-                    <div className="mx-auto w-full max-w-3xl">{children}</div>
+                    <div className="mx-auto w-full max-w-6xl">{children}</div>
                 </main>
             </div>
         </div>

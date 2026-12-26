@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AuthLayout } from '@/components/AuthLayout';
 import { HomeLayout } from '@/components/HomeLayout';
-import { FormSkeleton, HomeSkeleton, LoginSkeleton } from '@/components/PageSkeleton';
+import { AdminQueueSkeleton, FormSkeleton, HomeSkeleton, LoginSkeleton } from '@/components/PageSkeleton';
 import { LanguageProvider } from '@/lib/i18n';
 
 // Each page is its own file, downloaded when it is first opened; meanwhile its skeleton shows (design-system.md).
@@ -12,6 +12,7 @@ const HomePage = lazy(() => import('@/pages/HomePage'));
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
 const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmailPage'));
 const ReapplyPage = lazy(() => import('@/pages/ReapplyPage'));
+const AdminRegistrationsPage = lazy(() => import('@/pages/AdminRegistrationsPage'));
 
 const page = (Page, Skeleton = FormSkeleton) => (
     <Suspense fallback={<Skeleton />}>
@@ -47,6 +48,10 @@ createRoot(document.getElementById('app')).render(
                     </Route>
                     <Route element={homeFrame}>
                         <Route path="/home" element={page(HomePage, HomeSkeleton)} />
+                        <Route
+                            path="/admin/registrations/:id?"
+                            element={page(AdminRegistrationsPage, AdminQueueSkeleton)}
+                        />
                     </Route>
                     <Route path="*" element={<Navigate to="/login" replace />} />
                 </Routes>

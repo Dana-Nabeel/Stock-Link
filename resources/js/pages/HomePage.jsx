@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { FailureNotice } from '@/components/FailureNotice';
 import { HomeSkeleton } from '@/components/PageSkeleton';
 import { Button } from '@/components/ui/button';
@@ -40,7 +40,7 @@ export default function HomePage() {
     if (answer.status !== 200) {
         return (
             <>
-                <div className="space-y-5">
+                <div className="mx-auto max-w-3xl space-y-5">
                     <FailureNotice outcome={answer} />
                     <Button variant="outline" onClick={() => setAttempt((count) => count + 1)}>
                         {t('status.retry')}
@@ -53,7 +53,7 @@ export default function HomePage() {
     const { role, name, business_name: business } = answer.data;
 
     return (
-        <>
+        <div className="mx-auto max-w-3xl">
             <p className="w-fit rounded-full bg-accent-subtle px-3 py-1 text-label font-medium text-accent-ink">
                 {t(`home.area_${role}`)}
             </p>
@@ -61,6 +61,11 @@ export default function HomePage() {
             {business && <p className="mt-1 text-lead font-medium text-graphite">{business}</p>}
             <p className="mt-4 text-lead text-graphite">{t(`home.lead_${role}`)}</p>
             <p className="mt-2 text-body text-graphite">{t('home.coming')}</p>
-        </>
+            {role === 'admin' && (
+                <Button asChild size="lg" className="mt-6">
+                    <Link to="/admin/registrations">{t('home.open_queue')}</Link>
+                </Button>
+            )}
+        </div>
     );
 }

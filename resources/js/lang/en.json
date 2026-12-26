@@ -94,6 +94,37 @@
         "lead_supplier": "Here you will follow store orders and manage your products and prices.",
         "lead_store": "Here you will order goods from suppliers and follow your orders until delivery.",
         "lead_admin": "Here you will review registration requests and manage platform accounts.",
-        "coming": "The sections of this dashboard are added one by one."
+        "coming": "The sections of this dashboard are added one by one.",
+        "open_queue": "Review registration requests"
+    },
+    "admin": {
+        "title": "Registration requests",
+        "count": "Requests waiting: {count}",
+        "empty_title": "No requests waiting",
+        "empty_body": "Each new request appears here once its owner confirms their email.",
+        "role_supplier": "Supplier",
+        "role_store": "Store",
+        "license": "License number",
+        "no_license": "No license number",
+        "pages": "Request pages",
+        "previous": "Previous",
+        "next": "Next",
+        "page_of": "Page {page} of {pages}",
+        "details": "Request details",
+        "choose": "Choose a request from the list to see its details and decide.",
+        "back": "Back to requests",
+        "submitted": "Submitted",
+        "email": "Email",
+        "phone": "Phone",
+        "approve": "Approve request",
+        "reject": "Reject request",
+        "approve_confirm": "The account will be activated and its owner can log in; they will get an email saying so. This decision cannot be undone.",
+        "approve_send": "Confirm approval",
+        "cancel": "Cancel",
+        "reason": "Reason for rejection",
+        "reason_hint": "The reason is sent to the applicant so they can correct their details and apply again.",
+        "reason_error": "Write a reason for the rejection, at most 500 characters.",
+        "reject_send": "Send rejection",
+        "license_in_list": "License number:"
     }
 }
