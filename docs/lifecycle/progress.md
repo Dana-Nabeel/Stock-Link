@@ -13,7 +13,7 @@ Updated: 2026-12-26
 - [ ] Story 1: Log In With Role-Based Access (Pending)
 - [ ] Story 2: Approve or Reject a Registration (Pending)
 - [x] Story 3: Manage the Product Catalog (Done; the store-catalog and cart parts of AC 3.5 run on test-only routes until Stories 4 and 5)
-- [ ] Story 4: Browse Suppliers and Their Catalogs (Pending)
+- [x] Story 4: Browse Suppliers and Their Catalogs (Done)
 - [ ] Story 5: Build a Multi-Supplier Cart (Pending)
 - [ ] Story 6: Submit Orders From the Cart (Pending)
 - [ ] Story 7: Process Incoming Orders (Pending)
@@ -62,11 +62,15 @@ Updated: 2026-12-26
   `AvailableProducts` query Story 4 builds on, and the `/supplier/products` screen with the side-panel form. AC 1.10,
   12.3 and 12.4 now also run on the real product routes. Product validation messages name their fields from
   `catalog.fields` ("اسم المنتج", not "الاسم")
+- Story 4: `GET /api/suppliers` (directory: approved suppliers with an active account, by business name, 50 a page)
+  and `GET /api/suppliers/{id}/products` (available products by name then id, 50 a page) under `role:store` with 120
+  reads a minute; only `page` is read, and a page longer than 9 digits is an empty page. The `/store/suppliers` and
+  `/store/suppliers/:id` screens show cards or a list, a choice kept on the device (owner's request). AC 12.3 and the
+  catalog part of AC 3.5 now also run on the real store catalog
 
 ## Next
 
 - Install PCOV before the first mutation test run
-- Story 4 reruns AC 12.3 and the catalog part of AC 3.5 against the real store catalog, built on `AvailableProducts`
 - Story 5 reruns the cart part of AC 3.5 (`ProductUnavailable`) on the real cart, with `CheckProductAvailability`
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 

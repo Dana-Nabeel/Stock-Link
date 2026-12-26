@@ -286,6 +286,12 @@ that delays work. Animations use GSAP with the `useGSAP` hook from `@gsap/react`
    or replaced by an instant change. Every animation is written so that the interface works the same without it.
 4. Animated movement on the inline axis follows the page direction: a panel that slides in from the start side comes
    from the right in Arabic and from the left in English.
+5. **Lists reveal their content** (owner's request, 2026-12-26). Every list, grid or table of records uses
+   `useReveal` from `resources/js/lib/motion/useReveal.js`: when its content arrives, its page changes, or the user
+   switches its view, the items marked `data-reveal` fade in and rise 10px in turn, the whole wave under 0.5 s.
+6. **Lists can switch view** (owner's request, 2026-12-26). A list of records that can be read as cards or as rows
+   (suppliers, products) offers both with `ViewToggle` beside the page title; the choice is kept on the device
+   (`useView`), and cards are the first view.
 
 ### Loading states
 
