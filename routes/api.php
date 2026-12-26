@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Catalog\CategoryController;
 use App\Http\Controllers\Identity\CurrentAccountController;
 use App\Http\Controllers\Identity\EmailVerificationController;
 use App\Http\Controllers\Identity\ReapplicationController;
@@ -18,6 +19,9 @@ Route::middleware('throttle:identity')->group(function () {
 // Story 1: login is public and limited to 10 requests a minute per client IP (spec 4.1).
 Route::post('sessions', SessionController::class)->middleware('throttle:login');
 
+// Story 12: category reads, 120 requests a minute per logged-in user (spec 4.1).
+Route::middleware(['auth:sanctum', 'account.active', 'throttle:reads'])->get('categories', [CategoryController::class, 'active']);
+
 // Every route below needs a session whose account is still approved and active (spec 4.1 "Sessions"). Role groups
 // add `role:supplier`, `role:store` or `role:admin` (NFR-3).
 Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])->group(function () {
@@ -29,5 +33,13 @@ Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])-
         Route::get('{registration}', 'show');
         Route::post('{registration}/approval', 'approve');
         Route::post('{registration}/rejection', 'reject');
+    });
+
+    // Story 12: the administrator manages categories.
+    Route::middleware('role:admin')->prefix('admin/categories')->controller(CategoryController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::patch('{category}', 'update');
+        Route::post('{category}/deactivation', 'deactivate');
     });
 });

@@ -13,4 +13,6 @@ return [
     'Forbidden' => 'Your account cannot do this.',
     'NotFound' => 'This request was not found.',
     'NotPending' => 'A decision was already made on this request.',
+    'CategoryNameTaken' => 'A category with this name already exists.',
+    'CategoryLimitReached' => 'The category list is full (500 categories).',
 ];

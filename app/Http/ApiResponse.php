@@ -16,9 +16,10 @@ final class ApiResponse
         return self::body($code, (string) __('errors.'.$code), $status, $details, $headers);
     }
 
-    public static function success(string $code, int $status = 200): JsonResponse
+    /** The message comes from the `$group` language file (`identity`, `catalog`). */
+    public static function success(string $code, int $status = 200, string $group = 'identity'): JsonResponse
     {
-        return self::body($code, (string) __('identity.'.$code), $status, [], []);
+        return self::body($code, (string) __($group.'.'.$code), $status, [], []);
     }
 
     /**

@@ -16,6 +16,8 @@ return [
         'business_name' => 'business name',
         'license_number' => 'license number',
         'phone' => 'phone number',
+        'name_ar' => 'Arabic name',
+        'name_en' => 'English name',
     ],
 
     'reasons' => [
