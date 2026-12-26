@@ -5,6 +5,7 @@ import { AuthLayout } from '@/components/AuthLayout';
 import { HomeLayout } from '@/components/HomeLayout';
 import {
     AdminQueueSkeleton,
+    BrowsePageSkeleton,
     CategoriesPageSkeleton,
     FormSkeleton,
     HomeSkeleton,
@@ -22,6 +23,8 @@ const ReapplyPage = lazy(() => import('@/pages/ReapplyPage'));
 const AdminRegistrationsPage = lazy(() => import('@/pages/AdminRegistrationsPage'));
 const AdminCategoriesPage = lazy(() => import('@/pages/AdminCategoriesPage'));
 const SupplierProductsPage = lazy(() => import('@/pages/SupplierProductsPage'));
+const StoreSuppliersPage = lazy(() => import('@/pages/StoreSuppliersPage'));
+const StoreCatalogPage = lazy(() => import('@/pages/StoreCatalogPage'));
 
 const page = (Page, Skeleton = FormSkeleton) => (
     <Suspense fallback={<Skeleton />}>
@@ -63,6 +66,8 @@ createRoot(document.getElementById('app')).render(
                         />
                         <Route path="/admin/categories" element={page(AdminCategoriesPage, CategoriesPageSkeleton)} />
                         <Route path="/supplier/products" element={page(SupplierProductsPage, ProductsPageSkeleton)} />
+                        <Route path="/store/suppliers" element={page(StoreSuppliersPage, BrowsePageSkeleton)} />
+                        <Route path="/store/suppliers/:id" element={page(StoreCatalogPage, BrowsePageSkeleton)} />
                     </Route>
                     <Route path="*" element={<Navigate to="/login" replace />} />
                 </Routes>

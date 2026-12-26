@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Catalog\BrowseController;
 use App\Http\Controllers\Catalog\CategoryController;
 use App\Http\Controllers\Catalog\ProductController;
 use App\Http\Controllers\Identity\CurrentAccountController;
@@ -22,6 +23,12 @@ Route::post('sessions', SessionController::class)->middleware('throttle:login');
 
 // Story 12: category reads, 120 requests a minute per logged-in user (spec 4.1).
 Route::middleware(['auth:sanctum', 'account.active', 'throttle:reads'])->get('categories', [CategoryController::class, 'active']);
+
+// Story 4: the store owner browses the supplier directory and catalogs, 120 reads a minute (spec 4.1).
+Route::middleware(['auth:sanctum', 'account.active', 'throttle:reads', 'role:store'])->prefix('suppliers')->controller(BrowseController::class)->group(function () {
+    Route::get('/', 'directory');
+    Route::get('{supplier}/products', 'catalog');
+});
 
 // Every route below needs a session whose account is still approved and active (spec 4.1 "Sessions"). Role groups
 // add `role:supplier`, `role:store` or `role:admin` (NFR-3).

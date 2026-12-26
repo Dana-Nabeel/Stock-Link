@@ -71,6 +71,11 @@ export default function HomePage() {
                     <Link to="/supplier/products">{t('home.open_products')}</Link>
                 </Button>
             )}
+            {role === 'store' && (
+                <Button asChild size="lg" className="mt-6">
+                    <Link to="/store/suppliers">{t('home.open_suppliers')}</Link>
+                </Button>
+            )}
         </div>
     );
 }

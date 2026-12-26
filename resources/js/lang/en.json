@@ -96,7 +96,8 @@
         "lead_admin": "Here you will review registration requests and manage platform accounts.",
         "coming": "The sections of this dashboard are added one by one.",
         "open_queue": "Review registration requests",
-        "open_products": "Manage my products"
+        "open_products": "Manage my products",
+        "open_suppliers": "Browse suppliers"
     },
     "admin": {
         "title": "Registration requests",
@@ -136,7 +137,8 @@
         "role_admin": "Platform administration",
         "role_supplier": "Supplier",
         "role_store": "Store",
-        "products": "My products"
+        "products": "My products",
+        "suppliers": "Suppliers"
     },
     "categories": {
         "title": "Categories",
@@ -203,5 +205,30 @@
             "bottle": "bottle",
             "box": "box"
         }
+    },
+    "view": {
+        "label": "View",
+        "grid": "Cards",
+        "list": "List"
+    },
+    "directory": {
+        "title": "Suppliers",
+        "lead": "Approved suppliers on the platform. Open a supplier's catalog to see its products and prices.",
+        "count": "{count} approved suppliers",
+        "open": "Open catalog",
+        "empty_title": "No approved suppliers yet",
+        "empty_body": "Suppliers appear here once the platform administration approves their registration.",
+        "pages": "Supplier pages"
+    },
+    "catalog": {
+        "title": "Supplier catalog",
+        "back": "All suppliers",
+        "count": "{count} available products",
+        "per_unit": "Per",
+        "empty_title": "No available products",
+        "empty_body": "This supplier has not added available products yet.",
+        "missing_title": "This supplier is not available",
+        "missing_body": "Its account may be suspended or not approved yet. Choose another supplier from the list.",
+        "pages": "Catalog pages"
     }
 }

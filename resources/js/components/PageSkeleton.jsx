@@ -215,3 +215,85 @@ export function ProductsPageSkeleton() {
         </div>
     );
 }
+
+/** The supplier directory while it loads, in the chosen view: cards or rows. */
+export function DirectorySkeleton({ view = 'grid' }) {
+    return (
+        <Loading kind="directory">
+            {view === 'grid' ? (
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {[1, 2, 3, 4, 5, 6].map((card) => (
+                        <div key={card} className="space-y-4 rounded-2xl border border-border p-5">
+                            <Skeleton className="size-12 rounded-xl" />
+                            <Skeleton className="h-5 w-2/3" />
+                            <Skeleton className="h-4 w-1/3" />
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="divide-y divide-border rounded-2xl border border-border">
+                    {[1, 2, 3, 4, 5].map((row) => (
+                        <div key={row} className="flex items-center justify-between gap-4 px-5 py-4">
+                            <Skeleton className="h-4 w-1/3" />
+                            <Skeleton className="h-4 w-24" />
+                        </div>
+                    ))}
+                </div>
+            )}
+        </Loading>
+    );
+}
+
+/** A supplier's catalog while it loads, in the chosen view: product cards or table rows. */
+export function CatalogSkeleton({ view = 'grid' }) {
+    return (
+        <Loading kind="catalog">
+            {view === 'grid' ? (
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {[1, 2, 3, 4, 5, 6].map((card) => (
+                        <div key={card} className="space-y-3 rounded-2xl border border-border p-5">
+                            <Skeleton className="h-5 w-24 rounded-full" />
+                            <Skeleton className="h-4 w-3/4" />
+                            <div className="flex justify-between border-t border-border pt-3">
+                                <Skeleton className="h-4 w-20" />
+                                <Skeleton className="h-5 w-16" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="rounded-2xl border border-border">
+                    {[1, 2, 3, 4, 5, 6].map((row) => (
+                        <div
+                            key={row}
+                            className="flex items-center gap-6 border-b border-border px-3 py-4 last:border-0"
+                        >
+                            <Skeleton className="h-4 flex-[2]" />
+                            <Skeleton className="h-4 flex-1" />
+                            <Skeleton className="h-4 flex-1" />
+                            <Skeleton className="h-4 w-16" />
+                        </div>
+                    ))}
+                </div>
+            )}
+        </Loading>
+    );
+}
+
+/** The directory or catalog page while its code downloads. */
+export function BrowsePageSkeleton() {
+    return (
+        <div>
+            <div className="flex items-end justify-between gap-4">
+                <div className="flex-1">
+                    <Skeleton className="h-9 w-48 rounded-lg" />
+                    <Skeleton className="mt-2 h-4 w-1/3" />
+                </div>
+                <Skeleton className="h-10 w-44 rounded-xl" />
+            </div>
+            <div className="mt-6">
+                <DirectorySkeleton />
+            </div>
+        </div>
+    );
+}

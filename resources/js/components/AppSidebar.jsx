@@ -1,4 +1,4 @@
-import { ClipboardCheck, House, Package, Tags } from 'lucide-react';
+import { ClipboardCheck, House, Package, Store, Tags } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,7 +17,10 @@ const menus = {
         { to: '/home', key: 'nav.home', Icon: House },
         { to: '/supplier/products', key: 'nav.products', Icon: Package },
     ],
-    store: [{ to: '/home', key: 'nav.home', Icon: House }],
+    store: [
+        { to: '/home', key: 'nav.home', Icon: House },
+        { to: '/store/suppliers', key: 'nav.suppliers', Icon: Store },
+    ],
 };
 
 /** Two Latin initials ("MS"), or one Arabic letter: Arabic initials side by side read as a word ("يا"). */
