@@ -51,11 +51,18 @@ Updated: 2026-12-24
   `ApproveRegistration` and `RejectRegistration` use cases with a conditional decision, the queue and details queries,
   `/api/admin/registrations` routes under `role:admin` with 60 requests a minute per user, the bilingual approval and
   rejection emails, and the `/admin/registrations` screen linked from the administrator's home
+- Story 12: the `categories`, `products` and `audit_log` tables, the create, rename and deactivate use cases with
+  normalised name keys, the 500 limit and one audit entry per change, `GET /api/categories` (cached, 120 requests a
+  minute) and the `/api/admin/categories` routes, the `/admin/categories` screen, and the sidebar for signed-in pages
+  (a row of links below 1024px). AC 12.3 and 12.4 read and edit products through test-only routes until Stories 3
+  and 4 add the real ones. The sidebar has no calendar and no "log out" yet: neither has a story
 
 ## Next
 
 - Install PCOV before the first mutation test run
-- Story 3 reruns AC 1.10 against its real supplier routes
+- Story 3 reruns AC 1.10 against its real supplier routes, and AC 12.3 and 12.4 against its product list and edit
+- Story 4 reruns AC 12.3 against the real store catalog
+- A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
 ## Open questions
 
