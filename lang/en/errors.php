@@ -16,4 +16,5 @@ return [
     'CategoryNameTaken' => 'A category with this name already exists.',
     'CategoryLimitReached' => 'The category list is full (500 categories).',
     'ProductUnavailable' => 'This product is not available right now.',
+    'InsufficientStock' => 'There is not enough stock for this quantity.',
 ];

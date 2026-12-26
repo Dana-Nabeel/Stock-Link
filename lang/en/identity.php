@@ -32,6 +32,7 @@ return [
         'too_large' => 'The :field is larger than allowed.',
         'negative' => 'The :field cannot be negative.',
         'unavailable' => 'Choose an active :field.',
+        'cart_full' => 'The :field already has 200 lines, the most allowed. Remove some lines first.',
     ],
 
     'mail' => [
