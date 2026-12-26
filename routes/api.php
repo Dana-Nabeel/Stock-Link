@@ -4,6 +4,7 @@ use App\Http\Controllers\Identity\CurrentAccountController;
 use App\Http\Controllers\Identity\EmailVerificationController;
 use App\Http\Controllers\Identity\ReapplicationController;
 use App\Http\Controllers\Identity\RegistrationController;
+use App\Http\Controllers\Identity\RegistrationReviewController;
 use App\Http\Controllers\Identity\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,14 @@ Route::post('sessions', SessionController::class)->middleware('throttle:login');
 
 // Every route below needs a session whose account is still approved and active (spec 4.1 "Sessions"). Role groups
 // add `role:supplier`, `role:store` or `role:admin` (NFR-3).
-Route::middleware(['auth:sanctum', 'account.active'])->group(function () {
+Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])->group(function () {
     Route::get('me', CurrentAccountController::class);
+
+    // Story 14: the administrator reviews registrations.
+    Route::middleware('role:admin')->prefix('admin/registrations')->controller(RegistrationReviewController::class)->group(function () {
+        Route::get('/', 'queue');
+        Route::get('{registration}', 'show');
+        Route::post('{registration}/approval', 'approve');
+        Route::post('{registration}/rejection', 'reject');
+    });
 });

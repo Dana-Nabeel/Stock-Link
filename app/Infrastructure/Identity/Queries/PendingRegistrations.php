@@ -6,7 +6,8 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 
 /**
- * The registration queue Story 2 shows: verified email, pending, oldest first, 50 per page (domain invariant 29).
+ * The registration queue of Story 14: verified email, pending, by `submitted_at` then user id, 50 per page (domain
+ * invariant 29, AC 14.1). Email and phone are not read here; they are only in the details (Story 14 conventions).
  */
 final readonly class PendingRegistrations
 {
@@ -22,7 +23,7 @@ final readonly class PendingRegistrations
 
         $total = (clone $all)->count();
         $items = $page < 1 ? [] : (clone $all)
-            ->orderBy('created_at')->orderBy('id')
+            ->orderBy('submitted_at')->orderBy('user_id')
             ->forPage($page, self::PER_PAGE)
             ->get()
             ->map(fn (object $row) => (array) $row)
@@ -38,11 +39,12 @@ final readonly class PendingRegistrations
             ->whereNotNull('users.email_verified_at')
             ->where("{$table}.approval_status", 'pending')
             ->select([
-                "{$table}.id",
                 "{$table}.user_id",
                 $this->db->raw("'{$role}' as role"),
+                'users.name',
                 "{$table}.business_name",
-                "{$table}.created_at",
+                "{$table}.license_number",
+                "{$table}.submitted_at",
             ]);
     }
 }

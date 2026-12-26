@@ -11,4 +11,6 @@ return [
     'AccountSuspended' => 'This account is suspended. Contact the platform administration.',
     'Unauthenticated' => 'Log in to continue.',
     'Forbidden' => 'Your account cannot do this.',
+    'NotFound' => 'This request was not found.',
+    'NotPending' => 'A decision was already made on this request.',
 ];
