@@ -14,7 +14,7 @@ Updated: 2026-12-26
 - [ ] Story 2: Approve or Reject a Registration (Pending)
 - [x] Story 3: Manage the Product Catalog (Done; the store-catalog and cart parts of AC 3.5 run on test-only routes until Stories 4 and 5)
 - [x] Story 4: Browse Suppliers and Their Catalogs (Done)
-- [ ] Story 5: Build a Multi-Supplier Cart (Pending)
+- [x] Story 5: Build a Multi-Supplier Cart (Done)
 - [ ] Story 6: Submit Orders From the Cart (Pending)
 - [ ] Story 7: Process Incoming Orders (Pending)
 - [ ] Story 8: Track Order History and Timeline (Pending)
@@ -67,11 +67,21 @@ Updated: 2026-12-26
   reads a minute; only `page` is read, and a page longer than 9 digits is an empty page. The `/store/suppliers` and
   `/store/suppliers/:id` screens show cards or a list, a choice kept on the device (owner's request). AC 12.3 and the
   catalog part of AC 3.5 now also run on the real store catalog
+- Story 5: the `cart_items` table (one line per product, quantity 1–1,000,000 and a positive price seen, checked by
+  the database), the `AddToCart`, `ChangeCartLine` and `RemoveCartLine` use cases and `CartSummary` (totals in whole
+  cents) in `app/Domain/Ordering`, and `GET /api/cart`, `POST /api/cart/lines`, `PATCH` and `DELETE
+  /api/cart/lines/{line}` under `role:store`. Every cart write locks the store's row first, so concurrent adds sum
+  their quantities and the stock check sees the other add (`INSERT ... ON CONFLICT DO UPDATE`). The cart part of
+  AC 3.5 now also runs on the real cart; `ac_3_5` in `ProductTest` still uses the test-only route, because the
+  gateway does not allow editing that test. Screens (owner's choices, 2026-12-26): a quantity and "add to cart" on
+  every catalog card and row, a quick cart panel from the catalog, and the `/store/cart` page grouped by supplier as
+  cards or a table, with the line count in the menu. Prices are shown in shekels (₪). For a preview with several
+  suppliers, run `tests/Support/preview-cart-seed.php` after `preview-seed.php`
 
 ## Next
 
 - Install PCOV before the first mutation test run
-- Story 5 reruns the cart part of AC 3.5 (`ProductUnavailable`) on the real cart, with `CheckProductAvailability`
+- Story 6: submit orders from the cart (the cart page has room for the submit button and the note)
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
 ## Open questions
@@ -79,5 +89,5 @@ Updated: 2026-12-26
 - Decided (project owner, 2026-12-23): `governance audit:design` allows only IBM Plex fonts (hard-coded in the tool),
   so the approved project font (Tajawal since 2026-12-24) makes that optional gate fail and the verdict `REQUIRES_REVIEW`; this result is accepted
 
-- Currency shown as ₪ (shekel) in the screen preview; confirm before building prices
+- Decided (project owner, 2026-12-26): prices are shown in shekels, as "46.50 ₪"
 - No password-reset story in iteration 1 (U5 is Could Have); the log in screen has no "forgot password" link until one is approved

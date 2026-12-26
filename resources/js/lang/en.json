@@ -138,7 +138,8 @@
         "role_supplier": "Supplier",
         "role_store": "Store",
         "products": "My products",
-        "suppliers": "Suppliers"
+        "suppliers": "Suppliers",
+        "cart": "Cart"
     },
     "categories": {
         "title": "Categories",
@@ -230,5 +231,31 @@
         "missing_title": "This supplier is not available",
         "missing_body": "Its account may be suspended or not approved yet. Choose another supplier from the list.",
         "pages": "Catalog pages"
+    },
+    "cart": {
+        "title": "Cart",
+        "lead": "The products you chose from suppliers, grouped by supplier.",
+        "count": "Lines: {count} · Suppliers: {suppliers}",
+        "lines": "Lines: {count}",
+        "add": "Add to cart",
+        "added": "Added to the cart",
+        "stock_left": "{stock} in stock, {in_cart} already in your cart.",
+        "quantity": "Quantity",
+        "quantity_of": "Units of {name}",
+        "increase": "More units of {name}",
+        "decrease": "Fewer units of {name}",
+        "unit_price": "Unit price",
+        "line_total": "Total",
+        "subtotal": "Supplier subtotal",
+        "total": "Grand total",
+        "remove": "Remove",
+        "remove_label": "Remove {name}",
+        "empty_title": "Your cart is empty",
+        "empty_body": "Browse suppliers and add their products to the cart, then come back here to check the quantities.",
+        "browse": "Browse suppliers",
+        "open": "Cart ({count})",
+        "open_page": "Open the cart page",
+        "sheet_lead": "Change quantities or remove lines without leaving the catalog.",
+        "prices_note": "Prices are as shown when each product was added."
     }
 }

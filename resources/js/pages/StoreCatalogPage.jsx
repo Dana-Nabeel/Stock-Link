@@ -1,7 +1,10 @@
 import { ChevronRight, PackageSearch } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
+import { AddToCart } from '@/components/AddToCart';
+import { CartSheet } from '@/components/CartSheet';
 import { FailureNotice } from '@/components/FailureNotice';
+import { Money } from '@/components/Money';
 import { Notice } from '@/components/Notice';
 import { Pager } from '@/components/Pager';
 import { CatalogSkeleton } from '@/components/PageSkeleton';
@@ -16,7 +19,8 @@ const PER_PAGE = 50;
 
 /**
  * Story 4: one supplier's catalog as a store owner sees it: available products by name, with category, unit and
- * price, as cards or a table. A supplier the store may not see answers NotFound and the page says so.
+ * price, as cards or a table. A supplier the store may not see answers NotFound and the page says so. Story 5 adds a
+ * quantity and "add to cart" to each product, and the quick cart beside the view switch.
  */
 export default function StoreCatalogPage() {
     const { language, t } = useLanguage();
@@ -79,7 +83,10 @@ export default function StoreCatalogPage() {
                                 <h1 className="text-title font-bold text-ink">{t('catalog.title')}</h1>
                             )}
                         </div>
-                        <ViewToggle view={view} onChange={setView} />
+                        <div className="flex flex-wrap items-center gap-3">
+                            <CartSheet />
+                            <ViewToggle view={view} onChange={setView} />
+                        </div>
                     </div>
 
                     <div ref={content} className="mt-6">
@@ -117,10 +124,9 @@ export default function StoreCatalogPage() {
                                             <span className="text-label text-graphite">
                                                 {t('catalog.per_unit')} <bdi>{item.unit}</bdi>
                                             </span>
-                                            <span className="text-lead font-bold text-ink tabular-nums">
-                                                {item.price}
-                                            </span>
+                                            <Money value={item.price} className="text-lead font-bold text-ink" />
                                         </div>
+                                        <AddToCart product={item} />
                                     </li>
                                 ))}
                             </ul>
@@ -134,6 +140,7 @@ export default function StoreCatalogPage() {
                                             <TableHead>{t('products.category')}</TableHead>
                                             <TableHead>{t('products.unit')}</TableHead>
                                             <TableHead className="text-end">{t('products.price')}</TableHead>
+                                            <TableHead>{t('cart.quantity')}</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -146,8 +153,11 @@ export default function StoreCatalogPage() {
                                                 <TableCell>
                                                     <bdi>{item.unit}</bdi>
                                                 </TableCell>
-                                                <TableCell className="text-end font-bold tabular-nums">
-                                                    {item.price}
+                                                <TableCell className="text-end font-bold">
+                                                    <Money value={item.price} />
+                                                </TableCell>
+                                                <TableCell className="pt-5">
+                                                    <AddToCart product={item} />
                                                 </TableCell>
                                             </TableRow>
                                         ))}

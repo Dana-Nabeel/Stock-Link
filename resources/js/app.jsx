@@ -6,6 +6,7 @@ import { HomeLayout } from '@/components/HomeLayout';
 import {
     AdminQueueSkeleton,
     BrowsePageSkeleton,
+    CartPageSkeleton,
     CategoriesPageSkeleton,
     FormSkeleton,
     HomeSkeleton,
@@ -25,6 +26,7 @@ const AdminCategoriesPage = lazy(() => import('@/pages/AdminCategoriesPage'));
 const SupplierProductsPage = lazy(() => import('@/pages/SupplierProductsPage'));
 const StoreSuppliersPage = lazy(() => import('@/pages/StoreSuppliersPage'));
 const StoreCatalogPage = lazy(() => import('@/pages/StoreCatalogPage'));
+const StoreCartPage = lazy(() => import('@/pages/StoreCartPage'));
 
 const page = (Page, Skeleton = FormSkeleton) => (
     <Suspense fallback={<Skeleton />}>
@@ -68,6 +70,7 @@ createRoot(document.getElementById('app')).render(
                         <Route path="/supplier/products" element={page(SupplierProductsPage, ProductsPageSkeleton)} />
                         <Route path="/store/suppliers" element={page(StoreSuppliersPage, BrowsePageSkeleton)} />
                         <Route path="/store/suppliers/:id" element={page(StoreCatalogPage, BrowsePageSkeleton)} />
+                        <Route path="/store/cart" element={page(StoreCartPage, CartPageSkeleton)} />
                     </Route>
                     <Route path="*" element={<Navigate to="/login" replace />} />
                 </Routes>

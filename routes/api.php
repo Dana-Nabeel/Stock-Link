@@ -9,6 +9,7 @@ use App\Http\Controllers\Identity\ReapplicationController;
 use App\Http\Controllers\Identity\RegistrationController;
 use App\Http\Controllers\Identity\RegistrationReviewController;
 use App\Http\Controllers\Identity\SessionController;
+use App\Http\Controllers\Ordering\CartController;
 use Illuminate\Support\Facades\Route;
 
 // Story 13: public routes, limited to 5 requests a minute per client IP (spec 4.1).
@@ -57,5 +58,13 @@ Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])-
         Route::post('/', 'store');
         Route::patch('{product}', 'update');
         Route::post('{product}/deactivation', 'deactivate');
+    });
+
+    // Story 5: the store owner's cart.
+    Route::middleware('role:store')->prefix('cart')->controller(CartController::class)->group(function () {
+        Route::get('/', 'show');
+        Route::post('lines', 'add');
+        Route::patch('lines/{line}', 'change');
+        Route::delete('lines/{line}', 'remove');
     });
 });
