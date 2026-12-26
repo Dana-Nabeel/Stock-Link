@@ -27,6 +27,11 @@ return [
         'mismatch' => 'The password confirmation does not match.',
         'required' => 'Suppliers must enter a :field.',
         'invalid' => 'The :field is not valid.',
+        'not_positive' => 'The :field must be more than zero.',
+        'too_many_decimals' => 'The :field can have at most 2 decimal places.',
+        'too_large' => 'The :field is larger than allowed.',
+        'negative' => 'The :field cannot be negative.',
+        'unavailable' => 'Choose an active :field.',
     ],
 
     'mail' => [

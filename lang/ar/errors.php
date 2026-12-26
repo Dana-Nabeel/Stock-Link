@@ -15,4 +15,5 @@ return [
     'NotPending' => 'اتُّخذ قرار في هذا الطلب من قبل.',
     'CategoryNameTaken' => 'توجد فئة بهذا الاسم.',
     'CategoryLimitReached' => 'بلغ عدد الفئات الحد الأقصى (500 فئة).',
+    'ProductUnavailable' => 'هذا المنتج غير متاح حاليًا.',
 ];

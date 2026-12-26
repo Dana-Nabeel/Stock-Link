@@ -15,4 +15,5 @@ return [
     'NotPending' => 'A decision was already made on this request.',
     'CategoryNameTaken' => 'A category with this name already exists.',
     'CategoryLimitReached' => 'The category list is full (500 categories).',
+    'ProductUnavailable' => 'This product is not available right now.',
 ];

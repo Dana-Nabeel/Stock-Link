@@ -27,6 +27,11 @@ return [
         'mismatch' => 'تأكيد كلمة المرور لا يطابقها.',
         'required' => 'حقل :field مطلوب للمورّد.',
         'invalid' => 'قيمة :field غير صالحة.',
+        'not_positive' => 'يجب أن يكون :field أكبر من صفر.',
+        'too_many_decimals' => 'يقبل :field منزلتين عشريتين على الأكثر.',
+        'too_large' => 'قيمة :field أكبر من المسموح.',
+        'negative' => 'لا يمكن أن تكون :field سالبة.',
+        'unavailable' => 'اختر :field من الفئات النشطة.',
     ],
 
     'mail' => [
