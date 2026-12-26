@@ -45,12 +45,17 @@ Updated: 2026-12-24
   `login_attempts` table locked per email, `POST /api/sessions`, `GET /api/me`, the `account.active` and `role:`
   middleware, the login log with an HMAC of the email, `php artisan stocklink:create-admin`, and the `/login` and
   `/home` screens; AC 1.10 runs on a test-only supplier route until Story 3 adds the real ones
+- Story 2 deprecated and replaced by Story 14, approved by the project owner (2026-12-24): the administrator also sees
+  the applicant's name, email and phone
+- Story 14: `submitted_at` on supplier and store profiles (set at verification and re-application), the
+  `ApproveRegistration` and `RejectRegistration` use cases with a conditional decision, the queue and details queries,
+  `/api/admin/registrations` routes under `role:admin` with 60 requests a minute per user, the bilingual approval and
+  rejection emails, and the `/admin/registrations` screen linked from the administrator's home
 
 ## Next
 
 - Install PCOV before the first mutation test run
 - Story 3 reruns AC 1.10 against its real supplier routes
-- Story 2 (administrator reviews registrations)
 
 ## Open questions
 

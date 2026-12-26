@@ -61,8 +61,8 @@ category flag, and is always written with its subject; "available" is the store-
 | 5  | At most three registration emails per address per hour.                                                          | Code: rate limiter keyed by the normalised email (AC 13.11).                                                                                               |
 | 6  | A user has exactly one profile matching its role (supplier or store), administrators none.                        | Both: `UNIQUE(user_id)` on `suppliers` and `stores`; user and profile created in one transaction.                                                       |
 | 7  | Registration creates only `supplier` or `store` users with approval status `pending`; a supplier must give a license number, a store may. | Both: closed role enum in `Register`; `suppliers.license_number` NOT NULL with a not-blank `CHECK`, `stores.license_number` nullable (AC 13.1, 13.2, 13.14, 13.18, 13.19). |
-| 8  | Approval status changes only along the registration FSM (section 4b); an email link is single-use, 24 h, and the newest one of its purpose invalidates older ones; a decision stores `decided_by` and `decided_at`. | Both: `canTransition()`; `UPDATE ... WHERE approval_status = :from`; links used with `UPDATE ... WHERE used_at IS NULL AND revoked_at IS NULL AND expires_at > now` (AC 2.5, 13.3–13.10). |
-| 9  | Rejecting a registration or an order needs a non-blank reason text.                                               | Both: code validation (`reason`); DB `CHECK` that `rejection_reason` is not blank when `approval_status = 'rejected'`, and `reason_text` not blank when `reason_code = 'supplier_reason'` (AC 2.3, 7.6). |
+| 8  | Approval status changes only along the registration FSM (section 4b); an email link is single-use, 24 h, and the newest one of its purpose invalidates older ones; a decision stores `decided_by` and `decided_at`. | Both: `canTransition()`; `UPDATE ... WHERE approval_status = :from`; links used with `UPDATE ... WHERE used_at IS NULL AND revoked_at IS NULL AND expires_at > now` (AC 14.7, 14.11, 13.3–13.10). |
+| 9  | Rejecting a registration or an order needs a non-blank reason text.                                               | Both: code validation (`reason`); DB `CHECK` that `rejection_reason` is not blank when `approval_status = 'rejected'`, and `reason_text` not blank when `reason_code = 'supplier_reason'` (AC 14.5, 7.6). |
 | 10 | Only approved suppliers and stores can be deactivated, never administrators; deactivation deletes all the user's sessions, closes their live connections and cancels the account's `pending`, `confirmed` and `ready` orders with the administrator as actor, returning the stock of the confirmed and ready ones. | Code: `DeactivateAccount` in one transaction, using the conditional updates of #20 and an atomic `stock_quantity = stock_quantity + :q` (AC 11.1–11.7). |
 | 11 | Category names are unique per language after normalisation; a product's category must be active when it is set or changed. | Both: unique indexes on the normalised columns; code validation only when `category_id` is set or changed (AC 3.3, 12.2, 12.4).          |
 | 12 | Product price > 0, stock ≥ 0, name not blank, unit 1–30 characters.                                              | Both: DB `CHECK` constraints; code validation listing every invalid field (AC 3.2).                                                                       |
@@ -80,8 +80,9 @@ category flag, and is always written with its subject; "available" is the store-
 | 24 | Owners see only their own products, orders, cart and notifications; records of others answer `NotFound`.          | Code: every repository query scoped by the owner id from the session, never from the request (AC 3.6, 7.8, 8.3, 9.3).                                    |
 | 25 | A user receives live events only on their own private channel.                                                    | Code: broadcast channel authorization compares the channel's user id with the session's user (AC 9.8).                                                     |
 | 26 | Orders, order lines and status changes are never deleted (7-year retention).                                     | Both: no delete use case; triggers reject `DELETE` on `orders`, `order_items` and `order_status_changes`; `ON DELETE RESTRICT` on every foreign key that points from them (NFR-6).                                                       |
-| 27 | Passwords are stored only as bcrypt hashes with cost ≥ 10; no email contains a password.                          | Code and config: hashing rounds ≥ 10; mail templates have no password field (AC 2.2, 13.16).                                                             |
-| 28 | Notifications are stored language-neutral (`type` + `data`) and rendered per reader.                              | Code: renderer keyed by `type` in both languages; NFR-4 key-set test (AC 9.5).                                   | 29 | A registration reaches the pending queue only after its email is verified; unverified accounts cannot log in.   | Code: queue query filters `email_verified_at IS NOT NULL`; `Authenticate` answers `NotApproved` (AC 13.1, 13.3, 13.20). |
+| 27 | Passwords are stored only as bcrypt hashes with cost ≥ 10; no email contains a password.                          | Code and config: hashing rounds ≥ 10; mail templates have no password field (AC 14.4, 13.16).                                                             |
+| 28 | Notifications are stored language-neutral (`type` + `data`) and rendered per reader.                              | Code: renderer keyed by `type` in both languages; NFR-4 key-set test (AC 9.5).                                   |
+| 29 | A registration reaches the pending queue only after its email is verified; unverified accounts cannot log in.   | Code: queue query filters `email_verified_at IS NOT NULL` and orders by `submitted_at` (set at verification and re-application); `Authenticate` answers `NotApproved` (AC 13.1, 13.3, 13.20, 14.1, 14.12). |
 | 30 | Rate and size limits of spec 4.1 hold on every route; over a limit nothing changes.                             | Code: named rate limiters per route group; validation bounds; DB `CHECK` on lengths and ranges (spec 4.1). |
 | 31 | A cart has at most 200 lines; concurrent adds of the same product never fail or lose a quantity.                | Both: count check in `AddToCart`; `INSERT ... ON CONFLICT (store_id, product_id) DO UPDATE SET quantity = cart_items.quantity + :q` (AC 5.2). |
 | 32 | Stock updates of several products in one transaction lock them in ascending product id order, so they never deadlock. | Code: lines sorted by product id before the conditional updates; one retry on PostgreSQL deadlock `40P01` (AC 7.11, 11.2). |
@@ -143,6 +144,7 @@ erDiagram
     bigint decided_by FK "administrator, null while pending"
     timestamp decided_at
     string registered_ip
+    timestamp submitted_at "set at verification and re-application, null before"
     timestamp created_at
   }
   STORES {
@@ -156,6 +158,7 @@ erDiagram
     bigint decided_by FK "administrator, null while pending"
     timestamp decided_at
     string registered_ip
+    timestamp submitted_at "set at verification and re-application, null before"
     timestamp created_at
   }
   EMAIL_LINKS {

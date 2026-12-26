@@ -5,11 +5,11 @@ import { useLanguage } from '@/lib/i18n';
  * Loading states (design-system.md): a skeleton shaped like the content that is on its way, announced once as
  * "loading" while the shapes themselves stay hidden from screen readers.
  */
-function Loading({ kind, label, children }) {
+function Loading({ kind, label, className, children }) {
     const { t } = useLanguage();
 
     return (
-        <div data-skeleton={kind} role="status" aria-busy="true" aria-live="polite">
+        <div data-skeleton={kind} role="status" aria-busy="true" aria-live="polite" className={className}>
             <span className="sr-only">{label ?? t('status.loading')}</span>
             {children}
         </div>
@@ -58,7 +58,7 @@ export function LoginSkeleton() {
 /** The shape of the home page while the account loads: greeting, area name, two lines. */
 export function HomeSkeleton() {
     return (
-        <Loading kind="home">
+        <Loading kind="home" className="mx-auto max-w-3xl">
             <Skeleton className="h-6 w-32 rounded-full" />
             <Skeleton className="mt-5 h-9 w-2/3 rounded-lg" />
             <Skeleton className="mt-4 h-4 w-full" />
@@ -77,5 +77,66 @@ export function MessageSkeleton({ label }) {
             <Skeleton className="mt-2 h-4 w-2/3" />
             <Skeleton className="mt-6 h-11 w-44 rounded-xl" />
         </Loading>
+    );
+}
+
+/** The shape of the registration queue: title, count and four request rows. */
+export function QueueSkeleton() {
+    return (
+        <Loading kind="queue">
+            <div className="space-y-2">
+                {[1, 2, 3, 4].map((row) => (
+                    <div key={row} className="rounded-2xl border border-border px-4 py-3">
+                        <div className="flex justify-between gap-3">
+                            <Skeleton className="h-4 w-1/2" />
+                            <Skeleton className="h-5 w-14 rounded-full" />
+                        </div>
+                        <Skeleton className="mt-2 h-3.5 w-1/3" />
+                        <Skeleton className="mt-2 h-3 w-1/4" />
+                    </div>
+                ))}
+            </div>
+        </Loading>
+    );
+}
+
+/** The shape of one request's details: role, name, business, four facts and the two decision buttons. */
+export function DetailsSkeleton() {
+    return (
+        <Loading kind="details">
+            <div className="rounded-2xl border border-border p-5 sm:p-6">
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="mt-3 h-8 w-1/2 rounded-lg" />
+                <Skeleton className="mt-2 h-4 w-1/3" />
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    {[1, 2, 3, 4].map((fact) => (
+                        <div key={fact} className="space-y-1.5">
+                            <Skeleton className="h-3 w-20" />
+                            <Skeleton className="h-4 w-3/4" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <div className="mt-5 flex gap-3">
+                <Skeleton className="h-10 w-36 rounded-md" />
+                <Skeleton className="h-10 w-32 rounded-md" />
+            </div>
+        </Loading>
+    );
+}
+
+/** The registration screen while its code downloads: the queue beside an empty details area. */
+export function AdminQueueSkeleton() {
+    return (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+            <div>
+                <Skeleton className="h-9 w-1/2 rounded-lg" />
+                <Skeleton className="mt-2 h-4 w-1/3" />
+                <div className="mt-5">
+                    <QueueSkeleton />
+                </div>
+            </div>
+            <Skeleton className="hidden min-h-48 rounded-2xl lg:block" />
+        </div>
     );
 }

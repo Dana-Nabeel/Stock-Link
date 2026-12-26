@@ -8,8 +8,8 @@ const buttonVariants = cva(
         variants: {
             variant: {
                 default: 'bg-primary text-primary-foreground hover:bg-accent-ink',
-                destructive:
-                    'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40',
+                // Project tokens only: the theme has no `white` and no dark mode (design-system.md).
+                destructive: 'bg-danger text-accent-foreground hover:bg-danger/90 focus-visible:ring-danger/20',
                 outline: 'border border-field-border bg-surface text-ink hover:bg-track',
                 secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
                 ghost: 'text-ink hover:bg-track',

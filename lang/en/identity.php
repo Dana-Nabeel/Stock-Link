@@ -5,6 +5,8 @@ return [
     'RegistrationReceived' => 'We received your request. An email is on its way to your address.',
     'EmailVerified' => 'Your email is confirmed. An administrator will review your request and reply by email.',
     'ReapplicationReceived' => 'Your updated request was sent to the administrator for review.',
+    'RegistrationApproved' => 'The request was approved, and its owner was emailed.',
+    'RegistrationRejected' => 'The request was rejected, and the reason was emailed to its owner.',
 
     'fields' => [
         'role' => 'account type',
@@ -43,6 +45,18 @@ return [
             'body' => 'Your earlier request was rejected. You can correct your details and submit it again from the link below. The link works once, for 24 hours.',
             'action' => 'Correct and resubmit',
             'footer' => 'If you did not ask for this, ignore this email.',
+        ],
+        'approval' => [
+            'subject' => 'Your StockLink account is approved',
+            'body' => 'An administrator reviewed and approved your registration. You can now log in with the email and password you registered with.',
+            'action' => 'Log in',
+            'footer' => 'If you did not register on StockLink, ignore this email.',
+        ],
+        'rejection' => [
+            'subject' => 'Your StockLink registration was not approved',
+            'body' => 'An administrator reviewed your registration and did not approve it, for this reason:',
+            'again' => 'You can correct your details and apply again: register again with the same email, and you will get an email with a link to resubmit.',
+            'action' => 'Register again',
         ],
     ],
 ];

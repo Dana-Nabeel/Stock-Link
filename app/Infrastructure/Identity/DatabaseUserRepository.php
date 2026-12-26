@@ -64,8 +64,15 @@ final readonly class DatabaseUserRepository implements UserRepository
 
     public function markEmailVerified(int $userId, DateTimeImmutable $at): void
     {
-        $this->db->table('users')->where('id', $userId)->whereNull('email_verified_at')
+        $verified = $this->db->table('users')->where('id', $userId)->whereNull('email_verified_at')
             ->update(['email_verified_at' => $at, 'updated_at' => $at]);
+
+        // Story 14: the registration enters the queue now.
+        $role = $this->roleOf($userId);
+        $table = $role === null ? null : self::profileTable($role);
+        if ($verified === 1 && $table !== null) {
+            $this->db->table($table)->where('user_id', $userId)->update(['submitted_at' => $at]);
+        }
     }
 
     public function roleOf(int $userId): ?Role
@@ -95,6 +102,7 @@ final readonly class DatabaseUserRepository implements UserRepository
                 'decided_by' => null,
                 'decided_at' => null,
                 'registered_ip' => $update->ip,
+                'submitted_at' => $update->at,
                 'updated_at' => $update->at,
             ]);
         if ($changed !== 1) {
