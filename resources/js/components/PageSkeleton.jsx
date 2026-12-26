@@ -173,3 +173,45 @@ export function CategoriesPageSkeleton() {
         </div>
     );
 }
+
+/** The shape of the supplier's product table: a header and six rows. */
+export function ProductsSkeleton() {
+    return (
+        <Loading kind="products">
+            <div className="rounded-2xl border border-border">
+                <div className="flex gap-6 border-b border-border px-3 py-3.5">
+                    {[1, 2, 3, 4, 5].map((cell) => (
+                        <Skeleton key={cell} className="h-3.5 flex-1" />
+                    ))}
+                </div>
+                {[1, 2, 3, 4, 5, 6].map((row) => (
+                    <div key={row} className="flex items-center gap-6 border-b border-border px-3 py-4 last:border-0">
+                        <Skeleton className="h-4 flex-[2]" />
+                        <Skeleton className="h-4 flex-1" />
+                        <Skeleton className="h-4 flex-1" />
+                        <Skeleton className="h-4 flex-1" />
+                        <Skeleton className="h-8 w-28 rounded-md" />
+                    </div>
+                ))}
+            </div>
+        </Loading>
+    );
+}
+
+/** The products page while its code downloads: title, the add button and the table. */
+export function ProductsPageSkeleton() {
+    return (
+        <div>
+            <div className="flex items-end justify-between gap-4">
+                <div className="flex-1">
+                    <Skeleton className="h-9 w-40 rounded-lg" />
+                    <Skeleton className="mt-2 h-4 w-1/3" />
+                </div>
+                <Skeleton className="h-11 w-36 rounded-xl" />
+            </div>
+            <div className="mt-6">
+                <ProductsSkeleton />
+            </div>
+        </div>
+    );
+}

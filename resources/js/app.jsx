@@ -9,6 +9,7 @@ import {
     FormSkeleton,
     HomeSkeleton,
     LoginSkeleton,
+    ProductsPageSkeleton,
 } from '@/components/PageSkeleton';
 import { LanguageProvider } from '@/lib/i18n';
 
@@ -20,6 +21,7 @@ const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmailPage'));
 const ReapplyPage = lazy(() => import('@/pages/ReapplyPage'));
 const AdminRegistrationsPage = lazy(() => import('@/pages/AdminRegistrationsPage'));
 const AdminCategoriesPage = lazy(() => import('@/pages/AdminCategoriesPage'));
+const SupplierProductsPage = lazy(() => import('@/pages/SupplierProductsPage'));
 
 const page = (Page, Skeleton = FormSkeleton) => (
     <Suspense fallback={<Skeleton />}>
@@ -60,6 +62,7 @@ createRoot(document.getElementById('app')).render(
                             element={page(AdminRegistrationsPage, AdminQueueSkeleton)}
                         />
                         <Route path="/admin/categories" element={page(AdminCategoriesPage, CategoriesPageSkeleton)} />
+                        <Route path="/supplier/products" element={page(SupplierProductsPage, ProductsPageSkeleton)} />
                     </Route>
                     <Route path="*" element={<Navigate to="/login" replace />} />
                 </Routes>

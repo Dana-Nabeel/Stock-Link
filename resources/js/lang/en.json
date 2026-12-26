@@ -95,7 +95,8 @@
         "lead_store": "Here you will order goods from suppliers and follow your orders until delivery.",
         "lead_admin": "Here you will review registration requests and manage platform accounts.",
         "coming": "The sections of this dashboard are added one by one.",
-        "open_queue": "Review registration requests"
+        "open_queue": "Review registration requests",
+        "open_products": "Manage my products"
     },
     "admin": {
         "title": "Registration requests",
@@ -134,7 +135,8 @@
         "categories": "Categories",
         "role_admin": "Platform administration",
         "role_supplier": "Supplier",
-        "role_store": "Store"
+        "role_store": "Store",
+        "products": "My products"
     },
     "categories": {
         "title": "Categories",
@@ -157,5 +159,49 @@
         "deactivate_label": "Deactivate category {name}",
         "deactivate_confirm": "Suppliers will no longer see this category when they add a product or change its category; products that have it stay as they are. It cannot be reactivated from this page.",
         "deactivate_send": "Confirm deactivation"
+    },
+    "products": {
+        "title": "My products",
+        "lead": "The products you offer to stores, with their prices and the quantities in stock.",
+        "count": "{count} products in your catalog",
+        "add": "Add product",
+        "add_title": "Add a product",
+        "add_lead": "Stores see the product as soon as it is added.",
+        "edit_title": "Edit product",
+        "edit_lead": "Stores see the changes as soon as they are saved; prices of earlier orders do not change.",
+        "edit": "Edit",
+        "edit_label": "Edit product {name}",
+        "save": "Save changes",
+        "close": "Close",
+        "name": "Product name",
+        "category": "Category",
+        "choose_category": "Choose a category",
+        "category_inactive": "deactivated",
+        "no_categories": "There are no active categories yet. The platform administration adds them.",
+        "unit": "Unit",
+        "price": "Price",
+        "stock": "Quantity in stock",
+        "state": "State",
+        "actions": "Actions",
+        "active": "Active",
+        "inactive": "Deactivated",
+        "deactivate": "Deactivate",
+        "deactivate_label": "Deactivate product {name}",
+        "deactivate_confirm": "Stores will no longer see \"{name}\" or add it to a cart; it stays in your list. It cannot be reactivated from this page.",
+        "deactivate_send": "Confirm deactivation",
+        "cancel": "Cancel",
+        "empty_title": "You have not added products yet",
+        "empty_body": "Add your first product with its category, unit, price and quantity in stock, so stores can see it.",
+        "pages": "Product pages",
+        "units": {
+            "carton": "carton",
+            "piece": "piece",
+            "kilogram": "kilogram",
+            "can": "can",
+            "bundle": "bundle",
+            "bag": "bag",
+            "bottle": "bottle",
+            "box": "box"
+        }
     }
 }

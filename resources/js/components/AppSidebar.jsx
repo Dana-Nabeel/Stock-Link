@@ -1,4 +1,4 @@
-import { ClipboardCheck, House, Tags } from 'lucide-react';
+import { ClipboardCheck, House, Package, Tags } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,16 +13,23 @@ const menus = {
         { to: '/admin/registrations', key: 'nav.registrations', Icon: ClipboardCheck },
         { to: '/admin/categories', key: 'nav.categories', Icon: Tags },
     ],
-    supplier: [{ to: '/home', key: 'nav.home', Icon: House }],
+    supplier: [
+        { to: '/home', key: 'nav.home', Icon: House },
+        { to: '/supplier/products', key: 'nav.products', Icon: Package },
+    ],
     store: [{ to: '/home', key: 'nav.home', Icon: House }],
 };
 
+/** Two Latin initials ("MS"), or one Arabic letter: Arabic initials side by side read as a word ("يا"). */
 function initials(name) {
-    return name
-        .split(/\s+/)
-        .filter(Boolean)
+    const words = name.split(/\s+/).filter(Boolean);
+    if (/^[\u0600-\u06FF]/.test(words[0] ?? '')) {
+        return words[0][0];
+    }
+
+    return words
         .slice(0, 2)
-        .map((part) => part[0])
+        .map((word) => word[0].toUpperCase())
         .join('');
 }
 
