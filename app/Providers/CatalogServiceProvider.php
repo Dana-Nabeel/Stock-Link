@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Domain\Catalog\Ports\CategoryRepository;
+use App\Domain\Catalog\Ports\ProductRepository;
 use App\Domain\Shared\Ports\AuditLog;
 use App\Http\ApiResponse;
 use App\Infrastructure\Catalog\DatabaseCategoryRepository;
+use App\Infrastructure\Catalog\DatabaseProductRepository;
 use App\Infrastructure\Shared\DatabaseAuditLog;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ final class CatalogServiceProvider extends ServiceProvider
     /** @var array<class-string, class-string> */
     public array $bindings = [
         CategoryRepository::class => DatabaseCategoryRepository::class,
+        ProductRepository::class => DatabaseProductRepository::class,
         AuditLog::class => DatabaseAuditLog::class,
     ];
 

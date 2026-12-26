@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Catalog\CategoryController;
+use App\Http\Controllers\Catalog\ProductController;
 use App\Http\Controllers\Identity\CurrentAccountController;
 use App\Http\Controllers\Identity\EmailVerificationController;
 use App\Http\Controllers\Identity\ReapplicationController;
@@ -41,5 +42,13 @@ Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])-
         Route::post('/', 'store');
         Route::patch('{category}', 'update');
         Route::post('{category}/deactivation', 'deactivate');
+    });
+
+    // Story 3: the supplier manages its own products.
+    Route::middleware('role:supplier')->prefix('supplier/products')->controller(ProductController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::patch('{product}', 'update');
+        Route::post('{product}/deactivation', 'deactivate');
     });
 });
