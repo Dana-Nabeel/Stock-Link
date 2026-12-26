@@ -1,6 +1,6 @@
 # Progress — StockLink
 
-Updated: 2026-12-24
+Updated: 2026-12-26
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
@@ -12,7 +12,7 @@ Updated: 2026-12-24
   - [ ] AC 13.20 is tested with Story 1, because it needs log in
 - [ ] Story 1: Log In With Role-Based Access (Pending)
 - [ ] Story 2: Approve or Reject a Registration (Pending)
-- [ ] Story 3: Manage the Product Catalog (Pending)
+- [x] Story 3: Manage the Product Catalog (Done; the store-catalog and cart parts of AC 3.5 run on test-only routes until Stories 4 and 5)
 - [ ] Story 4: Browse Suppliers and Their Catalogs (Pending)
 - [ ] Story 5: Build a Multi-Supplier Cart (Pending)
 - [ ] Story 6: Submit Orders From the Cart (Pending)
@@ -56,12 +56,18 @@ Updated: 2026-12-24
   minute) and the `/api/admin/categories` routes, the `/admin/categories` screen, and the sidebar for signed-in pages
   (a row of links below 1024px). AC 12.3 and 12.4 read and edit products through test-only routes until Stories 3
   and 4 add the real ones. The sidebar has no calendar and no "log out" yet: neither has a story
+- Story 3: the add, edit and deactivate product use cases with the field limits of spec 4.1 (price normalised to two
+  decimals), a new category must be active while a product may keep a deactivated one (AC 12.4), one audit entry per
+  price change, the `/api/supplier/products` routes under `role:supplier` (50 a page, newest first), the
+  `AvailableProducts` query Story 4 builds on, and the `/supplier/products` screen with the side-panel form. AC 1.10,
+  12.3 and 12.4 now also run on the real product routes. Product validation messages name their fields from
+  `catalog.fields` ("اسم المنتج", not "الاسم")
 
 ## Next
 
 - Install PCOV before the first mutation test run
-- Story 3 reruns AC 1.10 against its real supplier routes, and AC 12.3 and 12.4 against its product list and edit
-- Story 4 reruns AC 12.3 against the real store catalog
+- Story 4 reruns AC 12.3 and the catalog part of AC 3.5 against the real store catalog, built on `AvailableProducts`
+- Story 5 reruns the cart part of AC 3.5 (`ProductUnavailable`) on the real cart, with `CheckProductAvailability`
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
 ## Open questions
