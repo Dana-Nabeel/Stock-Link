@@ -115,7 +115,7 @@ Added on 2026-12-22 from the threat models (`docs/lifecycle/threat-model/`), app
   deactivate and reactivate. Login attempts are logged with time, result code, client IP and an HMAC of the email
   (keyed by the application key); registrations and re-applications store the client IP. Logs and audit rows never
   contain passwords, tokens or plain email addresses, and log-only entries are kept 90 days.
-- **Email ownership.** A registration enters the administrator's pending queue (Story 2) only after its email address
+- **Email ownership.** A registration enters the administrator's pending queue (Story 14) only after its email address
   is verified (Story 13).
 
 ### Story 1: Log In With Role-Based Access
@@ -140,7 +140,7 @@ Added on 2026-12-22 from the threat models (`docs/lifecycle/threat-model/`), app
 
 ---
 
-### Story 2: Approve or Reject a Registration
+### Story 2 [DEPRECATED: SUPERSEDED BY STORY 14]: Approve or Reject a Registration
 
 **As a** system administrator,  
 **I want to** review pending supplier and store registrations and approve or reject them,  
@@ -386,6 +386,55 @@ the applicant proves they own the email address.
 | 13.19 | Any visitor                                                            | A visitor registers as store with a license number longer than 50 characters                            | `ValidationFailed` with error key `license_number`; nothing is created                                                                                    |
 | 13.20 | An unverified account                                                  | Its correct email and password are submitted to login                                                   | `NotApproved` and no session                                                                                                                             |
 
+
+---
+
+### Story 14: Approve or Reject a Registration With the Applicant's Contact Details
+
+Replaces Story 2 (decided by the project owner on 2026-12-24): the administrator also sees who applied and how to reach
+them, so a registration can be checked and the applicant contacted before the decision. The reference "(2.1)" in AC 13.3
+now means 14.1.
+
+**As a** system administrator,  
+**I want to** review pending supplier and store registrations with the applicant's name and contact details, and
+approve or reject them,  
+**So that** only reviewed businesses trade on StockLink and I can contact an applicant when needed.
+
+Conventions of this story:
+
+- **Registration id.** A registration is addressed by its applicant's user id. It is *in scope* when the user exists,
+  is a supplier or store, and has a verified email (invariant #29). Details also need the registration to be `pending`,
+  so a decided id answers `NotFound` there (14.3); approve and reject answer a decided id with `NotPending` (14.7).
+- **Submission time.** `submitted_at` on the supplier or store profile: set when the email is verified (13.3) and again
+  when a re-application is made (13.8). The queue is ordered by `submitted_at` ascending, then id ascending
+  (overriding 4.0 "Ordering" for this queue). A
+  re-applied registration is `pending` with `decided_by` and `decided_at` null, and its details do not show the earlier
+  decision.
+- **Order of checks.** CSRF on approve and reject (419), session (401 `Unauthenticated`), role (403 `Forbidden`),
+  registration in scope (404 `NotFound`), pending status (409 `NotPending`), then the `reason` field (422
+  `ValidationFailed`). A `reason` sent with approve is ignored.
+- **Contact details.** Applicant email and phone appear only in the administrator's registration details response.
+- **Emails.** `ApprovalEmail` and `RejectionEmail` go to the applicant's address only, and no other mail is sent
+  (4.0 "Email"). Each mail's subject and body contain both the Arabic and the English text.
+- **Reason length.** Counted in Unicode characters (code points) after trimming (4.0 "Blank").
+- **Limits.** The queue is paginated (50 per page, 4.1 "Lists"); the routes allow 60 requests per minute per
+  administrator (4.1, every other authenticated route).
+
+| ID    | Given                                                                    | When                                                                 | Then                                                                                                                                                                                        |
+| :---- | :----------------------------------------------------------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 14.1  | Verified pending registrations: two stores and two suppliers, plus one approved and one unverified | The administrator opens the first page of the pending queue | `total` 4 and exactly the four verified pending ones, oldest `submitted_at` first, each with only `id`, `role`, `name`, `business_name` and `license_number` (`null` for a store that gave none) |
+| 14.2  | A registration in the pending queue                                      | The administrator opens its details                                  | Only `id`, `role` (the enum value), `name`, `business_name`, `license_number`, `email`, `phone` and `submitted_at` (ISO-8601, UTC)                                                     |
+| 14.3  | An id that is decided, unverified, an administrator's, or of no user     | The administrator opens its details                                  | `NotFound`, with the same status and body in all four cases                                                                                                                                 |
+| 14.4  | A pending supplier, and a pending store registration                     | The administrator approves each                                      | Approval status `approved` with `decided_by` the administrator and `decided_at` the current time; each can log in (1.1); one `ApprovalEmail` to each applicant's address, whose rendered parts do not contain the registration password, and no other mail |
+| 14.5  | A pending store registration                                             | The administrator rejects it with no `reason`, a blank reason (4.0), or one of 501 characters after trimming | `ValidationFailed` with error key `reason`; the status stays `pending`; no email                                                                              |
+| 14.6  | A pending supplier, and a pending store registration                     | The administrator rejects each with a reason (one of them exactly 500 characters) | Approval status `rejected` with `decided_by` and `decided_at`; the trimmed reason is stored; one `RejectionEmail` containing the reason to each applicant's address, and no other mail |
+| 14.7  | A registration that is `approved` or `rejected`                          | The administrator tries to approve or reject it (with or without a valid reason) | `NotPending` and nothing changes; no email                                                                                                                                  |
+| 14.8  | An id that is unverified, an administrator's, or of no user              | The administrator tries to approve or reject it                      | `NotFound` and nothing changes; no email                                                                                                                                                    |
+| 14.9  | A logged-in supplier or store                                            | It opens the queue or any id's details, or approves or rejects any id (existing or not; approve and reject carry a valid CSRF token) | `Forbidden` and nothing changes                                                                                                                                  |
+| 14.10 | A visitor without a session                                              | It calls any of these routes (approve and reject carry a valid CSRF token) | `Unauthenticated` and nothing changes                                                                                                                                                       |
+| 14.11 | A pending registration                                                   | An approve and a reject, or two approvals by two administrators, run concurrently (4.0) | Exactly one succeeds and the other gets `NotPending`; `decided_by` is the winner's; exactly one decision email is sent                                       |
+| 14.12 | Registration A submitted at T1 and rejected, and B submitted at T2 > T1  | A re-applies at T3 > T2                                              | The queue lists B before A; A's `submitted_at` is T3; A's details show no earlier decision, and its `decided_by` and `decided_at` are null                                                                                                                                        |
+
 ---
 
 ## 5. Non-Functional Requirements (NFRs)
@@ -457,6 +506,7 @@ the applicant proves they own the email address.
 | Product units are free text of 1–30 characters; reference numbers have a 6-digit daily sequence.                   | Agent proposal after review, 2026-12-18               |
 | Registrations are verified by email before review (Story 13 replaces Story 10).                                    | Project owner, 2026-12-22                             |
 | The rate limits, size limits, pagination and audit records of section 4.1 apply to every story.                    | Project owner, 2026-12-22                             |
+| The administrator sees each applicant's name, email and phone before deciding (Story 14 replaces Story 2).            | Project owner, 2026-12-24                             |
 
 ---
 

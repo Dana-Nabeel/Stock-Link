@@ -3,7 +3,6 @@
   "specVersion": "1.0.0",
   "storyHashes": {
     "1": "a6f116d2e72fccad5a53e95c699d6808d7c592cce4b5a25d42ae93869ac3f153",
-    "2": "d12b131a936dd085e36917a6437433c0e65bacf6b970c3fd05eb829321c4bfa8",
     "3": "fb599aebe0e0e4586adec4cfd1df532560772a792c9f17b93ec19f8a234f53a2",
     "4": "c5fe2c010225da7b55432968d4a4f5baac4f9789000658030f1f7bd781e487e4",
     "5": "df70d7b4a62c010189ecee58306dcb996518aa3ec86df27d2811aa3ee3fc09b2",
@@ -13,9 +12,16 @@
     "9": "de283ff4f7de50bde44857e70bfa00ae3c599fdff0c1f48f5f2c0d2d818a8834",
     "11": "fa1ab4fca96f972043f2cbfb0a48f2bcc8fefb9c72bce39e4fcf600c0b45a843",
     "12": "d3dba22702eb1cd33b9d2db1286ad1b9a20d342dfda4e4fa88b517ef006cc9c1",
-    "13": "e11528d2a23bda18cd26a8d5a6c64bdee2d5cca20941a530a686464c9ccb65d8"
+    "13": "e11528d2a23bda18cd26a8d5a6c64bdee2d5cca20941a530a686464c9ccb65d8",
+    "14": "2fd569e9e30f7aeea3afec267ebce74253e47dea9224fc9e38ed1bf48ec63cba"
   },
   "deprecatedStories": {
+    "2": {
+      "reason": "Replaced by Story 14: the administrator also sees the applicant's name, email and phone",
+      "deprecatedAt": "2026-12-24T20:26:23.598Z",
+      "author": "Engineer",
+      "supersededBy": "14"
+    },
     "10": {
       "reason": "Replaced by email-verified registration",
       "deprecatedAt": "2026-12-22T11:30:44.526Z",
@@ -123,10 +129,67 @@
         "specHash": "45d12d96d77dd3fbddee94a51a99ab89b3e17d3147260f276e08f847834ca6c4"
       },
       "hash": "d52736f4110abbfa11bf4dcf1ff21c1a1c4c2006499aeedd324fa695f9151b32"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-12-24T20:26:31.439Z",
+      "action": "DEPRECATE_STORY",
+      "author": "Dana-Nabeel <213043608+Dana-Nabeel@users.noreply.github.com>",
+      "previousHash": "d52736f4110abbfa11bf4dcf1ff21c1a1c4c2006499aeedd324fa695f9151b32",
+      "attestation": {
+        "isGit": true,
+        "userName": "Dana-Nabeel",
+        "userEmail": "213043608+Dana-Nabeel@users.noreply.github.com",
+        "commitSha": "89d65df03b97209a3dd6dd8e29330223bf682908",
+        "treeHash": "f0eb55814db296786db008e145b661e616fc1bfa",
+        "signatureStatus": "E",
+        "signerName": "",
+        "signerKey": "B5690EEEBB952194"
+      },
+      "details": {
+        "storyNumber": "2",
+        "reason": "Replaced by Story 14: the administrator also sees the applicant's name, email and phone",
+        "supersededBy": "14",
+        "wasActive": true,
+        "specHash": "28349b8c3ca06f6f891aa8ff5118ebee42041944f8b9a1ce37d11c62deea15f5"
+      },
+      "hash": "1011b09b49a4204532b830311c867e8e8fb139bce033abfb004dde98c7550003"
+    },
+    {
+      "index": 4,
+      "timestamp": "2026-12-24T20:27:50.227Z",
+      "action": "APPROVE_SPEC",
+      "author": "Dana Salem",
+      "previousHash": "1011b09b49a4204532b830311c867e8e8fb139bce033abfb004dde98c7550003",
+      "attestation": {
+        "isGit": true,
+        "userName": "Dana-Nabeel",
+        "userEmail": "213043608+Dana-Nabeel@users.noreply.github.com",
+        "commitSha": "89d65df03b97209a3dd6dd8e29330223bf682908",
+        "treeHash": "f0eb55814db296786db008e145b661e616fc1bfa",
+        "signatureStatus": "E",
+        "signerName": "",
+        "signerKey": "B5690EEEBB952194",
+        "tagAnchor": {
+          "tag": "governance/spec-v4",
+          "commitSha": "89d65df03b97209a3dd6dd8e29330223bf682908",
+          "treeHash": "f0eb55814db296786db008e145b661e616fc1bfa"
+        }
+      },
+      "details": {
+        "addedStories": [
+          "14"
+        ],
+        "updatedStories": [],
+        "prunedStories": [],
+        "totalActiveStories": 12,
+        "specHash": "47e2ba25a709641c74753aa8b120b975a9913841bceca4537c6f91dd3c8dcfbb"
+      },
+      "hash": "ecb4f070a14a50555900d3e491983599a7d6c4b281390a93a1e9039c2699b71f"
     }
   ],
-  "lastVerifiedAt": "2026-12-22T11:30:57.350Z",
-  "lastApprovedAt": "2026-12-22T11:30:56.748Z",
-  "lastApprovedBy": "Dana-Nabeel <213043608+Dana-Nabeel@users.noreply.github.com>",
-  "headAnchor": "7d1489679462fa76f5ff758460cd02b563311daa99037cef1cf57068b98c44e7"
+  "lastVerifiedAt": "2026-12-24T20:27:50.832Z",
+  "lastApprovedAt": "2026-12-24T20:27:50.227Z",
+  "lastApprovedBy": "Dana Salem",
+  "headAnchor": "a52a588e44d2dc561e08d2e32639957a4c2f3b79c362fe4602f4b244c131b9ad"
 }
