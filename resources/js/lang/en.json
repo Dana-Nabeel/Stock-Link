@@ -126,5 +126,36 @@
         "reason_error": "Write a reason for the rejection, at most 500 characters.",
         "reject_send": "Send rejection",
         "license_in_list": "License number:"
+    },
+    "nav": {
+        "label": "Main menu",
+        "home": "Home",
+        "registrations": "Registration requests",
+        "categories": "Categories",
+        "role_admin": "Platform administration",
+        "role_supplier": "Supplier",
+        "role_store": "Store"
+    },
+    "categories": {
+        "title": "Categories",
+        "lead": "Suppliers choose from the active categories when they add products, and store owners browse products by them.",
+        "add_title": "Add a category",
+        "name_ar": "Arabic name",
+        "name_en": "English name",
+        "add": "Add category",
+        "list_title": "All categories",
+        "count": "{active} active of {total}",
+        "empty_title": "No categories yet",
+        "empty_body": "Add the first category for suppliers to choose when they add products.",
+        "active": "Active",
+        "inactive": "Deactivated",
+        "rename": "Rename",
+        "rename_label": "Rename category {name}",
+        "save": "Save name",
+        "cancel": "Cancel",
+        "deactivate": "Deactivate",
+        "deactivate_label": "Deactivate category {name}",
+        "deactivate_confirm": "Suppliers will no longer see this category when they add a product or change its category; products that have it stay as they are. It cannot be reactivated from this page.",
+        "deactivate_send": "Confirm deactivation"
     }
 }

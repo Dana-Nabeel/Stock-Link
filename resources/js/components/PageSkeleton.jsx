@@ -140,3 +140,36 @@ export function AdminQueueSkeleton() {
         </div>
     );
 }
+
+/** The shape of the category list: four rows with two names, a state and two buttons. */
+export function CategoriesSkeleton() {
+    return (
+        <Loading kind="categories">
+            <div className="divide-y divide-border rounded-2xl border border-border">
+                {[1, 2, 3, 4].map((row) => (
+                    <div key={row} className="flex items-center justify-between gap-3 p-4 sm:px-5">
+                        <div className="flex-1 space-y-2">
+                            <Skeleton className="h-4 w-1/3" />
+                            <Skeleton className="h-3.5 w-1/4" />
+                        </div>
+                        <Skeleton className="h-8 w-28 rounded-md" />
+                    </div>
+                ))}
+            </div>
+        </Loading>
+    );
+}
+
+/** The categories page while its code downloads: title, the add form and the list. */
+export function CategoriesPageSkeleton() {
+    return (
+        <div className="mx-auto max-w-4xl">
+            <Skeleton className="h-9 w-40 rounded-lg" />
+            <Skeleton className="mt-2 h-4 w-2/3" />
+            <Skeleton className="mt-6 h-44 rounded-2xl" />
+            <div className="mt-8">
+                <CategoriesSkeleton />
+            </div>
+        </div>
+    );
+}
