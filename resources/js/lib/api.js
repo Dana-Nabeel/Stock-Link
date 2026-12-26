@@ -45,20 +45,28 @@ async function send(path, body, language, method = 'POST') {
     };
 }
 
-/** POSTs JSON to /api{path}. Network failures come back as {status: 0, code: 'NetworkError'}. */
-export async function post(path, body, language) {
+/**
+ * Sends JSON to /api{path} with a state-changing method (POST, PATCH). An expired CSRF cookie is fetched again once.
+ * Network failures come back as {status: 0, code: 'NetworkError'}.
+ */
+export async function request(method, path, body, language) {
     try {
         await ensureCsrfCookie();
-        let result = await send(path, body, language);
+        let result = await send(path, body, language, method);
         if (result.status === 419) {
             await ensureCsrfCookie(true);
-            result = await send(path, body, language);
+            result = await send(path, body, language, method);
         }
 
         return result;
     } catch {
-        return { status: 0, code: 'NetworkError', message: '', errors: {} };
+        return { status: 0, code: 'NetworkError', message: '', errors: {}, data: {} };
     }
+}
+
+/** POSTs JSON to /api{path}. */
+export function post(path, body, language) {
+    return request('POST', path, body, language);
 }
 
 /** GETs /api{path}; the answer's body is in `data`. Network failures come back as {status: 0, code: 'NetworkError'}. */

@@ -71,6 +71,41 @@
     background-image: linear-gradient(180deg, #0b7f7c 0%, #0a5f6c 58%, #0b2540 100%);
 }
 
+/* The active sidebar item joins the page (design-system.md, "Sidebar" item 3): two concave corners in the page
+   colour above and below it, on the side that touches the page. */
+@layer components {
+    .sidebar-tab-active {
+        position: relative;
+    }
+    .sidebar-tab-active::before,
+    .sidebar-tab-active::after {
+        content: '';
+        position: absolute;
+        inset-inline-end: 1rem; /* the sidebar's edge: the item reaches 1rem past it */
+        width: 1rem;
+        height: 1rem;
+        pointer-events: none;
+    }
+    .sidebar-tab-active::before {
+        bottom: 100%;
+    }
+    .sidebar-tab-active::after {
+        top: 100%;
+    }
+    [dir='ltr'] .sidebar-tab-active::before {
+        background: radial-gradient(circle at 0 0, transparent 1rem, var(--color-canvas) 1rem);
+    }
+    [dir='ltr'] .sidebar-tab-active::after {
+        background: radial-gradient(circle at 0 100%, transparent 1rem, var(--color-canvas) 1rem);
+    }
+    [dir='rtl'] .sidebar-tab-active::before {
+        background: radial-gradient(circle at 100% 0, transparent 1rem, var(--color-canvas) 1rem);
+    }
+    [dir='rtl'] .sidebar-tab-active::after {
+        background: radial-gradient(circle at 100% 100%, transparent 1rem, var(--color-canvas) 1rem);
+    }
+}
+
 /* Tajawal has fixed weights: 400 for text, 500 for labels and buttons, 700 for titles (600 resolves to 700). One
    file per script and weight; the browser downloads only the ones a page uses. Arabic glyphs are drawn at 90%
    (owner, 2026-12-24): the Arabic text reads smaller while English and every rem-based spacing stay the same. */

@@ -16,6 +16,8 @@ return [
         'business_name' => 'اسم النشاط التجاري',
         'license_number' => 'رقم الترخيص',
         'phone' => 'رقم الهاتف',
+        'name_ar' => 'الاسم العربي',
+        'name_en' => 'الاسم الإنجليزي',
     ],
 
     'reasons' => [

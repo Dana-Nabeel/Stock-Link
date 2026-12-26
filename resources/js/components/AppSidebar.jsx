@@ -1,0 +1,129 @@
+import { ClipboardCheck, House, Tags } from 'lucide-react';
+import { NavLink } from 'react-router';
+import { Logo } from '@/components/Logo';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAccount } from '@/lib/account';
+import { useLanguage } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
+
+/** Each role's menu. Items are added with the stories that bring their pages. */
+const menus = {
+    admin: [
+        { to: '/home', key: 'nav.home', Icon: House },
+        { to: '/admin/registrations', key: 'nav.registrations', Icon: ClipboardCheck },
+        { to: '/admin/categories', key: 'nav.categories', Icon: Tags },
+    ],
+    supplier: [{ to: '/home', key: 'nav.home', Icon: House }],
+    store: [{ to: '/home', key: 'nav.home', Icon: House }],
+};
+
+function initials(name) {
+    return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('');
+}
+
+/**
+ * The navigation of signed-in pages (design-system.md, "Sidebar"): a navy column held at full height, a gradient
+ * header with the account, and the menu, whose active item takes the page colour and joins the page.
+ */
+export function AppSidebar() {
+    const { t } = useLanguage();
+    const account = useAccount();
+    const items = account ? (menus[account.role] ?? []) : [];
+
+    return (
+        <aside className="sticky top-2 hidden h-[calc(100vh-1rem)] w-64 shrink-0 flex-col rounded-[28px] bg-sidebar lg:flex">
+            <div className="rounded-t-[28px] bg-brand-gradient px-5 pt-6 pb-5">
+                <Logo onDark />
+                <div className="mt-6 flex items-center gap-3">
+                    {account ? (
+                        <>
+                            <span
+                                aria-hidden="true"
+                                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sidebar text-label font-bold text-accent-foreground"
+                            >
+                                {initials(account.name)}
+                            </span>
+                            <span className="min-w-0">
+                                <span className="block truncate text-label font-bold text-accent-foreground">
+                                    {account.business_name ?? t(`nav.role_${account.role}`)}
+                                </span>
+                                <span className="block truncate text-caption text-sidebar-ink">{account.name}</span>
+                            </span>
+                        </>
+                    ) : (
+                        <>
+                            <Skeleton className="size-10 rounded-full bg-sidebar/60" />
+                            <div className="flex-1 space-y-2">
+                                <Skeleton className="h-3.5 w-3/4 bg-sidebar/60" />
+                                <Skeleton className="h-3 w-1/2 bg-sidebar/60" />
+                            </div>
+                        </>
+                    )}
+                </div>
+            </div>
+
+            <nav aria-label={t('nav.label')} className="flex-1 py-5 ps-3">
+                <ul className="space-y-1">
+                    {items.map(({ to, key, Icon }) => (
+                        <li key={to}>
+                            <NavLink
+                                to={to}
+                                className={({ isActive }) =>
+                                    cn(
+                                        'flex items-center gap-3 rounded-s-2xl px-4 py-3 text-label font-medium transition-colors',
+                                        'focus-visible:outline-focus-on-dark',
+                                        isActive
+                                            ? 'sidebar-tab-active -me-4 bg-canvas text-ink'
+                                            : 'me-3 rounded-e-2xl text-sidebar-ink hover:bg-navy-2 hover:text-accent-foreground',
+                                    )
+                                }
+                            >
+                                <Icon className="size-5" aria-hidden="true" />
+                                {t(key)}
+                            </NavLink>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+        </aside>
+    );
+}
+
+/** The same menu on screens narrower than the sidebar: a row of links under the header. */
+export function MobileNav() {
+    const { t } = useLanguage();
+    const account = useAccount();
+    const items = account ? (menus[account.role] ?? []) : [];
+
+    if (items.length < 2) {
+        return null;
+    }
+
+    return (
+        <nav aria-label={t('nav.label')} className="overflow-x-auto lg:hidden">
+            <ul className="flex gap-2 px-1">
+                {items.map(({ to, key, Icon }) => (
+                    <li key={to} className="shrink-0">
+                        <NavLink
+                            to={to}
+                            className={({ isActive }) =>
+                                cn(
+                                    'flex items-center gap-2 rounded-full px-4 py-2 text-label font-medium',
+                                    isActive ? 'bg-sidebar text-accent-foreground' : 'bg-surface text-ink',
+                                )
+                            }
+                        >
+                            <Icon className="size-4" aria-hidden="true" />
+                            {t(key)}
+                        </NavLink>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    );
+}
