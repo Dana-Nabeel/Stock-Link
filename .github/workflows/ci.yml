@@ -1,0 +1,128 @@
+# Runs the definition-of-done checks on every pull request and on main.
+# Actions are pinned to the commit SHAs approved in docs/standards/dependencies.md.
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    checks:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 45
+
+        services:
+            postgres:
+                image: postgres:18
+                env:
+                    POSTGRES_DB: stocklink_testing
+                    POSTGRES_USER: stocklink
+                    # A throwaway database that only this job can reach; no password is stored anywhere.
+                    POSTGRES_HOST_AUTH_METHOD: trust
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U stocklink -d stocklink_testing"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+
+        env:
+            APP_ENV: testing
+            # ADR-0003: the environment file lives outside the repository folder.
+            STOCKLINK_ENV_PATH: ${{ github.workspace }}/../stocklink-env
+            GOVERNANCE_SHA: 8f7b6269579df152c134a9644f80279a2a5f3965
+
+        steps:
+            - name: Check out the code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # The pull request's own last commit, not the merge commit GitHub makes,
+                  # which is not a Conventional Commit.
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
+                  # The commit audit compares the branch with origin/main.
+                  fetch-depth: 0
+
+            - name: Name the branch
+              # The commit audit reads only origin/main..HEAD when HEAD is on a named branch.
+              if: github.event_name == 'pull_request'
+              env:
+                  BRANCH: ${{ github.head_ref }}
+              run: git checkout -q -B "$BRANCH"
+
+            - name: Set up PHP 8.5
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: '8.5'
+                  extensions: pdo_pgsql, pgsql, mbstring, intl
+                  coverage: pcov
+                  tools: composer:2.11.3
+                  # Same as the owner's machine. A cached script would hide a mutant from mutation testing.
+                  ini-values: opcache.enable_cli=0
+
+            - name: Set up Node 26
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 26.13.1
+                  cache: npm
+
+            - name: Write the testing environment file
+              run: |
+                  mkdir -p "$STOCKLINK_ENV_PATH"
+                  sed -e 's/^APP_ENV=.*/APP_ENV=testing/' \
+                      -e 's/^DB_DATABASE=.*/DB_DATABASE=stocklink_testing/' \
+                      -e 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' \
+                      .env.example > "$STOCKLINK_ENV_PATH/.env.testing"
+                  # A fresh key for every run, never stored.
+                  sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" "$STOCKLINK_ENV_PATH/.env.testing"
+
+            - name: Install PHP packages
+              run: composer install --no-interaction --no-progress --prefer-dist
+
+            - name: Install npm packages
+              run: npm ci
+
+            - name: Get the governance tool
+              run: |
+                  git init -q "$RUNNER_TEMP/governance"
+                  git -C "$RUNNER_TEMP/governance" fetch -q --depth 1 https://github.com/muathrabuouda/ai-governance.git "$GOVERNANCE_SHA"
+                  git -C "$RUNNER_TEMP/governance" checkout -q FETCH_HEAD
+                  # The licence exception for GSAP (docs/standards/dependencies.md) is not in any released version.
+                  git -C "$RUNNER_TEMP/governance" apply "$GITHUB_WORKSPACE/.github/governance/license-exception.patch"
+
+            - name: PHP format (Pint)
+              run: vendor/bin/pint --test
+
+            - name: PHP static analysis (PHPStan)
+              run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+            - name: JavaScript lint (ESLint)
+              run: npm run lint
+
+            - name: JavaScript format (Prettier)
+              run: npm run format
+
+            - name: Tests
+              run: php artisan test
+
+            - name: Show the opcache settings
+              run: php -i | grep -E '^opcache\.(enable|enable_cli|jit) ' || echo 'opcache is not loaded'
+
+            - name: Mutation tests on the domain
+              run: vendor/bin/pest --mutate --path=app/Domain --min=90
+
+            # Runs before the Vite build: the secret scanner reads public/build, where minified
+            # class names look like API keys (docs/lifecycle/lessons.md, 2026-12-26).
+            - name: Governance check
+              run: node "$RUNNER_TEMP/governance/bin/governance.mjs" check
+
+            - name: Build the front end
+              run: npm run build
