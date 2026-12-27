@@ -18,7 +18,7 @@ function xsrfToken() {
     return match ? decodeURIComponent(match[1]) : '';
 }
 
-async function send(path, body, language, method = 'POST') {
+async function send(path, body, language, method = 'POST', headers = {}) {
     const response = await fetch(`/api${path}`, {
         method,
         credentials: 'same-origin',
@@ -31,6 +31,7 @@ async function send(path, body, language, method = 'POST') {
             'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': xsrfToken(),
+            ...headers,
         },
         body: method === 'GET' ? undefined : JSON.stringify(body),
     });
@@ -47,15 +48,15 @@ async function send(path, body, language, method = 'POST') {
 
 /**
  * Sends JSON to /api{path} with a state-changing method (POST, PATCH). An expired CSRF cookie is fetched again once.
- * Network failures come back as {status: 0, code: 'NetworkError'}.
+ * `headers` adds to the usual ones. Network failures come back as {status: 0, code: 'NetworkError'}.
  */
-export async function request(method, path, body, language) {
+export async function request(method, path, body, language, headers = {}) {
     try {
         await ensureCsrfCookie();
-        let result = await send(path, body, language, method);
+        let result = await send(path, body, language, method, headers);
         if (result.status === 419) {
             await ensureCsrfCookie(true);
-            result = await send(path, body, language, method);
+            result = await send(path, body, language, method, headers);
         }
 
         return result;
