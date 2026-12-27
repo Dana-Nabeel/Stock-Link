@@ -10,6 +10,7 @@ use App\Http\Controllers\Identity\RegistrationController;
 use App\Http\Controllers\Identity\RegistrationReviewController;
 use App\Http\Controllers\Identity\SessionController;
 use App\Http\Controllers\Ordering\CartController;
+use App\Http\Controllers\Ordering\OrderController;
 use Illuminate\Support\Facades\Route;
 
 // Story 13: public routes, limited to 5 requests a minute per client IP (spec 4.1).
@@ -30,6 +31,10 @@ Route::middleware(['auth:sanctum', 'account.active', 'throttle:reads', 'role:sto
     Route::get('/', 'directory');
     Route::get('{supplier}/products', 'catalog');
 });
+
+// Story 6: the store owner submits the cart. Its limit, 10 new submissions a minute per store (spec 4.1), is counted by
+// SubmitCart itself, because a replay of a used key is not counted.
+Route::middleware(['auth:sanctum', 'account.active', 'role:store'])->post('orders', [OrderController::class, 'submit']);
 
 // Every route below needs a session whose account is still approved and active (spec 4.1 "Sessions"). Role groups
 // add `role:supplier`, `role:store` or `role:admin` (NFR-3).

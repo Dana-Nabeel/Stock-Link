@@ -17,4 +17,9 @@ return [
     'CategoryLimitReached' => 'The category list is full (500 categories).',
     'ProductUnavailable' => 'This product is not available right now.',
     'InsufficientStock' => 'There is not enough stock for this quantity.',
+    'IdempotencyKeyRequired' => 'The order could not be sent. Reload the page and try again.',
+    'IdempotencyKeyReused' => 'This order was already sent with a different note. Reload the page before sending a new one.',
+    'CartEmpty' => 'Your cart is empty, so there is nothing to send.',
+    'CartChanged' => 'Your cart has changed and no order was sent. Check the changes, then send it again.',
+    'ReferenceSequenceExhausted' => 'No more orders can be accepted today. Try again tomorrow.',
 ];
