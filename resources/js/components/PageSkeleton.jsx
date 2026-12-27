@@ -298,7 +298,7 @@ export function BrowsePageSkeleton() {
     );
 }
 
-/** The cart while it loads: supplier sections with their lines (cards, rows or the quick panel's rows), and the total. */
+/** The cart while it loads: supplier sections with their lines (cards, rows or the quick panel's rows), and the summary. */
 export function CartSkeleton({ view = 'grid' }) {
     const line = (key) =>
         view === 'grid' ? (
@@ -318,26 +318,39 @@ export function CartSkeleton({ view = 'grid' }) {
             </div>
         );
 
-    return (
-        <Loading kind="cart" className="space-y-4">
+    const groups = (
+        <div className="space-y-4">
             {[1, 2].map((group) => (
                 <div key={group} className="space-y-4 rounded-2xl border border-border p-4 sm:p-5">
                     <div className="flex justify-between">
                         <Skeleton className="h-6 w-48" />
                         <Skeleton className="h-4 w-16" />
                     </div>
-                    <div
-                        className={
-                            view === 'grid'
-                                ? 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3'
-                                : 'rounded-2xl border border-border'
-                        }
-                    >
+                    <div className={view === 'grid' ? 'grid gap-3 sm:grid-cols-2' : 'rounded-2xl border border-border'}>
                         {[1, 2].map((item) => line(item))}
                     </div>
                 </div>
             ))}
-            {view !== 'compact' && <Skeleton className="h-16 w-full rounded-2xl" />}
+        </div>
+    );
+
+    return (
+        <Loading kind="cart">
+            {view === 'compact' ? (
+                groups
+            ) : (
+                <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                    {groups}
+                    <div className="space-y-5 rounded-2xl border border-border p-5">
+                        <Skeleton className="h-6 w-28" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-20 w-full rounded-xl" />
+                        <Skeleton className="h-16 w-full rounded-2xl" />
+                        <Skeleton className="h-12 w-full rounded-xl" />
+                    </div>
+                </div>
+            )}
         </Loading>
     );
 }

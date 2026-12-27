@@ -50,8 +50,10 @@ export function CartProvider({ enabled, children }) {
             add: (productId, quantity) => change('POST', '/cart/lines', { product_id: productId, quantity }),
             setQuantity: (lineId, quantity) => change('PATCH', `/cart/lines/${lineId}`, { quantity }),
             remove: (lineId) => change('DELETE', `/cart/lines/${lineId}`, {}),
+            // Story 6: the caller shows the answer first, then reloads the cart, which may be empty by then.
+            submit: (key, note) => request('POST', '/orders', { note }, language, { 'Idempotency-Key': key }),
         }),
-        [enabled, cart, reload, change],
+        [enabled, cart, reload, change, language],
     );
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

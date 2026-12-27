@@ -9,7 +9,7 @@ import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /** One line's quantity and removal: a new quantity is sent when confirmed, and a refusal is said under it. */
-function useLine(line) {
+function useLine(line, iconOnly = false) {
     const { t } = useLanguage();
     const { setQuantity, remove } = useCart();
     const [value, setValue] = useState(String(line.quantity));
@@ -69,7 +69,7 @@ function useLine(line) {
             className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-label font-medium text-coral hover:bg-danger-subtle focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
         >
             <Trash2 className="size-4" aria-hidden="true" />
-            <span className="max-sm:sr-only">{t('cart.remove')}</span>
+            <span className={iconOnly ? 'sr-only' : 'max-sm:sr-only'}>{t('cart.remove')}</span>
         </button>
     );
     const message = (
@@ -81,12 +81,18 @@ function useLine(line) {
     return { stepper, removeButton, message };
 }
 
-function LineCard({ line }) {
+function LineCard({ line, flagged }) {
     const { t } = useLanguage();
     const { stepper, removeButton, message } = useLine(line);
 
     return (
-        <li data-reveal className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
+        <li
+            data-reveal
+            className={cn(
+                'flex h-full flex-col gap-3 rounded-2xl border bg-surface p-4',
+                flagged ? 'border-warning' : 'border-border',
+            )}
+        >
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <h3 className="text-body font-bold break-words text-ink">
@@ -107,16 +113,16 @@ function LineCard({ line }) {
     );
 }
 
-function LineRow({ line }) {
-    const { stepper, removeButton, message } = useLine(line);
+function LineRow({ line, flagged }) {
+    const { stepper, removeButton, message } = useLine(line, true);
 
     return (
-        <TableRow data-reveal>
+        <TableRow data-reveal className={cn(flagged && 'bg-warning-subtle hover:bg-warning-subtle')}>
             <TableCell className="font-bold break-words whitespace-normal text-ink">
                 <bdi>{line.name}</bdi>
-            </TableCell>
-            <TableCell>
-                <bdi>{line.unit}</bdi>
+                <span className="block text-caption font-normal text-graphite">
+                    <bdi>{line.unit}</bdi>
+                </span>
             </TableCell>
             <TableCell>
                 <Money value={line.price} />
@@ -155,9 +161,10 @@ function LineCompact({ line }) {
 
 /**
  * One supplier's part of the cart (AC 5.1): its lines as cards, table rows or the compact rows of the quick panel,
- * and the supplier's subtotal. The section is named by the supplier, so it can be found by name.
+ * and the supplier's subtotal. The section is named by the supplier, so it can be found by name. `flagged` holds the
+ * ids of lines that changed at the last submission (Story 6).
  */
-export function CartGroup({ group, view = 'grid' }) {
+export function CartGroup({ group, view = 'grid', flagged = [] }) {
     const { t } = useLanguage();
     const heading = useId();
     const compact = view === 'compact';
@@ -167,7 +174,7 @@ export function CartGroup({ group, view = 'grid' }) {
             aria-labelledby={heading}
             data-reveal={compact ? undefined : true}
             className={cn(
-                'rounded-2xl border border-border',
+                '@container rounded-2xl border border-border',
                 compact ? 'bg-surface p-4' : 'bg-surface-subtle p-4 sm:p-5',
             )}
         >
@@ -181,30 +188,29 @@ export function CartGroup({ group, view = 'grid' }) {
             </div>
 
             {view === 'grid' && (
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="mt-4 grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-3">
                     {group.lines.map((line) => (
-                        <LineCard key={line.id} line={line} />
+                        <LineCard key={line.id} line={line} flagged={flagged.includes(line.id)} />
                     ))}
                 </ul>
             )}
             {view === 'list' && (
                 <div className="mt-4 rounded-2xl border border-border bg-surface">
-                    <Table className="min-w-[44rem] table-fixed">
+                    <Table className="min-w-[35rem] table-fixed">
                         <TableHeader>
                             <TableRow className="hover:bg-transparent">
                                 <TableHead className="w-[28%]">{t('products.name')}</TableHead>
-                                <TableHead className="w-[12%]">{t('products.unit')}</TableHead>
-                                <TableHead className="w-[14%]">{t('cart.unit_price')}</TableHead>
-                                <TableHead className="w-[20%]">{t('cart.quantity')}</TableHead>
-                                <TableHead className="w-[14%] text-end">{t('cart.line_total')}</TableHead>
-                                <TableHead className="w-[12%] text-end">
+                                <TableHead className="w-[16%]">{t('cart.unit_price')}</TableHead>
+                                <TableHead className="w-[30%]">{t('cart.quantity')}</TableHead>
+                                <TableHead className="w-[17%] text-end">{t('cart.line_total')}</TableHead>
+                                <TableHead className="w-[9%] text-end">
                                     <span className="sr-only">{t('products.actions')}</span>
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {group.lines.map((line) => (
-                                <LineRow key={line.id} line={line} />
+                                <LineRow key={line.id} line={line} flagged={flagged.includes(line.id)} />
                             ))}
                         </TableBody>
                     </Table>

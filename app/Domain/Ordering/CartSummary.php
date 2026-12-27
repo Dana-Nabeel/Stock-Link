@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ordering;
 
+use App\Domain\Shared\Money;
+
 /**
  * AC 5.1: the cart grouped by supplier, with each line's subtotal, each supplier's subtotal and the grand total.
  * Amounts are worked out in whole cents, so 0.10 × 3 is exactly 0.30; 200 lines at the largest price and quantity
@@ -23,7 +25,7 @@ final class CartSummary
         $subtotals = [];
         foreach ($lines as $line) {
             $supplier = $line['supplier_id'];
-            $cents = self::cents($line['price']) * $line['quantity'];
+            $cents = Money::cents($line['price']) * $line['quantity'];
             $groups[$supplier] ??= ['supplier' => ['id' => $supplier, 'business_name' => $line['business_name']], 'lines' => []];
             $groups[$supplier]['lines'][] = [
                 'id' => $line['id'],
@@ -32,29 +34,16 @@ final class CartSummary
                 'unit' => $line['unit'],
                 'price' => $line['price'],
                 'quantity' => $line['quantity'],
-                'subtotal' => self::amount($cents),
+                'subtotal' => Money::format($cents),
             ];
             $subtotals[$supplier] = ($subtotals[$supplier] ?? 0) + $cents;
         }
 
         $result = [];
         foreach ($groups as $supplier => $group) {
-            $result[] = $group + ['subtotal' => self::amount($subtotals[$supplier])];
+            $result[] = $group + ['subtotal' => Money::format($subtotals[$supplier])];
         }
 
-        return ['groups' => $result, 'line_count' => count($lines), 'total' => self::amount(array_sum($subtotals))];
-    }
-
-    /** "12.50" → 1250. Prices are stored with exactly two decimals. */
-    private static function cents(string $price): int
-    {
-        [$whole, $fraction] = explode('.', $price.'.');
-
-        return (int) $whole * 100 + (int) str_pad(substr($fraction, 0, 2), 2, '0');
-    }
-
-    private static function amount(int $cents): string
-    {
-        return intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
+        return ['groups' => $result, 'line_count' => count($lines), 'total' => Money::format(array_sum($subtotals))];
     }
 }

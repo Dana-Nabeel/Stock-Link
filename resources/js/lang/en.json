@@ -257,5 +257,32 @@
         "open_page": "Open the cart page",
         "sheet_lead": "Change quantities or remove lines without leaving the catalog.",
         "prices_note": "Prices are as shown when each product was added."
+    },
+    "checkout": {
+        "summary": "Order summary",
+        "note": "Note to suppliers",
+        "optional": "(optional)",
+        "note_example": "Example: pickup after 10 am",
+        "note_hint": "Every supplier sees the same note.",
+        "split_hint": "Each supplier gets a separate order.",
+        "send": "Send order",
+        "confirm_title": "Confirm sending the order",
+        "confirm_body": "The order reaches the suppliers right away, and you cannot cancel it from your account after sending.",
+        "orders_count": "Number of orders",
+        "confirm": "Confirm and send",
+        "back": "Go back",
+        "changed_title": "Your cart has changed, and no order was sent.",
+        "changed_body": "Check the changes, then send the order again.",
+        "price_from": "the price changed from",
+        "price_to": "to",
+        "unavailable": "no longer available, so it was removed from the cart.",
+        "insufficient_stock": "{stock} in stock, {quantity} in your cart. Change the quantity or remove the product.",
+        "sent_title": "Your order was sent",
+        "sent_body": "Each supplier got a separate order and a notification about it.",
+        "sent_orders": "Orders sent",
+        "reference": "Reference:",
+        "pending": "Waiting for the supplier",
+        "your_note": "Your note to the suppliers",
+        "continue": "Continue shopping"
     }
 }
