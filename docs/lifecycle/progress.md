@@ -1,6 +1,6 @@
 # Progress — StockLink
 
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
@@ -77,10 +77,17 @@ Updated: 2026-12-26
   every catalog card and row, a quick cart panel from the catalog, and the `/store/cart` page grouped by supplier as
   cards or a table, with the line count in the menu. Prices are shown in shekels (₪). For a preview with several
   suppliers, run `tests/Support/preview-cart-seed.php` after `preview-seed.php`
+- CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
+  Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
+  the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
+  locally. The governance tool is the pinned release plus `.github/governance/license-exception.patch`, because no
+  release reads the GSAP licence exception
+- Mutation testing: PCOV is installed on the owner's machine, but results on Windows are wrong (`lessons.md`,
+  2026-12-27), so only the CI score counts. It is 90.56%: 566 mutants caught, 18 that survive (reviewed one by one: no
+  effect on any value the code can receive) and 41 on constant declarations, which PCOV never counts as covered
 
 ## Next
 
-- Install PCOV before the first mutation test run
 - Story 6: submit orders from the cart (the cart page has room for the submit button and the note)
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
