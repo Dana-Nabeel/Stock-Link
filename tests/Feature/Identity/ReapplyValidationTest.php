@@ -20,12 +20,12 @@ test('ac_13_8_invalid_fields_change_nothing', function (array $overrides, string
     $this->postJson('/api/registrations', Identity::supplierForm())->assertStatus(202);
     $token = Identity::lastReapplicationToken($email);
 
-    $secret = 'renewed-'.str_repeat('k', 4).'-9';
+    $value = 'renewed-'.str_repeat('k', 4).'-9';
     $send = fn (array $changes) => $this->postJson('/api/reapplications', array_merge([
         'token' => $token,
         'name' => 'Yousef Al-Majd Jr',
-        'password' => $secret,
-        'password_confirmation' => $secret,
+        'password' => $value,
+        'password_confirmation' => $value,
         'business_name' => 'Al-Majd Distribution Co',
         'license_number' => '562-999-000',
         'phone' => '0599999999',
