@@ -55,6 +55,8 @@ jobs:
                   extensions: pdo_pgsql, pgsql, mbstring, intl
                   coverage: pcov
                   tools: composer:2.11.3
+                  # Same as the owner's machine. A cached script would hide a mutant from mutation testing.
+                  ini-values: opcache.enable_cli=0
 
             - name: Set up Node 26
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -98,6 +100,9 @@ jobs:
 
             - name: Tests
               run: php artisan test
+
+            - name: Show the opcache settings
+              run: php -i | grep -E '^opcache\.(enable|enable_cli|jit) ' || echo 'opcache is not loaded'
 
             - name: Mutation tests on the domain
               run: vendor/bin/pest --mutate --path=app/Domain --min=90
