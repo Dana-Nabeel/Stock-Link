@@ -81,7 +81,7 @@ Each action is pinned to the full commit SHA of its release tag, so a moved tag 
 | shivammathur/setup-php  | 2.41.0 (`c91f2a269170e088f7ac26baf75b2ed61772ce8a`)   | MIT        | CI only. Installs PHP 8.5 with pdo_pgsql and PCOV for the tests and mutation testing.  | Dana Nabeel Salem, 2026-12-26 |
 | actions/setup-node      | v7.2.0 (`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`)   | MIT        | CI only. Installs Node 26.13.1 for npm ci, ESLint, Prettier and the Vite build.        | Dana Nabeel Salem, 2026-12-26 |
 | postgres (Docker image) | 18                                                    | PostgreSQL | CI only. The test database service (ADR-0002: CI needs a PostgreSQL service).          | Dana Nabeel Salem, 2026-12-26 |
-| ai-governance-engine    | v1.02.16 (`8f7b6269579df152c134a9644f80279a2a5f3965`) | see repo   | CI only. Cloned from github.com/muathrabuouda/ai-governance to run `governance check`. | Dana Nabeel Salem, 2026-12-26 |
+| ai-governance-engine    | v1.02.16 (`8f7b6269579df152c134a9644f80279a2a5f3965`) | see repo   | CI only. Cloned from github.com/muathrabuouda/ai-governance to run `governance check`, with `.github/governance/license-exception.patch` applied for the GSAP licence exception. | Dana Nabeel Salem, 2026-12-26 |
 
 ## Before you approve a new row
 
