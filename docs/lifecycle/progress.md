@@ -15,7 +15,7 @@ Updated: 2026-12-27
 - [x] Story 3: Manage the Product Catalog (Done; the store-catalog and cart parts of AC 3.5 run on test-only routes until Stories 4 and 5)
 - [x] Story 4: Browse Suppliers and Their Catalogs (Done)
 - [x] Story 5: Build a Multi-Supplier Cart (Done)
-- [ ] Story 6: Submit Orders From the Cart (Pending)
+- [x] Story 6: Submit Orders From the Cart (Done; how the supplier's screen shows the note is tested with Story 7)
 - [ ] Story 7: Process Incoming Orders (Pending)
 - [ ] Story 8: Track Order History and Timeline (Pending)
 - [ ] Story 9: Receive and Read Notifications (Pending)
@@ -77,6 +77,16 @@ Updated: 2026-12-27
   every catalog card and row, a quick cart panel from the catalog, and the `/store/cart` page grouped by supplier as
   cards or a table, with the line count in the menu. Prices are shown in shekels (₪). For a preview with several
   suppliers, run `tests/Support/preview-cart-seed.php` after `preview-seed.php`
+- Story 6: the `order_submissions`, `orders`, `order_items`, `order_status_changes` and `order_reference_counters`
+  tables, where triggers refuse any change to order lines and to the timeline and any deletion of an order; the
+  `SubmitCart` use case with `IdempotencyKey`, `OrderNote`, `OrderReference` and the shared `Money` in `app/Domain`;
+  and `POST /api/orders` under `role:store`. The store's row is locked first and the products, suppliers and accounts
+  of the cart stay locked until the commit, so a key used twice at once creates one set of orders and a price cannot
+  change in between. The 10 new submissions a minute are counted in `SubmitCart`, not in the route middleware, because
+  a replay is not counted. A changed cart answers `CartChanged` and keeps the refreshed prices. Notifications are
+  stored in the same transaction as the orders. Screens (owner's choices, 2026-12-27): a summary with the note beside
+  the cart (under it below 1024px), a short confirmation before sending, then the new orders with their references, or
+  a notice that lists what changed
 - CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
   Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
   the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
@@ -88,7 +98,7 @@ Updated: 2026-12-27
 
 ## Next
 
-- Story 6: submit orders from the cart (the cart page has room for the submit button and the note)
+- Story 7: process incoming orders (the `orders` tables and the `order.submitted` notification exist since Story 6)
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
 ## Open questions
