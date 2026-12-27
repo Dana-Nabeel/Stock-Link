@@ -45,8 +45,18 @@ jobs:
             - name: Check out the code
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
+                  # The pull request's own last commit, not the merge commit GitHub makes,
+                  # which is not a Conventional Commit.
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
                   # The commit audit compares the branch with origin/main.
                   fetch-depth: 0
+
+            - name: Name the branch
+              # The commit audit reads only origin/main..HEAD when HEAD is on a named branch.
+              if: github.event_name == 'pull_request'
+              env:
+                  BRANCH: ${{ github.head_ref }}
+              run: git checkout -q -B "$BRANCH"
 
             - name: Set up PHP 8.5
               uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
@@ -85,6 +95,8 @@ jobs:
                   git init -q "$RUNNER_TEMP/governance"
                   git -C "$RUNNER_TEMP/governance" fetch -q --depth 1 https://github.com/muathrabuouda/ai-governance.git "$GOVERNANCE_SHA"
                   git -C "$RUNNER_TEMP/governance" checkout -q FETCH_HEAD
+                  # The licence exception for GSAP (docs/standards/dependencies.md) is not in any released version.
+                  git -C "$RUNNER_TEMP/governance" apply "$GITHUB_WORKSPACE/.github/governance/license-exception.patch"
 
             - name: PHP format (Pint)
               run: vendor/bin/pint --test

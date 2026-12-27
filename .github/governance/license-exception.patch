@@ -1,0 +1,31 @@
+diff --git a/scripts/check-deps.mjs b/scripts/check-deps.mjs
+index ff9bbc5..d1f4e20 100644
+--- a/scripts/check-deps.mjs
++++ b/scripts/check-deps.mjs
+@@ -26,8 +26,16 @@ if (!existsSync(depsPath)) {
+   process.exit(0);
+ }
+ 
++const depsText = readFileSync(depsPath, "utf8");
++// A person may allow a license outside ALLOWED_LICENSES for named packages only, one line each,
++// in the protected dependencies file:
++//   License exception: GSAP-Standard for gsap, @gsap/react
++const LICENSE_EXCEPTIONS = new Map();
++for (const m of depsText.matchAll(/^License exception: (\S+) for (.+?)\s*$/gm))
++  for (const name of m[2].split(",").map((n) => n.trim()).filter(Boolean)) LICENSE_EXCEPTIONS.set(name, m[1]);
++
+ const approved = new Map(
+-  readFileSync(depsPath, "utf8")
++  depsText
+     .split("\n")
+     .filter((l) => /^\| [@a-z0-9]/.test(l))
+     .map((l) =>
+@@ -47,7 +55,7 @@ for (const [name, range] of Object.entries(deps)) {
+   else {
+     if (row.version !== range)
+       problems.push(`${name}: package.json has ${range}, approved version is ${row.version}`);
+-    if (!ALLOWED_LICENSES.includes(row.license))
++    if (!ALLOWED_LICENSES.includes(row.license) && LICENSE_EXCEPTIONS.get(name) !== row.license)
+       problems.push(`${name}: license ${row.license} is not allowed`);
+   }
+ }
