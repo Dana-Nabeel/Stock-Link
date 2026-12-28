@@ -4,23 +4,24 @@ Updated: 2026-12-27
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
-- [x] Story 13: Register a Supplier or Store Account With Email Verification (Done except AC 13.20; replaces Story 10)
+- [x] Story 13: Register a Supplier or Store Account With Email Verification (Done; replaces Story 10)
   - [x] Part 1, API: AC 13.1–13.19 and the `sec_13_*` tests pass (branch `feat/story-13-registration`)
   - [x] Part 2, screens: registration, verify-email and re-application pages in React with Tajawal self-hosted;
     the ten `e2e_13_*` tests (screens, loading skeletons, type scale) pass on Chromium, Firefox and WebKit at
     1366×768 and 820×1180 (60 runs); redesigned 2026-12-24 with the owner: full-screen layout, one type scale
-  - [ ] AC 13.20 is tested with Story 1, because it needs log in
-- [ ] Story 1: Log In With Role-Based Access (Pending)
-- [ ] Story 2: Approve or Reject a Registration (Pending)
+  - [x] AC 13.20 is tested with Story 1, because it needs log in
+- [x] Story 1: Log In With Role-Based Access (Done)
+- [x] Story 14: Approve or Reject a Registration With the Applicant's Contact Details (Done; replaces Story 2)
 - [x] Story 3: Manage the Product Catalog (Done; the store-catalog and cart parts of AC 3.5 run on test-only routes until Stories 4 and 5)
 - [x] Story 4: Browse Suppliers and Their Catalogs (Done)
 - [x] Story 5: Build a Multi-Supplier Cart (Done)
-- [x] Story 6: Submit Orders From the Cart (Done; how the supplier's screen shows the note is tested with Story 7)
-- [ ] Story 7: Process Incoming Orders (Pending)
+- [x] Story 6: Submit Orders From the Cart (Done; the supplier's view of the note is AC 15.9)
+- [x] Story 7: Process Incoming Orders (Done)
+- [x] Story 15: View an Incoming Order's Details (Done; built with Story 7)
 - [ ] Story 8: Track Order History and Timeline (Pending)
 - [ ] Story 9: Receive and Read Notifications (Pending)
 - [ ] Story 11: Deactivate and Reactivate Accounts (Pending)
-- [ ] Story 12: Manage Product Categories (Pending)
+- [x] Story 12: Manage Product Categories (Done)
 
 ## Done in iteration 0 (setup)
 
@@ -87,6 +88,17 @@ Updated: 2026-12-27
   stored in the same transaction as the orders. Screens (owner's choices, 2026-12-27): a summary with the note beside
   the cart (under it below 1024px), a short confirmation before sending, then the new orders with their references, or
   a notice that lists what changed
+- Stories 7 and 15 (Story 15 approved by the project owner, 2026-12-27, because no story showed the supplier what is in
+  an order): the `ChangeOrderStatus` and `ExpirePendingOrders` use cases with the state machine in `OrderStatus`, and
+  the `/api/supplier/orders` routes under `role:supplier` (list, details, `confirmation`, `rejection`, `readiness`,
+  `completion`). Confirming takes the stock of every line in product id order in one transaction and names every
+  product that is short; a product deactivated after the order was sent can still be confirmed when its stock covers
+  it. `php artisan stocklink:expire-orders` runs every minute from the scheduler and cancels orders after 72 hours, 100
+  per transaction; a supplier's action on an expired order cancels it as well. `DatabaseUnitOfWork` runs a transaction
+  once more after a deadlock. Screen (owner's choices, 2026-12-27): `/supplier/orders` as cards or a list, one order in
+  a side panel with the store's note, and a question over the screen before each step. For a preview, run
+  `tests/Support/preview-order-seed.php` after `preview-seed.php`. The menu row below 1024px now keeps its
+  height while the account loads, so the page no longer jumps
 - CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
   Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
   the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
@@ -98,7 +110,7 @@ Updated: 2026-12-27
 
 ## Next
 
-- Story 7: process incoming orders (the `orders` tables and the `order.submitted` notification exist since Story 6)
+- Story 8: track order history and timeline (every status change is in `order_status_changes` since Stories 6 and 7)
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
 ## Open questions
