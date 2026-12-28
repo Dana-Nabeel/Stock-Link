@@ -9,6 +9,7 @@ import {
     CartPageSkeleton,
     CategoriesPageSkeleton,
     FormSkeleton,
+    HistoryPageSkeleton,
     HomeSkeleton,
     IncomingOrdersPageSkeleton,
     LoginSkeleton,
@@ -28,6 +29,7 @@ const SupplierProductsPage = lazy(() => import('@/pages/SupplierProductsPage'));
 const SupplierOrdersPage = lazy(() => import('@/pages/SupplierOrdersPage'));
 const StoreSuppliersPage = lazy(() => import('@/pages/StoreSuppliersPage'));
 const StoreCatalogPage = lazy(() => import('@/pages/StoreCatalogPage'));
+const StoreOrdersPage = lazy(() => import('@/pages/StoreOrdersPage'));
 const StoreCartPage = lazy(() => import('@/pages/StoreCartPage'));
 
 const page = (Page, Skeleton = FormSkeleton) => (
@@ -76,6 +78,7 @@ createRoot(document.getElementById('app')).render(
                         />
                         <Route path="/store/suppliers" element={page(StoreSuppliersPage, BrowsePageSkeleton)} />
                         <Route path="/store/suppliers/:id" element={page(StoreCatalogPage, BrowsePageSkeleton)} />
+                        <Route path="/store/orders/:id?" element={page(StoreOrdersPage, HistoryPageSkeleton)} />
                         <Route path="/store/cart" element={page(StoreCartPage, CartPageSkeleton)} />
                     </Route>
                     <Route path="*" element={<Navigate to="/login" replace />} />

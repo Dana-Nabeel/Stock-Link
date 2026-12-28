@@ -453,3 +453,71 @@ export function OrderDetailsSkeleton() {
         </Loading>
     );
 }
+
+/** The store's orders while they load: rows with a name, a status, a reference and a total. */
+export function HistorySkeleton() {
+    return (
+        <Loading kind="history">
+            <div className="space-y-2">
+                {[1, 2, 3, 4, 5].map((row) => (
+                    <div key={row} className="rounded-2xl border border-border px-4 py-3">
+                        <div className="flex justify-between gap-3">
+                            <Skeleton className="h-5 w-1/2" />
+                            <Skeleton className="h-5 w-20 rounded-full" />
+                        </div>
+                        <div className="mt-2.5 flex justify-between gap-3">
+                            <Skeleton className="h-4 w-2/5" />
+                            <Skeleton className="h-4 w-20" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </Loading>
+    );
+}
+
+/** One of the store's orders while it loads: status, supplier, three steps of the timeline and two lines. */
+export function HistoryOrderSkeleton() {
+    return (
+        <Loading kind="history-order" className="rounded-2xl border border-border p-5 sm:p-6">
+            <Skeleton className="h-5 w-24 rounded-full" />
+            <Skeleton className="mt-3 h-8 w-1/2 rounded-lg" />
+            <Skeleton className="mt-2 h-4 w-1/3" />
+            <div className="mt-8 space-y-5">
+                {[1, 2, 3].map((step) => (
+                    <div key={step} className="flex gap-4">
+                        <Skeleton className="size-4 rounded-full" />
+                        <div className="flex-1 space-y-2">
+                            <Skeleton className="h-4 w-1/3" />
+                            <Skeleton className="h-3.5 w-3/5" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <div className="mt-8 divide-y divide-border border-b border-border">
+                {[1, 2].map((line) => (
+                    <div key={line} className="flex justify-between gap-4 py-3">
+                        <Skeleton className="h-4 w-1/2" />
+                        <Skeleton className="h-4 w-20" />
+                    </div>
+                ))}
+            </div>
+        </Loading>
+    );
+}
+
+/** The store's orders page while its code downloads: the list beside an empty details area. */
+export function HistoryPageSkeleton() {
+    return (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+            <div>
+                <Skeleton className="h-9 w-32 rounded-lg" />
+                <Skeleton className="mt-2 h-4 w-1/3" />
+                <div className="mt-5">
+                    <HistorySkeleton />
+                </div>
+            </div>
+            <Skeleton className="hidden min-h-48 rounded-2xl lg:block" />
+        </div>
+    );
+}

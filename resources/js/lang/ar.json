@@ -140,7 +140,8 @@
         "products": "منتجاتي",
         "suppliers": "الموردون",
         "cart": "السلة",
-        "orders": "الطلبات الواردة"
+        "orders": "الطلبات الواردة",
+        "my_orders": "طلباتي"
     },
     "categories": {
         "title": "الفئات",
@@ -328,5 +329,33 @@
         "completion_title": "إكمال الطلب",
         "completion_body": "أكمل الطلب بعد أن يستلمه المتجر. لا يمكن التراجع عن هذه الخطوة.",
         "completion_send": "نعم، استلمه المتجر"
+    },
+    "history": {
+        "title": "طلباتي",
+        "lead": "الطلبات التي أرسلتها إلى الموردين، والأحدث أولًا.",
+        "count": "عدد الطلبات: {count}",
+        "choose": "اختر طلبًا من القائمة لعرض مساره وبنوده.",
+        "back": "العودة إلى طلباتي",
+        "empty_title": "لم ترسل أي طلب بعد",
+        "empty_body": "يظهر هنا كل طلب ترسله من السلة، مع مساره عند المورّد.",
+        "timeline": "مسار الطلب",
+        "step_pending": "أُرسل الطلب",
+        "step_confirmed": "أكّد المورّد الطلب",
+        "step_ready": "الطلب جاهز للاستلام",
+        "step_completed": "استُلم الطلب",
+        "step_rejected": "رفض المورّد الطلب",
+        "step_cancelled": "أُلغي الطلب",
+        "next_confirmed": "تأكيد المورّد",
+        "next_ready": "تجهيز الطلب للاستلام",
+        "next_completed": "استلام الطلب",
+        "not_yet": "لم يحدث بعد",
+        "actor_store": "المتجر",
+        "actor_supplier": "المورّد",
+        "actor_admin": "إدارة المنصة",
+        "actor_system": "تلقائيًا",
+        "reason": "السبب:",
+        "reason_expired": "لم يردّ المورّد خلال 72 ساعة.",
+        "reason_supplier_deactivated": "أُوقف حساب المورّد.",
+        "reason_store_deactivated": "أُوقف حساب المتجر."
     }
 }

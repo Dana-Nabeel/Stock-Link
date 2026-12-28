@@ -10,15 +10,18 @@ const tones = {
     cancelled: 'bg-danger-subtle text-danger',
 };
 
-/** An order's status in words, tinted by what it means (design-system.md, status colours). */
-export function OrderStatusPill({ status, className }) {
+/**
+ * An order's status in words, tinted by what it means (design-system.md, status colours). A pending order waits for the
+ * supplier, so the store (`forStore`) reads that in its own words.
+ */
+export function OrderStatusPill({ status, forStore = false, className }) {
     const { t } = useLanguage();
 
     return (
         <span
             className={cn('w-fit shrink-0 rounded-full px-3 py-0.5 text-caption font-medium', tones[status], className)}
         >
-            {t(`orders.status_${status}`)}
+            {t(forStore && status === 'pending' ? 'checkout.pending' : `orders.status_${status}`)}
         </span>
     );
 }
