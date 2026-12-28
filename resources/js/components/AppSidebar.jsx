@@ -133,6 +133,18 @@ export function MobileNav() {
     const account = useAccount();
     const items = account ? (menus[account.role] ?? []) : [];
 
+    if (account === null) {
+        // The row keeps its height while the account loads, so the page under it does not move when the links arrive.
+        return (
+            <div aria-hidden="true" className="flex gap-2 overflow-hidden px-1 lg:hidden">
+                {[1, 2, 3].map((item) => (
+                    <Skeleton key={item} className="w-28 rounded-full bg-surface py-2 text-label">
+                        &nbsp;
+                    </Skeleton>
+                ))}
+            </div>
+        );
+    }
     if (items.length < 2) {
         return null;
     }
