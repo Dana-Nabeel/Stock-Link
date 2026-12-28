@@ -437,6 +437,42 @@ Conventions of this story:
 
 ---
 
+### Story 15: View an Incoming Order's Details
+
+Added beside Story 7 (decided by the project owner on 2026-12-27): AC 7.1 fixes the fields of the incoming orders list,
+so what the store ordered and its note are shown here, before the supplier confirms or rejects. Story 7 is unchanged.
+
+**As a** supplier,  
+**I want to** open an order addressed to me and see its lines and the store's note,  
+**So that** I know what to prepare, and when it will be collected, before I decide.
+
+Conventions of this story:
+
+- **Order id.** An order is addressed by its `id` here and in the status routes of Story 7, so each item of the
+  incoming orders list (7.1) also carries its `id`.
+- **Order of checks.** Session (401 `Unauthenticated`), role (403 `Forbidden`), then an order addressed to this supplier
+  (404 `NotFound`).
+- **Reading changes nothing.** The status shown is the stored one. A `pending` order past its 72 hours reads `pending`
+  until the expiry job or a decision cancels it (7.13, 7.14).
+- **Lines.** In the order they were stored (line id ascending). Quantity, unit price and subtotal are those of
+  submission time; the product name and unit are the product's current ones, because order lines do not store them.
+- **Note.** The stored text (4.0 "Blank": trimmed), with its line breaks, or `null` when the store wrote none. It is
+  text typed by another user and is only ever shown as plain text.
+
+| ID   | Given                                                                    | When                                                  | Then                                                                                                                                                                                                 |
+| :--- | :----------------------------------------------------------------------- | :---------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 15.1 | An order of supplier A with two lines and the note "after 10 am"         | Supplier A opens its details                          | Only `id`, `reference`, `business_name` (the store's), `status`, `created_at` (ISO-8601, UTC), `total`, `note` = "after 10 am" and `lines`, each line with only `product_name`, `unit`, `quantity`, `unit_price` and `subtotal` |
+| 15.2 | An order submitted without a note                                        | The supplier opens its details                        | `note` is `null`                                                                                                                                                                                     |
+| 15.3 | An order whose product was then renamed, given a new price and deactivated | The supplier opens its details                      | The line has the new name, and the quantity, unit price and subtotal of submission time; the total is unchanged                                                                                      |
+| 15.4 | One order in each status: `pending`, `confirmed`, `ready`, `completed`, `rejected`, `cancelled` | The supplier opens each one    | Each answers with its own status and all the fields of 15.1                                                                                                                                          |
+| 15.5 | An order addressed to supplier B, an id of no order, an id that is not a number, and one too large for the database | Supplier A opens each one | `NotFound`, with the same status and body in all four cases                                                                                                                                         |
+| 15.6 | An order, the store owner who placed it, and an administrator            | Each of the two opens its details through this route  | `Forbidden`                                                                                                                                                                                          |
+| 15.7 | A visitor without a session                                              | The visitor opens an order's details                  | `Unauthenticated`                                                                                                                                                                                    |
+| 15.8 | A `pending` order created at time T that the expiry job has not processed yet | The supplier opens its details at T + 73 h       | Status `pending`; the order, its timeline and the notifications do not change                                                                                                                        |
+| 15.9 | An order whose note is `<script>document.title = "x"</script>`, a line break and a second line (end-to-end) | The supplier opens the order on the screen | Both lines of the note are shown exactly as typed, one under the other, and the page title does not change                                                                         |
+
+---
+
 ## 5. Non-Functional Requirements (NFRs)
 
 | ID        | Quality Attribute  | Target Metric & Measurement Condition                                                                                                                                                         |
@@ -507,6 +543,7 @@ Conventions of this story:
 | Registrations are verified by email before review (Story 13 replaces Story 10).                                    | Project owner, 2026-12-22                             |
 | The rate limits, size limits, pagination and audit records of section 4.1 apply to every story.                    | Project owner, 2026-12-22                             |
 | The administrator sees each applicant's name, email and phone before deciding (Story 14 replaces Story 2).            | Project owner, 2026-12-24                             |
+| A supplier sees an order's lines and the store's note before deciding (Story 15, beside Story 7).                    | Project owner, 2026-12-27                             |
 
 ---
 

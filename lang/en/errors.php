@@ -21,5 +21,7 @@ return [
     'IdempotencyKeyReused' => 'This order was already sent with a different note. Reload the page before sending a new one.',
     'CartEmpty' => 'Your cart is empty, so there is nothing to send.',
     'CartChanged' => 'Your cart has changed and no order was sent. Check the changes, then send it again.',
+    'InvalidTransition' => 'This step is not possible for the order in its current status.',
+    'OrderExpired' => 'This order passed its 72 hours and was cancelled. The store has been told.',
     'ReferenceSequenceExhausted' => 'No more orders can be accepted today. Try again tomorrow.',
 ];

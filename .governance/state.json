@@ -13,7 +13,8 @@
     "11": "fa1ab4fca96f972043f2cbfb0a48f2bcc8fefb9c72bce39e4fcf600c0b45a843",
     "12": "d3dba22702eb1cd33b9d2db1286ad1b9a20d342dfda4e4fa88b517ef006cc9c1",
     "13": "e11528d2a23bda18cd26a8d5a6c64bdee2d5cca20941a530a686464c9ccb65d8",
-    "14": "2fd569e9e30f7aeea3afec267ebce74253e47dea9224fc9e38ed1bf48ec63cba"
+    "14": "2fd569e9e30f7aeea3afec267ebce74253e47dea9224fc9e38ed1bf48ec63cba",
+    "15": "fa395146e0b2bb5afeff43df1d025413516cf8e04a119e3ede91043c0afeea32"
   },
   "deprecatedStories": {
     "2": {
@@ -186,10 +187,42 @@
         "specHash": "47e2ba25a709641c74753aa8b120b975a9913841bceca4537c6f91dd3c8dcfbb"
       },
       "hash": "ecb4f070a14a50555900d3e491983599a7d6c4b281390a93a1e9039c2699b71f"
+    },
+    {
+      "index": 5,
+      "timestamp": "2026-12-27T18:07:55.580Z",
+      "action": "APPROVE_SPEC",
+      "author": "Dana-Nabeel <213043608+Dana-Nabeel@users.noreply.github.com>",
+      "previousHash": "ecb4f070a14a50555900d3e491983599a7d6c4b281390a93a1e9039c2699b71f",
+      "attestation": {
+        "isGit": true,
+        "userName": "Dana-Nabeel",
+        "userEmail": "213043608+Dana-Nabeel@users.noreply.github.com",
+        "commitSha": "c491feb3b4753267d2e60917c3b00ddbc5c1f86a",
+        "treeHash": "df7069dbcfd8f7432f017c242599562b23a42c70",
+        "signatureStatus": "E",
+        "signerName": "",
+        "signerKey": "B5690EEEBB952194",
+        "tagAnchor": {
+          "tag": "governance/spec-v5",
+          "commitSha": "c491feb3b4753267d2e60917c3b00ddbc5c1f86a",
+          "treeHash": "df7069dbcfd8f7432f017c242599562b23a42c70"
+        }
+      },
+      "details": {
+        "addedStories": [
+          "15"
+        ],
+        "updatedStories": [],
+        "prunedStories": [],
+        "totalActiveStories": 13,
+        "specHash": "c3bc8e2fa5896b831de60e74fef77945ea5286109e1b7fce433c6e95deb4893e"
+      },
+      "hash": "e2fab36d715002ea5aec5b65519c37f3c4a24030a847c8f1b911dae815b40885"
     }
   ],
-  "lastVerifiedAt": "2026-12-24T20:27:50.832Z",
-  "lastApprovedAt": "2026-12-24T20:27:50.227Z",
-  "lastApprovedBy": "Dana Salem",
-  "headAnchor": "a52a588e44d2dc561e08d2e32639957a4c2f3b79c362fe4602f4b244c131b9ad"
+  "lastVerifiedAt": "2026-12-27T18:07:56.314Z",
+  "lastApprovedAt": "2026-12-27T18:07:55.580Z",
+  "lastApprovedBy": "Dana-Nabeel <213043608+Dana-Nabeel@users.noreply.github.com>",
+  "headAnchor": "6a8939c4e1fa1202f44bb9c057525247c9f9a79dc8ad008994e2d4af703c9e57"
 }

@@ -10,6 +10,7 @@ use App\Http\Controllers\Identity\RegistrationController;
 use App\Http\Controllers\Identity\RegistrationReviewController;
 use App\Http\Controllers\Identity\SessionController;
 use App\Http\Controllers\Ordering\CartController;
+use App\Http\Controllers\Ordering\IncomingOrderController;
 use App\Http\Controllers\Ordering\OrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -63,6 +64,16 @@ Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])-
         Route::post('/', 'store');
         Route::patch('{product}', 'update');
         Route::post('{product}/deactivation', 'deactivate');
+    });
+
+    // Stories 7 and 15: the supplier's incoming orders, one order's details, and its status changes.
+    Route::middleware('role:supplier')->prefix('supplier/orders')->controller(IncomingOrderController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('{order}', 'show');
+        Route::post('{order}/confirmation', 'confirm');
+        Route::post('{order}/rejection', 'reject');
+        Route::post('{order}/readiness', 'ready');
+        Route::post('{order}/completion', 'complete');
     });
 
     // Story 5: the store owner's cart.

@@ -372,3 +372,84 @@ export function CartPageSkeleton() {
         </div>
     );
 }
+
+/** The supplier's incoming orders while they load, in the chosen view: cards or rows. */
+export function IncomingOrdersSkeleton({ view = 'grid' }) {
+    return (
+        <Loading kind="orders">
+            {view === 'grid' ? (
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {[1, 2, 3, 4, 5, 6].map((card) => (
+                        <div key={card} className="rounded-2xl border border-border p-5">
+                            <div className="flex justify-between gap-3">
+                                <Skeleton className="h-5 w-1/2" />
+                                <Skeleton className="h-5 w-20 rounded-full" />
+                            </div>
+                            <Skeleton className="mt-2 h-4 w-2/5" />
+                            <div className="mt-6 flex justify-between">
+                                <Skeleton className="h-6 w-24" />
+                                <Skeleton className="h-4 w-20" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="divide-y divide-border rounded-2xl border border-border">
+                    {[1, 2, 3, 4, 5].map((row) => (
+                        <div key={row} className="flex items-center gap-5 px-5 py-4">
+                            <div className="flex-1 space-y-2">
+                                <Skeleton className="h-4 w-1/2" />
+                                <Skeleton className="h-3.5 w-1/3" />
+                            </div>
+                            <Skeleton className="h-5 w-20 rounded-full" />
+                            <Skeleton className="h-4 w-20" />
+                        </div>
+                    ))}
+                </div>
+            )}
+        </Loading>
+    );
+}
+
+/** The incoming orders page while its code downloads. */
+export function IncomingOrdersPageSkeleton() {
+    return (
+        <div>
+            <div className="flex items-end justify-between gap-4">
+                <div className="flex-1">
+                    <Skeleton className="h-9 w-48 rounded-lg" />
+                    <Skeleton className="mt-2 h-4 w-1/3" />
+                </div>
+                <Skeleton className="h-10 w-44 rounded-xl" />
+            </div>
+            <div className="mt-6">
+                <IncomingOrdersSkeleton />
+            </div>
+        </div>
+    );
+}
+
+/** One order in the side panel while it loads: date, note, three lines and the total. */
+export function OrderDetailsSkeleton() {
+    return (
+        <Loading kind="order">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="mt-5 h-20 rounded-2xl" />
+            <div className="mt-5 divide-y divide-border border-b border-border">
+                {[1, 2, 3].map((line) => (
+                    <div key={line} className="flex justify-between gap-4 py-3">
+                        <div className="flex-1 space-y-2">
+                            <Skeleton className="h-4 w-1/2" />
+                            <Skeleton className="h-3.5 w-1/3" />
+                        </div>
+                        <Skeleton className="h-4 w-20" />
+                    </div>
+                ))}
+            </div>
+            <div className="mt-4 flex justify-between">
+                <Skeleton className="h-6 w-20" />
+                <Skeleton className="h-6 w-24" />
+            </div>
+        </Loading>
+    );
+}
