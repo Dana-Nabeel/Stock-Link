@@ -1,6 +1,6 @@
 # Progress — StockLink
 
-Updated: 2026-12-27
+Updated: 2026-12-28
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
@@ -18,7 +18,7 @@ Updated: 2026-12-27
 - [x] Story 6: Submit Orders From the Cart (Done; the supplier's view of the note is AC 15.9)
 - [x] Story 7: Process Incoming Orders (Done)
 - [x] Story 15: View an Incoming Order's Details (Done; built with Story 7)
-- [ ] Story 8: Track Order History and Timeline (Pending)
+- [x] Story 8: Track Order History and Timeline (Done)
 - [ ] Story 9: Receive and Read Notifications (Pending)
 - [ ] Story 11: Deactivate and Reactivate Accounts (Pending)
 - [x] Story 12: Manage Product Categories (Done)
@@ -99,6 +99,14 @@ Updated: 2026-12-27
   a side panel with the store's note, and a question over the screen before each step. For a preview, run
   `tests/Support/preview-order-seed.php` after `preview-seed.php`. The menu row below 1024px now keeps its
   height while the account loads, so the page no longer jumps
+- Story 8: `GET /api/orders` (the store's orders, newest first, 50 a page) and `GET /api/orders/{id}` under `role:store`
+  with the 60 requests a minute of every other route: the lines, the store's own note and the timeline. A timeline entry
+  has the status, the time, the actor's role (`store`, `supplier`, `admin`, or `system` when nobody acted) and business
+  name, and the reason; only the text a supplier wrote when rejecting is returned (`OrderTimeline`). `OrderLines` is
+  shared with Story 15. Screen (owner's choices, 2026-12-28): `/store/orders` with the list and the chosen order side
+  by side (one at a time below 1024px), so it has no cards/list switch; the timeline shows what happened, who did it and
+  why, then the next step in a quiet tone. The reason and the note are shown by the owner's decision, because AC 8.1 to
+  8.4 do not name them. For a preview, run `tests/Support/preview-history-seed.php` after `preview-seed.php`
 - CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
   Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
   the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
@@ -110,7 +118,7 @@ Updated: 2026-12-27
 
 ## Next
 
-- Story 8: track order history and timeline (every status change is in `order_status_changes` since Stories 6 and 7)
+- Story 9: receive and read notifications (they are stored since Stories 6 and 7)
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
 ## Open questions

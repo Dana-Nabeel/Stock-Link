@@ -12,6 +12,7 @@ use App\Http\Controllers\Identity\SessionController;
 use App\Http\Controllers\Ordering\CartController;
 use App\Http\Controllers\Ordering\IncomingOrderController;
 use App\Http\Controllers\Ordering\OrderController;
+use App\Http\Controllers\Ordering\OrderHistoryController;
 use Illuminate\Support\Facades\Route;
 
 // Story 13: public routes, limited to 5 requests a minute per client IP (spec 4.1).
@@ -74,6 +75,12 @@ Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])-
         Route::post('{order}/rejection', 'reject');
         Route::post('{order}/readiness', 'ready');
         Route::post('{order}/completion', 'complete');
+    });
+
+    // Story 8: the store owner's orders, and one order with its timeline.
+    Route::middleware('role:store')->prefix('orders')->controller(OrderHistoryController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('{order}', 'show');
     });
 
     // Story 5: the store owner's cart.

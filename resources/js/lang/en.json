@@ -140,7 +140,8 @@
         "products": "My products",
         "suppliers": "Suppliers",
         "cart": "Cart",
-        "orders": "Incoming orders"
+        "orders": "Incoming orders",
+        "my_orders": "My orders"
     },
     "categories": {
         "title": "Categories",
@@ -328,5 +329,33 @@
         "completion_title": "Complete the order",
         "completion_body": "Complete the order once the store has collected it. You cannot undo this.",
         "completion_send": "Yes, it was collected"
+    },
+    "history": {
+        "title": "My orders",
+        "lead": "The orders you sent to suppliers, newest first.",
+        "count": "Orders: {count}",
+        "choose": "Choose an order from the list to see its timeline and lines.",
+        "back": "Back to my orders",
+        "empty_title": "You have not sent any orders yet",
+        "empty_body": "Every order you send from the cart appears here, with its progress at the supplier.",
+        "timeline": "Order timeline",
+        "step_pending": "Order sent",
+        "step_confirmed": "Confirmed by the supplier",
+        "step_ready": "Ready for pickup",
+        "step_completed": "Order collected",
+        "step_rejected": "Rejected by the supplier",
+        "step_cancelled": "Order cancelled",
+        "next_confirmed": "The supplier's confirmation",
+        "next_ready": "Getting the order ready",
+        "next_completed": "Pickup",
+        "not_yet": "Not yet",
+        "actor_store": "Store",
+        "actor_supplier": "Supplier",
+        "actor_admin": "Platform administration",
+        "actor_system": "Automatically",
+        "reason": "Reason:",
+        "reason_expired": "The supplier did not answer within 72 hours.",
+        "reason_supplier_deactivated": "The supplier's account was deactivated.",
+        "reason_store_deactivated": "The store's account was deactivated."
     }
 }

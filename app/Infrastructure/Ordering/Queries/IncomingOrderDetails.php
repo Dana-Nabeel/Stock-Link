@@ -12,7 +12,7 @@ use Illuminate\Database\ConnectionInterface;
  */
 final readonly class IncomingOrderDetails
 {
-    public function __construct(private ConnectionInterface $db) {}
+    public function __construct(private ConnectionInterface $db, private OrderLines $lines) {}
 
     /** @return array<string, mixed>|null */
     public function find(int $orderId, int $supplierUserId): ?array
@@ -33,26 +33,7 @@ final readonly class IncomingOrderDetails
             'created_at' => (new DateTimeImmutable($order->created_at, new DateTimeZone('UTC')))->format(DATE_ATOM),
             'total' => (string) $order->total_amount,
             'note' => $order->notes,
-            'lines' => $this->lines($orderId),
+            'lines' => $this->lines->of($orderId),
         ];
-    }
-
-    /** @return list<array<string, mixed>> */
-    private function lines(int $orderId): array
-    {
-        return $this->db->table('order_items')
-            ->join('products', 'products.id', '=', 'order_items.product_id')
-            ->where('order_items.order_id', $orderId)
-            ->orderBy('order_items.id')
-            ->get(['products.name', 'products.unit', 'order_items.quantity', 'order_items.unit_price', 'order_items.subtotal'])
-            ->map(fn (object $line) => [
-                'product_name' => $line->name,
-                'unit' => $line->unit,
-                'quantity' => (int) $line->quantity,
-                'unit_price' => (string) $line->unit_price,
-                'subtotal' => (string) $line->subtotal,
-            ])
-            ->values()
-            ->all();
     }
 }

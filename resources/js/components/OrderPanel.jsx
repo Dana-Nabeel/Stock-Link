@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { FailureNotice } from '@/components/FailureNotice';
-import { Money } from '@/components/Money';
 import { Notice } from '@/components/Notice';
+import { OrderLines, OrderNote } from '@/components/OrderLines';
 import { OrderStatusPill } from '@/components/OrderStatusPill';
 import { OrderStepDialog } from '@/components/OrderStepDialog';
 import { OrderDetailsSkeleton } from '@/components/PageSkeleton';
@@ -50,39 +50,8 @@ function Details({ order }) {
     return (
         <>
             <p className="text-label text-graphite">{t('orders.sent_at', { date: sent })}</p>
-            {order.note !== null && (
-                <section aria-labelledby="order-note-title" className="rounded-2xl bg-surface-subtle p-4">
-                    <h3 id="order-note-title" className="text-label font-bold text-ink">
-                        {t('orders.note')}
-                    </h3>
-                    <p dir="auto" className="mt-1 text-body break-words whitespace-pre-line text-graphite">
-                        {order.note}
-                    </p>
-                </section>
-            )}
-            <div>
-                <ul aria-label={t('orders.lines')} className="divide-y divide-border border-b border-border">
-                    {order.lines.map((line, index) => (
-                        // Lines have no id of their own and never change or move.
-                        <li key={index} className="flex items-start justify-between gap-4 py-3">
-                            <div className="min-w-0">
-                                <p className="text-body font-bold break-words text-ink">
-                                    <bdi>{line.product_name}</bdi>
-                                </p>
-                                <p className="text-label text-graphite">
-                                    <span className="tabular-nums">{line.quantity}</span> <bdi>{line.unit}</bdi> ×{' '}
-                                    <Money value={line.unit_price} />
-                                </p>
-                            </div>
-                            <Money value={line.subtotal} className="text-body font-bold text-ink" />
-                        </li>
-                    ))}
-                </ul>
-                <p className="flex justify-between gap-4 pt-4 text-lead font-bold text-ink">
-                    {t('orders.total')}
-                    <Money value={order.total} />
-                </p>
-            </div>
+            <OrderNote note={order.note} title={t('orders.note')} />
+            <OrderLines order={order} />
         </>
     );
 }

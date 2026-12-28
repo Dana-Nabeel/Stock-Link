@@ -1,4 +1,4 @@
-import { ClipboardCheck, House, Inbox, Package, ShoppingCart, Store, Tags } from 'lucide-react';
+import { ClipboardCheck, House, Inbox, Package, ReceiptText, ShoppingCart, Store, Tags } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,6 +22,7 @@ const menus = {
     store: [
         { to: '/home', key: 'nav.home', Icon: House },
         { to: '/store/suppliers', key: 'nav.suppliers', Icon: Store },
+        { to: '/store/orders', key: 'nav.my_orders', Icon: ReceiptText },
         { to: '/store/cart', key: 'nav.cart', Icon: ShoppingCart, counted: true },
     ],
 };

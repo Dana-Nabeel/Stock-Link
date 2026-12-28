@@ -17,16 +17,18 @@ use Illuminate\Http\Request;
  */
 final class IncomingOrderController
 {
+    use ReadsOrderRequest;
+
     public function __construct(private readonly ChangeOrderStatus $change) {}
 
     public function index(Request $request, IncomingOrders $orders): JsonResponse
     {
-        return new JsonResponse($orders->page(self::supplier($request), self::page($request)));
+        return new JsonResponse($orders->page(self::user($request), self::page($request)));
     }
 
     public function show(Request $request, string $order, IncomingOrderDetails $details): JsonResponse
     {
-        $found = $details->find(self::id($order), self::supplier($request));
+        $found = $details->find(self::id($order), self::user($request));
 
         return $found === null ? ApiResponse::error('NotFound', 404) : new JsonResponse($found);
     }
@@ -53,7 +55,7 @@ final class IncomingOrderController
 
     private function move(Request $request, string $order, OrderStatus $to, string $success): JsonResponse
     {
-        $result = ($this->change)(self::supplier($request), self::id($order), $to, $request->json('reason'));
+        $result = ($this->change)(self::user($request), self::id($order), $to, $request->json('reason'));
 
         return match ($result->error) {
             null => ApiResponse::success($success, 200, 'ordering'),
@@ -63,27 +65,5 @@ final class IncomingOrderController
             OrderStatusError::ValidationFailed => ApiResponse::validationFailed($result->details['errors'], 'ordering.status_fields'),
             OrderStatusError::InsufficientStock => ApiResponse::error('InsufficientStock', 409, $result->details),
         };
-    }
-
-    /** 0, which is no order, for a text that is not a whole number. */
-    private static function id(string $order): int
-    {
-        return ctype_digit($order) ? (int) $order : 0;
-    }
-
-    /** A page past any possible list (more than 9 digits) is out of range like page 0: an empty page. */
-    private static function page(Request $request): int
-    {
-        $page = $request->query('page', '1');
-        if (! is_string($page) || ! ctype_digit($page)) {
-            return 1;
-        }
-
-        return strlen(ltrim($page, '0')) > 9 ? 0 : (int) $page;
-    }
-
-    private static function supplier(Request $request): int
-    {
-        return (int) $request->user()?->getAuthIdentifier();
     }
 }
