@@ -3,28 +3,16 @@
 namespace App\Infrastructure\Ordering\Notifications;
 
 use App\Domain\Ordering\StatusChange;
-use Illuminate\Notifications\Messages\BroadcastMessage;
-use Illuminate\Notifications\Notification;
+use App\Infrastructure\Notifications\UserNotification;
 
 /** AC 7.2–7.4, 7.7, 7.13: one row of type order.status_changed plus one broadcast on the user's channel. */
-final class OrderStatusChanged extends Notification
+final class OrderStatusChanged extends UserNotification
 {
     public const string TYPE = 'order.status_changed';
 
     public function __construct(public readonly int $orderId, public readonly string $reference, public readonly StatusChange $change) {}
 
-    /** @return list<string> */
-    public function via(object $notifiable): array
-    {
-        return ['database', 'broadcast'];
-    }
-
-    public function databaseType(object $notifiable): string
-    {
-        return self::TYPE;
-    }
-
-    public function broadcastType(): string
+    public function type(): string
     {
         return self::TYPE;
     }
@@ -39,10 +27,5 @@ final class OrderStatusChanged extends Notification
             'reason_code' => $this->change->reasonCode?->value,
             'reason' => $this->change->reasonText,
         ], fn (string|int|null $value) => $value !== null);
-    }
-
-    public function toBroadcast(object $notifiable): BroadcastMessage
-    {
-        return new BroadcastMessage($this->toArray($notifiable));
     }
 }

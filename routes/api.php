@@ -9,6 +9,8 @@ use App\Http\Controllers\Identity\ReapplicationController;
 use App\Http\Controllers\Identity\RegistrationController;
 use App\Http\Controllers\Identity\RegistrationReviewController;
 use App\Http\Controllers\Identity\SessionController;
+use App\Http\Controllers\Notifications\LiveChannelController;
+use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Ordering\CartController;
 use App\Http\Controllers\Ordering\IncomingOrderController;
 use App\Http\Controllers\Ordering\OrderController;
@@ -42,6 +44,15 @@ Route::middleware(['auth:sanctum', 'account.active', 'role:store'])->post('order
 // add `role:supplier`, `role:store` or `role:admin` (NFR-3).
 Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])->group(function () {
     Route::get('me', CurrentAccountController::class);
+
+    // Story 9: every user's own notifications, and the private channel they arrive on live.
+    Route::prefix('notifications')->controller(NotificationController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('unread-count', 'unreadCount');
+        Route::get('{notification}', 'show');
+        Route::post('{notification}/read', 'read');
+    });
+    Route::post('broadcasting/auth', LiveChannelController::class);
 
     // Story 14: the administrator reviews registrations.
     Route::middleware('role:admin')->prefix('admin/registrations')->controller(RegistrationReviewController::class)->group(function () {

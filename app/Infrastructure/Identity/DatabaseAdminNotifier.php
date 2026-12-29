@@ -4,15 +4,19 @@ namespace App\Infrastructure\Identity;
 
 use App\Domain\Identity\Ports\AdminNotifier;
 use App\Infrastructure\Identity\Notifications\RegistrationSubmitted;
+use App\Infrastructure\Notifications\UserNotifier;
 use App\Models\User;
-use Illuminate\Support\Facades\Notification;
 
-final class DatabaseAdminNotifier implements AdminNotifier
+final readonly class DatabaseAdminNotifier implements AdminNotifier
 {
+    public function __construct(private UserNotifier $notifier) {}
+
     public function registrationSubmitted(int $applicantUserId): void
     {
         $admins = User::query()->where('role', 'admin')->where('status', 'active')->orderBy('id')->get();
 
-        Notification::sendNow($admins, new RegistrationSubmitted($applicantUserId));
+        foreach ($admins as $admin) {
+            $this->notifier->send($admin, new RegistrationSubmitted($applicantUserId));
+        }
     }
 }

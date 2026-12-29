@@ -2,28 +2,16 @@
 
 namespace App\Infrastructure\Identity\Notifications;
 
-use Illuminate\Notifications\Messages\BroadcastMessage;
-use Illuminate\Notifications\Notification;
+use App\Infrastructure\Notifications\UserNotification;
 
 /** Spec 4.0 "Notification": one row of type registration.submitted plus one broadcast on the admin's channel. */
-final class RegistrationSubmitted extends Notification
+final class RegistrationSubmitted extends UserNotification
 {
     public const string TYPE = 'registration.submitted';
 
     public function __construct(public readonly int $applicantUserId) {}
 
-    /** @return list<string> */
-    public function via(object $notifiable): array
-    {
-        return ['database', 'broadcast'];
-    }
-
-    public function databaseType(object $notifiable): string
-    {
-        return self::TYPE;
-    }
-
-    public function broadcastType(): string
+    public function type(): string
     {
         return self::TYPE;
     }
@@ -32,10 +20,5 @@ final class RegistrationSubmitted extends Notification
     public function toArray(object $notifiable): array
     {
         return ['user_id' => $this->applicantUserId];
-    }
-
-    public function toBroadcast(object $notifiable): BroadcastMessage
-    {
-        return new BroadcastMessage($this->toArray($notifiable));
     }
 }

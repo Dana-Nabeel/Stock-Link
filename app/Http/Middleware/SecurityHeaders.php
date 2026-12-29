@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Infrastructure\Notifications\LiveServer;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -29,11 +30,7 @@ final class SecurityHeaders
 
     private function policy(string $nonce): string
     {
-        $connect = ["'self'"];
-        $host = config('broadcasting.connections.reverb.options.host');
-        if (is_string($host) && $host !== '') {
-            $connect[] = 'wss://'.$host;
-        }
+        $connect = array_filter(["'self'", LiveServer::origin()]);
 
         $scripts = ["'self'", "'nonce-{$nonce}'"];
         $styles = ["'self'"];
