@@ -301,9 +301,11 @@ Story 9 (owner's choices, 2026-12-28):
    ("99+" at most). It opens the five newest notifications over the page and links to `/notifications`.
 2. **A row** is a round icon in the colours of the order status pills, the sentence and how long ago it came. An unread
    one is bold on `surface-subtle` with an `accent` dot. Opening it marks it as read. This list has no cards view.
-3. **A live notification** is a SweetAlert2 toast (`resources/js/lib/noticeToast.jsx`) on the end side under the header,
-   so the bell stays in sight: one at a time, eight seconds, and it waits while the pointer or the focus is on it. Its
-   words go in the `text` option only, never `title` or `html`.
+3. **A live notification** is a SweetAlert2 toast (`resources/js/lib/noticeToast.jsx`) on the end side, 16px clear of
+   the header and in line with the bell: one at a time, eight seconds that a thin `accent` line counts down, and it waits
+   while the pointer or the focus is on it. Its words go in the `text` option only, never `title` or `html`.
+4. **The page behind it** reads its data again when a notification about it arrives, without a skeleton
+   (`useNews`, owner's request, 2026-12-29).
 
 ### Loading states
 

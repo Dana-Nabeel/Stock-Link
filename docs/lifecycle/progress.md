@@ -116,6 +116,8 @@ Updated: 2026-12-28
   notifications, a page with all of them, and a toast for each live one; there is no "mark all as read". The browser
   tests start their own Reverb and queue worker. For a preview, run `tests/Support/preview-notification-seed.php` after
   `preview-history-seed.php`
+- Story 9, after the owner tried it (2026-12-29): the order screens read their data again when a notification about them
+  arrives (`useNews`), and the alert is smaller and clear of the header; tests in `tests/e2e/story-9-refresh.spec.js`.
 - CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
   Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
   the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
