@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useLanguage, useTitle } from '@/lib/i18n';
 import { useReveal } from '@/lib/motion/useReveal';
+import { useNews } from '@/lib/notifications';
 import { useAnswer } from '@/lib/useAnswer';
 
 const PER_PAGE = 50;
@@ -89,10 +90,11 @@ export default function SupplierOrdersPage() {
     const page = Math.max(1, Number.parseInt(search.get('page') ?? '1', 10) || 1);
     const [version, setVersion] = useState(0);
     const [view, setView] = useView('orders');
-    const answer = useAnswer(`${BASE}?page=${page}`, `${language}:${page}:${version}`, language);
+    const news = useNews('order.submitted');
+    const answer = useAnswer(`${BASE}?page=${page}`, `${language}:${page}:${version}`, language, news);
     const content = useRef(null);
     const heading = useRef(null);
-    useReveal(content, [view, answer]);
+    useReveal(content, [view, answer !== null]);
     // The panel keeps its order while it slides out.
     const [shown, setShown] = useState(id);
     if (id !== undefined && id !== shown) {

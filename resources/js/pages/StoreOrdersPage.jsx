@@ -11,6 +11,7 @@ import { Pager } from '@/components/Pager';
 import { Button } from '@/components/ui/button';
 import { useLanguage, useTitle } from '@/lib/i18n';
 import { useReveal } from '@/lib/motion/useReveal';
+import { useNews } from '@/lib/notifications';
 import { useAnswer } from '@/lib/useAnswer';
 import { cn } from '@/lib/utils';
 
@@ -45,10 +46,10 @@ function OrderRow({ order, to, open }) {
 }
 
 /** One order: where it stands, its timeline, the store's own note and the lines with the total. */
-function Details({ id, back }) {
+function Details({ id, back, news }) {
     const { language, t } = useLanguage();
     const [attempt, setAttempt] = useState(0);
-    const answer = useAnswer(`${API}/${id}`, `${id}:${attempt}`, language);
+    const answer = useAnswer(`${API}/${id}`, `${id}:${attempt}`, language, news);
     const order = answer?.status === 200 ? answer.data : null;
 
     return (
@@ -110,9 +111,10 @@ export default function StoreOrdersPage() {
     const [search, setSearch] = useSearchParams();
     const page = Math.max(1, Number.parseInt(search.get('page') ?? '1', 10) || 1);
     const [version, setVersion] = useState(0);
-    const answer = useAnswer(`${API}?page=${page}`, `${language}:${page}:${version}`, language);
+    const news = useNews('order.status_changed');
+    const answer = useAnswer(`${API}?page=${page}`, `${language}:${page}:${version}`, language, news);
     const list = useRef(null);
-    useReveal(list, [answer]);
+    useReveal(list, [answer !== null]);
 
     if (answer?.status === 401) {
         return <Navigate to="/login" replace />;
@@ -182,7 +184,7 @@ export default function StoreOrdersPage() {
                 className={cn('lg:sticky lg:top-8 lg:self-start', !id && 'hidden lg:block')}
             >
                 {id ? (
-                    <Details key={`${id}:${language}`} id={id} back={to(BASE)} />
+                    <Details key={`${id}:${language}`} id={id} back={to(BASE)} news={news} />
                 ) : (
                     (answer === null || total > 0) && (
                         <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-border px-6 py-10 text-center">

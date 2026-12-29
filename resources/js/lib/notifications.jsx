@@ -224,6 +224,8 @@ export function NotificationsProvider({ children }) {
         () => ({
             // Texts come in one language: after a switch nothing is shown until the new ones arrive.
             answer: feed.language === language ? feed.answer : null,
+            newest: (type) => feed.answer?.data?.items?.find((item) => item.type === type)?.id ?? null,
+            loaded: feed.answer?.status === 200,
             unread: feed.unread,
             isRead: (item) => item.is_read || readIds.has(item.id),
             reload: () => {
@@ -240,4 +242,19 @@ export function NotificationsProvider({ children }) {
 
 export function useNotifications() {
     return useContext(NotificationsContext);
+}
+
+/**
+ * Counts up when a notification of this type arrives, live or found after a lost connection, so the page it is about
+ * can read its data again.
+ */
+export function useNews(type) {
+    const { newest, loaded } = useNotifications();
+    const id = newest(type);
+    const [seen, setSeen] = useState({ id: undefined, count: 0 });
+    if (loaded && seen.id !== id) {
+        setSeen({ id, count: seen.id === undefined ? 0 : seen.count + 1 });
+    }
+
+    return seen.count;
 }
