@@ -1,7 +1,7 @@
 import { BadgeCheck, Bell, Check, ClipboardCheck, Clock, Inbox, Package, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { useLanguage } from '@/lib/i18n';
-import { noticePath, noticeTime } from '@/lib/notice';
+import { noticeParts, noticePath, noticeTime } from '@/lib/notice';
 import { cn } from '@/lib/utils';
 
 const NAVY = 'bg-navy-2-subtle text-navy-2';
@@ -33,6 +33,7 @@ export function NoticeIcon({ item }) {
 export function NotificationItem({ item, read, onOpen }) {
     const { language, t } = useLanguage();
     const path = noticePath(item);
+    const [before, reference, after] = noticeParts(item.text);
     const className = cn(
         'flex w-full items-start gap-3 px-4 py-3.5 text-start transition-colors hover:bg-track focus-visible:-outline-offset-2',
         !read && 'bg-surface-subtle',
@@ -42,7 +43,15 @@ export function NotificationItem({ item, read, onOpen }) {
             <NoticeIcon item={item} />
             <span className="min-w-0 flex-1">
                 {/* The reason in it was written by a supplier: plain text, never HTML. */}
-                <span className={cn('block text-label break-words text-ink', !read && 'font-bold')}>{item.text}</span>
+                <span className={cn('block text-label break-words text-ink', !read && 'font-bold')}>
+                    {before}
+                    {reference !== '' && (
+                        <span dir="ltr" className="whitespace-nowrap">
+                            {reference}
+                        </span>
+                    )}
+                    {after}
+                </span>
                 <time dateTime={item.created_at} className="block text-caption text-graphite tabular-nums">
                     {noticeTime(item.created_at, language)}
                 </time>

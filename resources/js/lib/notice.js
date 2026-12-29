@@ -15,6 +15,14 @@ export function noticeText(t, type, data) {
     return t('notifications.texts.other');
 }
 
+/** The sentence cut around its order reference: [before, reference, after]. The reference is '' when it has none. */
+export function noticeParts(text) {
+    const [reference = ''] = /SL-\d{8}-\d+/.exec(text) ?? [];
+    const at = reference === '' ? text.length : text.indexOf(reference);
+
+    return [text.slice(0, at), reference, text.slice(at + reference.length)];
+}
+
 /** The page a notification opens, or null when it has none. */
 export function noticePath(item) {
     if (item.type === 'order.submitted') {

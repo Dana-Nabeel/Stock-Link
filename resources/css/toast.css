@@ -3,12 +3,12 @@
 
 /* Its entrance swings for half a second; ours follows design-system.md, "Motion". */
 :root {
-    --swal2-toast-show-animation: notice-in 0.2s ease-out;
+    --swal2-toast-show-animation: notice-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes notice-in {
     from {
         opacity: 0;
-        transform: translateY(-0.5rem);
+        transform: translateY(-0.75rem) scale(0.97);
     }
 }
