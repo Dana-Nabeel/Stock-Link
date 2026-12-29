@@ -15,8 +15,10 @@ or logs.
    values yourself. Set `STOCKLINK_ENV_PATH` to that folder in your user environment.
 2. `composer install` and `npm ci`.
 3. `php artisan key:generate`, then `php artisan migrate --seed` against the local PostgreSQL database.
-4. In four terminals: `php artisan serve`, `npm run dev`, `php artisan reverb:start`, `php artisan queue:work`
-   (and `php artisan schedule:work` when testing expiry).
+4. In four terminals: `php artisan serve`, `npm run dev`, `php artisan reverb:start`, `php artisan queue:work --sleep=1`
+   (and `php artisan schedule:work` when testing expiry). Live notifications need `BROADCAST_CONNECTION=reverb` and the
+   `REVERB_*` values of `.env.example`; with `BROADCAST_CONNECTION=null` everything works and the SPA checks the unread
+   count every 30 seconds instead.
 5. Create the first administrator with `php artisan stocklink:create-admin`. It asks for the name and email, then the
    password twice at hidden prompts; type it yourself, never pass it as an argument or put it in a file.
 6. `php artisan test` and `node "<governance tool>/bin/governance.mjs" check` before every commit.
@@ -33,6 +35,19 @@ Deploys are made from a tagged commit on `main` whose `governance check` passed.
 6. `php artisan config:cache && php artisan route:cache && php artisan event:cache`.
 7. `sudo supervisorctl restart stocklink-reverb stocklink-queue stocklink-scheduler` and `sudo systemctl reload php8.5-fpm`.
 8. `php artisan up`, then check `GET /up` returns 200, log in as each role once, and send one test order.
+
+### Live notifications (Reverb)
+
+- `REVERB_HOST`, `REVERB_PORT` (443) and `REVERB_SCHEME` (`https`) are the public address that browsers and the queue
+  worker use. NGINX ends TLS there and proxies `/app` and `/apps` to Reverb, which listens on `127.0.0.1:8080` only
+  (`REVERB_SERVER_HOST`, `REVERB_SERVER_PORT`), with `proxy_http_version 1.1` and the `Upgrade` and `Connection` headers.
+- `APP_URL` must be the address users open: Reverb accepts connections only from pages of that host, and the
+  Content-Security-Policy allows the browser to connect only to `REVERB_HOST`.
+- The `stocklink-queue` program runs `php artisan queue:work --sleep=1`. Without the option an idle worker looks for work
+  only every 3 seconds, which alone uses up the 3 seconds a live notification may take (AC 9.7).
+- Every open tab is one connection and one open file. Reverb refuses more than `REVERB_APP_MAX_CONNECTIONS` (1,000);
+  start Supervisor with an open-file limit well above that (`minfds=10000`). More connections also need the `ext-uv`
+  extension (ADR-0005).
 
 ## Roll back (first, before you debug)
 
@@ -57,7 +72,9 @@ Deploys are made from a tagged commit on `main` whose `governance check` passed.
 1. `sudo supervisorctl status`: `stocklink-reverb` and `stocklink-queue` must be `RUNNING`. Restart the one that is not.
 2. Check `event="broadcast_failed"` and the `failed_jobs` table; retry with `php artisan queue:retry all` once the cause
    is fixed.
-3. Users are not blocked meanwhile: the SPA falls back to polling every 30 seconds (ADR-0005).
+3. `event="live_connections_not_closed"` with a `user_id` means Reverb did not answer when an account was deactivated:
+   restart Reverb, which closes every connection; the suspended user is refused when the browser tries to connect again.
+4. Users are not blocked meanwhile: the SPA falls back to polling every 30 seconds (ADR-0005).
 
 ## Incident: emails (verification, approval) are not delivered
 

@@ -293,6 +293,18 @@ that delays work. Animations use GSAP with the `useGSAP` hook from `@gsap/react`
    (suppliers, products) offers both with `ViewToggle` beside the page title; the choice is kept on the device
    (`useView`), and cards are the first view.
 
+### Notifications
+
+Story 9 (owner's choices, 2026-12-28):
+
+1. **The bell** is in the header of every signed-in page, after the language switch, with the unread count in `coral`
+   ("99+" at most). It opens the five newest notifications over the page and links to `/notifications`.
+2. **A row** is a round icon in the colours of the order status pills, the sentence and how long ago it came. An unread
+   one is bold on `surface-subtle` with an `accent` dot. Opening it marks it as read. This list has no cards view.
+3. **A live notification** is a SweetAlert2 toast (`resources/js/lib/noticeToast.jsx`) on the end side under the header,
+   so the bell stays in sight: one at a time, eight seconds, and it waits while the pointer or the focus is on it. Its
+   words go in the `text` option only, never `title` or `html`.
+
 ### Loading states
 
 On a slow network a screen never shows a blank area or a bare "loading" line. It shows a skeleton: neutral blocks in
