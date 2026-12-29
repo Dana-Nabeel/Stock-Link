@@ -521,3 +521,39 @@ export function HistoryPageSkeleton() {
         </div>
     );
 }
+
+/** Notifications while they load: an icon, a sentence and a time per row, framed on the page and bare under the bell. */
+export function NotificationsSkeleton({ rows = 6, framed = true }) {
+    return (
+        <Loading kind="notifications">
+            <div
+                className={
+                    framed ? 'divide-y divide-border rounded-2xl border border-border' : 'divide-y divide-border'
+                }
+            >
+                {Array.from({ length: rows }, (_, row) => (
+                    <div key={row} className="flex items-start gap-3 px-4 py-3.5">
+                        <Skeleton className="size-9 rounded-full" />
+                        <div className="flex-1 space-y-2 py-1">
+                            <Skeleton className="h-4 w-3/4" />
+                            <Skeleton className="h-3 w-24" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </Loading>
+    );
+}
+
+/** The notifications page while its code downloads. */
+export function NotificationsPageSkeleton() {
+    return (
+        <div className="mx-auto max-w-4xl">
+            <Skeleton className="h-9 w-40 rounded-lg" />
+            <Skeleton className="mt-2 h-4 w-1/3" />
+            <div className="mt-6">
+                <NotificationsSkeleton />
+            </div>
+        </div>
+    );
+}

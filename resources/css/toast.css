@@ -1,0 +1,14 @@
+/* SweetAlert2's own styles, below our utilities so token classes win; loaded with the first toast (Story 9). */
+@import 'sweetalert2/dist/sweetalert2.css' layer(components);
+
+/* Its entrance swings for half a second; ours follows design-system.md, "Motion". */
+:root {
+    --swal2-toast-show-animation: notice-in 0.2s ease-out;
+}
+
+@keyframes notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+    }
+}
