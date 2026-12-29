@@ -34,12 +34,16 @@ final class SecurityHeaders
 
         $scripts = ["'self'", "'nonce-{$nonce}'"];
         $styles = ["'self'"];
+        $images = ["'self'", 'data:'];
+        $fonts = ["'self'"];
         if (Vite::isRunningHot()) {
-            // Development only: the Vite server serves scripts and injects styles itself.
+            // Development only: the Vite server serves scripts, images and fonts, and injects styles itself.
             $origin = rtrim((string) file_get_contents(Vite::hotFile()));
             $scripts[] = $origin;
             $styles[] = $origin;
             $styles[] = "'unsafe-inline'";
+            $images[] = $origin;
+            $fonts[] = $origin;
             $connect[] = $origin;
             $connect[] = preg_replace('#^http#', 'ws', $origin);
         }
@@ -48,8 +52,8 @@ final class SecurityHeaders
             "default-src 'self'",
             'script-src '.implode(' ', $scripts),
             'style-src '.implode(' ', $styles),
-            "img-src 'self' data:",
-            "font-src 'self'",
+            'img-src '.implode(' ', $images),
+            'font-src '.implode(' ', $fonts),
             'connect-src '.implode(' ', $connect),
             "object-src 'none'",
             "base-uri 'self'",

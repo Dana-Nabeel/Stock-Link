@@ -11,7 +11,9 @@ if (!envDir) {
     throw new Error('STOCKLINK_ENV_PATH must name the folder that holds the .env file (ADR-0003).');
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+    // While developing, the stylesheet comes from this server, and so do the fonts it names (/fonts/…, in public).
+    publicDir: command === 'serve' ? 'public' : false,
     envDir,
     plugins: [
         laravel({
@@ -26,8 +28,10 @@ export default defineConfig({
         alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) },
     },
     server: {
+        // Not 'localhost': that can become [::1], an address no Content-Security-Policy can name (SecurityHeaders.php).
+        host: '127.0.0.1',
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },
     },
-});
+}));
