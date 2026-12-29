@@ -19,7 +19,7 @@ Updated: 2026-12-28
 - [x] Story 7: Process Incoming Orders (Done)
 - [x] Story 15: View an Incoming Order's Details (Done; built with Story 7)
 - [x] Story 8: Track Order History and Timeline (Done)
-- [ ] Story 9: Receive and Read Notifications (Pending)
+- [x] Story 9: Receive and Read Notifications (Done)
 - [ ] Story 11: Deactivate and Reactivate Accounts (Pending)
 - [x] Story 12: Manage Product Categories (Done)
 
@@ -107,6 +107,15 @@ Updated: 2026-12-28
   by side (one at a time below 1024px), so it has no cards/list switch; the timeline shows what happened, who did it and
   why, then the next step in a quiet tone. The reason and the note are shown by the owner's decision, because AC 8.1 to
   8.4 do not name them. For a preview, run `tests/Support/preview-history-seed.php` after `preview-seed.php`
+- Story 9: `GET /api/notifications` (own, newest first, 50 a page, with the unread count and the user's channel),
+  `/unread-count`, `/{id}` and `POST /{id}/read`; `POST /api/broadcasting/auth` signs the user's own private channel
+  only. `UserNotifier` stores a notification with the action that caused it and broadcasts it after the commit; a Reverb
+  that is down is logged as `broadcast_failed` and never undoes the action. Texts exist twice, in `lang/*/notifications.php`
+  for the API and in `resources/js/lang` for live alerts, and a test keeps them equal. `LiveConnections::close()` is
+  ready for the deactivation in Story 11. Screen (owner's choices, 2026-12-28): a bell in the header with the five newest
+  notifications, a page with all of them, and a toast for each live one; there is no "mark all as read". The browser
+  tests start their own Reverb and queue worker. For a preview, run `tests/Support/preview-notification-seed.php` after
+  `preview-history-seed.php`
 - CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
   Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
   the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
@@ -118,7 +127,8 @@ Updated: 2026-12-28
 
 ## Next
 
-- Story 9: receive and read notifications (they are stored since Stories 6 and 7)
+- Story 11: deactivate and reactivate accounts, the last pending story of iteration 1. It cancels orders for reasons
+  other than the 72 hours, so the text of a `cancelled` notification must then follow the `reason_code`
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
 ## Open questions

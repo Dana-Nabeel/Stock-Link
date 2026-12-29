@@ -13,6 +13,7 @@ import {
     HomeSkeleton,
     IncomingOrdersPageSkeleton,
     LoginSkeleton,
+    NotificationsPageSkeleton,
     ProductsPageSkeleton,
 } from '@/components/PageSkeleton';
 import { LanguageProvider } from '@/lib/i18n';
@@ -31,6 +32,7 @@ const StoreSuppliersPage = lazy(() => import('@/pages/StoreSuppliersPage'));
 const StoreCatalogPage = lazy(() => import('@/pages/StoreCatalogPage'));
 const StoreOrdersPage = lazy(() => import('@/pages/StoreOrdersPage'));
 const StoreCartPage = lazy(() => import('@/pages/StoreCartPage'));
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 
 const page = (Page, Skeleton = FormSkeleton) => (
     <Suspense fallback={<Skeleton />}>
@@ -80,6 +82,7 @@ createRoot(document.getElementById('app')).render(
                         <Route path="/store/suppliers/:id" element={page(StoreCatalogPage, BrowsePageSkeleton)} />
                         <Route path="/store/orders/:id?" element={page(StoreOrdersPage, HistoryPageSkeleton)} />
                         <Route path="/store/cart" element={page(StoreCartPage, CartPageSkeleton)} />
+                        <Route path="/notifications" element={page(NotificationsPage, NotificationsPageSkeleton)} />
                     </Route>
                     <Route path="*" element={<Navigate to="/login" replace />} />
                 </Routes>

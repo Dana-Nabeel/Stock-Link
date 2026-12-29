@@ -29,4 +29,15 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /** The private channel of a user's live notifications (ADR-0005). */
+    public static function channel(int $userId): string
+    {
+        return 'users.'.$userId;
+    }
+
+    public function receivesBroadcastNotificationsOn(): string
+    {
+        return self::channel((int) $this->getKey());
+    }
 }

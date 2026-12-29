@@ -4,6 +4,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>StockLink</title>
+        {{-- Story 9: where the browser connects for live notifications; the key is public, the secret never leaves the server. --}}
+        @if ($live = \App\Infrastructure\Notifications\LiveServer::address())
+            <meta name="live-server" content="{{ json_encode($live) }}">
+        @endif
         <link rel="preload" href="/fonts/tajawal-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="/fonts/tajawal-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
         @viteReactRefresh

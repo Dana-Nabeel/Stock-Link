@@ -357,5 +357,36 @@
         "reason_expired": "The supplier did not answer within 72 hours.",
         "reason_supplier_deactivated": "The supplier's account was deactivated.",
         "reason_store_deactivated": "The store's account was deactivated."
+    },
+    "notifications": {
+        "title": "Notifications",
+        "lead": "What reached you on the platform, newest first.",
+        "count": "Unread: {count}",
+        "count_of": "Unread: {count} of {total}",
+        "bell": "Notifications (unread: {count})",
+        "see_all": "See all notifications",
+        "unread": "Unread",
+        "pages": "Notification pages",
+        "empty_title": "No notifications yet",
+        "empty_body": "We tell you here as soon as something on the platform concerns you.",
+        "open_order": "Open the order",
+        "open_registration": "Open the request",
+        "close": "Close",
+        "texts": {
+            "order": {
+                "submitted": "You have a new order: {reference}.",
+                "status_changed": {
+                    "confirmed": "The supplier confirmed your order {reference}.",
+                    "ready": "Your order {reference} is ready for pickup.",
+                    "completed": "Your order {reference} is completed.",
+                    "rejected": "The supplier rejected your order {reference}. Reason: {reason}",
+                    "cancelled": "Order {reference} was cancelled because it got no answer within 72 hours."
+                }
+            },
+            "registration": {
+                "submitted": "A new registration request is waiting for your review."
+            },
+            "other": "You have a new notification."
+        }
     }
 }
