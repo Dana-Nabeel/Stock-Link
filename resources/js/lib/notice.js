@@ -1,4 +1,5 @@
 const STATUSES = ['confirmed', 'ready', 'completed', 'rejected', 'cancelled'];
+const DEACTIVATIONS = ['supplier_deactivated', 'store_deactivated'];
 
 /** The sentence of a live notification, built from its type and data (ADR-0005) in the words the API uses. */
 export function noticeText(t, type, data) {
@@ -7,6 +8,9 @@ export function noticeText(t, type, data) {
     }
     if (type === 'order.status_changed' && STATUSES.includes(data.status)) {
         return t(`notifications.texts.order.status_changed.${data.status}`, data);
+    }
+    if (type === 'order.cancelled_account_deactivated' && DEACTIVATIONS.includes(data.reason_code)) {
+        return t(`notifications.cancellations.${data.reason_code}`, data);
     }
     if (type === 'registration.submitted') {
         return t('notifications.texts.registration.submitted');
@@ -23,13 +27,17 @@ export function noticeParts(text) {
     return [text.slice(0, at), reference, text.slice(at + reference.length)];
 }
 
-/** The page a notification opens, or null when it has none. */
-export function noticePath(item) {
-    if (item.type === 'order.submitted') {
-        return `/supplier/orders/${item.order_id}`;
-    }
-    if (item.type === 'order.status_changed') {
-        return `/store/orders/${item.order_id}`;
+const ORDER_TYPES = ['order.submitted', 'order.status_changed', 'order.cancelled_account_deactivated'];
+
+/**
+ * The page a notification opens, or null when it has none. Suppliers and stores both hear of a cancelled order, so an
+ * order opens on the page of the reader's own role; new orders are only ever told to suppliers.
+ */
+export function noticePath(item, role) {
+    if (ORDER_TYPES.includes(item.type)) {
+        const side = role === 'supplier' || item.type === 'order.submitted' ? 'supplier' : 'store';
+
+        return `/${side}/orders/${item.order_id}`;
     }
     if (item.type === 'registration.submitted') {
         return `/admin/registrations/${item.registration_id}`;

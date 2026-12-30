@@ -90,7 +90,7 @@ export default function SupplierOrdersPage() {
     const page = Math.max(1, Number.parseInt(search.get('page') ?? '1', 10) || 1);
     const [version, setVersion] = useState(0);
     const [view, setView] = useView('orders');
-    const news = useNews('order.submitted');
+    const news = useNews('order.submitted', 'order.cancelled_account_deactivated');
     const answer = useAnswer(`${BASE}?page=${page}`, `${language}:${page}:${version}`, language, news);
     const content = useRef(null);
     const heading = useRef(null);
@@ -181,7 +181,7 @@ export default function SupplierOrdersPage() {
                 onOpenChange={(open) => !open && navigate({ pathname: BASE, search: search.toString() })}
             >
                 <SheetContent closeLabel={t('orders.close')} className="gap-0" onCloseAutoFocus={returnFocus}>
-                    <OrderPanel key={shown} id={shown} onChanged={reload} />
+                    <OrderPanel key={shown} id={shown} news={news} onChanged={reload} />
                 </SheetContent>
             </Sheet>
         </div>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Catalog\BrowseController;
 use App\Http\Controllers\Catalog\CategoryController;
 use App\Http\Controllers\Catalog\ProductController;
+use App\Http\Controllers\Identity\AccountController;
 use App\Http\Controllers\Identity\CurrentAccountController;
 use App\Http\Controllers\Identity\EmailVerificationController;
 use App\Http\Controllers\Identity\ReapplicationController;
@@ -60,6 +61,14 @@ Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])-
         Route::get('{registration}', 'show');
         Route::post('{registration}/approval', 'approve');
         Route::post('{registration}/rejection', 'reject');
+    });
+
+    // Story 11: the administrator deactivates and reactivates approved accounts.
+    Route::middleware('role:admin')->prefix('admin/accounts')->controller(AccountController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('{account}', 'show');
+        Route::post('{account}/deactivation', 'deactivate');
+        Route::post('{account}/reactivation', 'reactivate');
     });
 
     // Story 12: the administrator manages categories.

@@ -24,4 +24,7 @@ return [
     'InvalidTransition' => 'لا يمكن تنفيذ هذه الخطوة على الطلب في حالته الحالية.',
     'OrderExpired' => 'انتهت مهلة هذا الطلب (72 ساعة) فأُلغي، وأُبلغ المتجر بذلك.',
     'ReferenceSequenceExhausted' => 'لا يمكن استقبال طلبات أخرى اليوم. حاول غدًا.',
+    'CannotDeactivateAdmin' => 'لا يمكن إيقاف حساب المسؤول.',
+    'AlreadySuspended' => 'هذا الحساب موقوف من قبل.',
+    'AlreadyActive' => 'هذا الحساب نشط من قبل.',
 ];

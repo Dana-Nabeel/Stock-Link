@@ -24,4 +24,7 @@ return [
     'InvalidTransition' => 'This step is not possible for the order in its current status.',
     'OrderExpired' => 'This order passed its 72 hours and was cancelled. The store has been told.',
     'ReferenceSequenceExhausted' => 'No more orders can be accepted today. Try again tomorrow.',
+    'CannotDeactivateAdmin' => 'An administrator account cannot be deactivated.',
+    'AlreadySuspended' => 'This account is already deactivated.',
+    'AlreadyActive' => 'This account is already active.',
 ];

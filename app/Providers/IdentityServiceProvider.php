@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Domain\Identity\Ports\AccountRepository;
+use App\Domain\Identity\Ports\AccountSessions;
+use App\Domain\Identity\Ports\AccountStatuses;
 use App\Domain\Identity\Ports\AdminNotifier;
 use App\Domain\Identity\Ports\AuthLog;
 use App\Domain\Identity\Ports\DecisionMailer;
@@ -22,6 +24,8 @@ use App\Infrastructure\Identity\BcryptPasswordHasher;
 use App\Infrastructure\Identity\BcryptPasswordVerifier;
 use App\Infrastructure\Identity\CacheEmailSendLimiter;
 use App\Infrastructure\Identity\DatabaseAccountRepository;
+use App\Infrastructure\Identity\DatabaseAccountSessions;
+use App\Infrastructure\Identity\DatabaseAccountStatuses;
 use App\Infrastructure\Identity\DatabaseAdminNotifier;
 use App\Infrastructure\Identity\DatabaseEmailLinkRepository;
 use App\Infrastructure\Identity\DatabaseLoginAttemptRepository;
@@ -57,6 +61,8 @@ final class IdentityServiceProvider extends ServiceProvider
         AuthLog::class => LogAuthLog::class,
         RegistrationReviews::class => DatabaseRegistrationReviews::class,
         DecisionMailer::class => QueuedDecisionMailer::class,
+        AccountStatuses::class => DatabaseAccountStatuses::class,
+        AccountSessions::class => DatabaseAccountSessions::class,
     ];
 
     public function boot(): void

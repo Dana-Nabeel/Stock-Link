@@ -111,7 +111,7 @@ export default function StoreOrdersPage() {
     const [search, setSearch] = useSearchParams();
     const page = Math.max(1, Number.parseInt(search.get('page') ?? '1', 10) || 1);
     const [version, setVersion] = useState(0);
-    const news = useNews('order.status_changed');
+    const news = useNews('order.status_changed', 'order.cancelled_account_deactivated');
     const answer = useAnswer(`${API}?page=${page}`, `${language}:${page}:${version}`, language, news);
     const list = useRef(null);
     useReveal(list, [answer !== null]);

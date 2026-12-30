@@ -1,6 +1,6 @@
 # Progress — StockLink
 
-Updated: 2026-12-28
+Updated: 2026-12-29
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
@@ -20,7 +20,7 @@ Updated: 2026-12-28
 - [x] Story 15: View an Incoming Order's Details (Done; built with Story 7)
 - [x] Story 8: Track Order History and Timeline (Done)
 - [x] Story 9: Receive and Read Notifications (Done)
-- [ ] Story 11: Deactivate and Reactivate Accounts (Pending)
+- [x] Story 11: Deactivate and Reactivate Accounts (Done)
 - [x] Story 12: Manage Product Categories (Done)
 
 ## Done in iteration 0 (setup)
@@ -118,6 +118,17 @@ Updated: 2026-12-28
   `preview-history-seed.php`
 - Story 9, after the owner tried it (2026-12-29): the order screens read their data again when a notification about them
   arrives (`useNews`), and the alert is smaller and clear of the header; tests in `tests/e2e/story-9-refresh.spec.js`.
+- Story 11: `GET /api/admin/accounts` (approved accounts by business name, 50 a page, with `search` and `status`),
+  `/{id}` (contact details and open orders), `POST /{id}/deactivation` and `/{id}/reactivation` under `role:admin`.
+  `DeactivateAccount` changes the status first, then cancels the open orders, returns the stock that confirming took
+  (never above 1,000,000 units a product), deletes the sessions and writes the audit entry in one transaction; live
+  connections close after the commit. A submission that waited for a deactivated store's lock finds an empty cart. The
+  text of `order.cancelled_account_deactivated` follows its `reason_code`, in `lang/*/notifications.php` and
+  `resources/js/lang` (`cancellations`), and a test keeps them equal. A notice about an order now opens on the page of
+  the reader's own role; before, a supplier's "expired" notice opened the store's page. Screen (owner's choices,
+  2026-12-29): `/admin/accounts` with cards or a list, search by business name, a status filter, and a side panel with
+  the details and the button; email and phone are in the panel only. Nine `e2e_11_*` tests pass on Chromium, Firefox
+  and WebKit at both sizes (54 runs)
 - CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
   Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
   the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
@@ -129,8 +140,6 @@ Updated: 2026-12-28
 
 ## Next
 
-- Story 11: deactivate and reactivate accounts, the last pending story of iteration 1. It cancels orders for reasons
-  other than the 72 hours, so the text of a `cancelled` notification must then follow the `reason_code`
 - A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
 
 ## Open questions

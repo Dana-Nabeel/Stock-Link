@@ -133,6 +133,7 @@
         "label": "Main menu",
         "home": "Home",
         "registrations": "Registration requests",
+        "accounts": "Accounts",
         "categories": "Categories",
         "role_admin": "Platform administration",
         "role_supplier": "Supplier",
@@ -142,6 +143,41 @@
         "cart": "Cart",
         "orders": "Incoming orders",
         "my_orders": "My orders"
+    },
+    "accounts": {
+        "title": "Accounts",
+        "lead": "The approved supplier and store accounts on the platform.",
+        "count": "Approved accounts: {count}",
+        "results": "Results: {count}",
+        "search": "Search by business name",
+        "filter": "Account status",
+        "filter_all": "All",
+        "filter_active": "Active",
+        "filter_suspended": "Deactivated",
+        "open": "Open the account",
+        "empty_title": "No approved accounts yet",
+        "empty_body": "Every account appears here once its registration is approved.",
+        "none_title": "No matching accounts",
+        "none_body": "Change the search or the account status.",
+        "pages": "Account pages",
+        "status_active": "Active",
+        "status_suspended": "Deactivated",
+        "details": "Account details",
+        "details_lead": "The owner's details and open orders.",
+        "missing": "This account was not found.",
+        "approved_at": "Approved on",
+        "open_orders": "Open orders: {count}",
+        "no_open_orders": "No open orders",
+        "deactivation": "Deactivate account",
+        "deactivation_title": "Deactivate the account of {name}",
+        "deactivation_body_supplier": "The owner is logged out at once and cannot log in, and stores no longer see their products.",
+        "deactivation_body_store": "The owner is logged out at once and cannot log in or send new orders.",
+        "deactivation_orders": "Open orders that will be cancelled: {count}. Units taken from stock return to it, and the other side is told. These orders do not come back when the account is reactivated.",
+        "deactivation_send": "Yes, deactivate it",
+        "reactivation": "Reactivate account",
+        "reactivation_title": "Reactivate the account of {name}",
+        "reactivation_body": "The owner can log in again. Orders cancelled by the deactivation stay cancelled.",
+        "reactivation_send": "Yes, reactivate it"
     },
     "categories": {
         "title": "Categories",
@@ -387,6 +423,10 @@
                 "submitted": "A new registration request is waiting for your review."
             },
             "other": "You have a new notification."
+        },
+        "cancellations": {
+            "supplier_deactivated": "Your order {reference} was cancelled because the supplier's account was deactivated.",
+            "store_deactivated": "Order {reference} was cancelled because the store's account was deactivated."
         }
     }
 }
