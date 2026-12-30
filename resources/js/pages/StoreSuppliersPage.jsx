@@ -79,7 +79,7 @@ export default function StoreSuppliersPage() {
                             <li key={supplier.id} data-reveal>
                                 <Link
                                     to={`/store/suppliers/${supplier.id}`}
-                                    className="group flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring"
+                                    className="group flex h-full flex-col gap-4 rounded-2xl border border-border shadow-box bg-surface p-5 transition-colors hover:border-accent hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring"
                                 >
                                     <span
                                         aria-hidden="true"
@@ -100,7 +100,7 @@ export default function StoreSuppliersPage() {
                     </ul>
                 )}
                 {items.length > 0 && view === 'list' && (
-                    <ul className="divide-y divide-border rounded-2xl border border-border">
+                    <ul className="divide-y divide-border rounded-2xl border border-border shadow-box">
                         {items.map((supplier) => (
                             <li key={supplier.id} data-reveal>
                                 <Link

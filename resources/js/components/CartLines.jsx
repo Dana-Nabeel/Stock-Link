@@ -89,7 +89,7 @@ function LineCard({ line, flagged }) {
         <li
             data-reveal
             className={cn(
-                'flex h-full flex-col gap-3 rounded-2xl border bg-surface p-4',
+                'flex h-full flex-col gap-3 rounded-2xl border bg-surface p-4 shadow-box',
                 flagged ? 'border-warning' : 'border-border',
             )}
         >
@@ -174,7 +174,7 @@ export function CartGroup({ group, view = 'grid', flagged = [] }) {
             aria-labelledby={heading}
             data-reveal={compact ? undefined : true}
             className={cn(
-                '@container rounded-2xl border border-border',
+                '@container rounded-2xl border border-border shadow-box',
                 compact ? 'bg-surface p-4' : 'bg-surface-subtle p-4 sm:p-5',
             )}
         >
@@ -195,7 +195,7 @@ export function CartGroup({ group, view = 'grid', flagged = [] }) {
                 </ul>
             )}
             {view === 'list' && (
-                <div className="mt-4 rounded-2xl border border-border bg-surface">
+                <div className="mt-4 rounded-2xl border border-border shadow-box bg-surface">
                     <Table className="min-w-[35rem] table-fixed">
                         <TableHeader>
                             <TableRow className="hover:bg-transparent">

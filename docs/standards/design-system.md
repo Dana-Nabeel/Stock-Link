@@ -39,7 +39,7 @@ and it matches the redrawn StockLink logo. Colors are always referenced through 
 ```css
 :root {
   /* Neutral (70%) */
-  --color-canvas: #E4E9EF;          /* page background, also the active sidebar tab */
+  --color-canvas: #E4E9EF;          /* page background, seen through the active sidebar item */
   --color-surface: #FFFFFF;         /* cards, top bars, dialogs */
   --color-surface-subtle: #F4F6F9;  /* info notes inside a card */
   --color-track: #EEF2F6;           /* search field and icon buttons on a white bar, chart tracks */
@@ -111,15 +111,29 @@ white, where it reaches only 2.49:1. Coral `#E8553A` may draw a decorative chart
 
 The sidebar is the navigation for the store, supplier and administrator screens:
 
-1. A 256px navy column with a 28px radius and no shadow, held in place with `position: sticky` at the full height of
+1. A 256px navy column with a 28px radius, raised by one soft navy shadow (`sidebar-shadow`), held in place with `position: sticky` at the full height of
    the screen. Only the main area scrolls. On short screens the menu and calendar scroll inside the sidebar, while
    the header and "log out" stay put.
 2. The header uses `brand-gradient` with square bottom corners. It holds the logo and the account's avatar, business
    name and person name.
-3. The active item has the `canvas` background, reaches 16px past the sidebar edge and is rounded on the content side
-   only, with two concave corners in `canvas`, so it reads as part of the page.
+3. The active item is an opening cut out of the navy, so the `canvas` behind it shows and it reads as part of the page
+   (owner's request, 2026-12-30). It is fully round at its start, the navy has 24px round corners where the opening
+   meets the page, and the shadow follows its outline. When another item is chosen, the opening slides to it in 400 ms
+   (`useSlidingOpening`); with reduced motion it is there at once. On a page outside the menu the navy is whole.
 4. Below the menu each role gets a small calendar: delivery dates for a store, preparation dates for a supplier,
    registration requests for the administrator. The week starts on Saturday, and today is a filled `accent` circle.
+
+### Boxes
+
+On signed-in pages every box stands a little above the page (owner's request, 2026-12-30). There is one shadow for all of them,
+`shadow-box`: soft, navy, and falling downwards.
+
+1. It goes on the white frames of the page (header, main area) and on every card, list and table with an outline,
+   together with the outline. The log in and registration pages stay flat.
+2. Skeletons of these boxes have it too, so nothing changes shape when the content arrives.
+3. Tinted notes inside a card (`surface-subtle`, `warning-subtle` and the like), form fields, buttons and pills stay
+   flat. So do dashed boxes, which mark an empty place.
+4. Dialogs, side panels, menus and alerts float over the page and keep their own, larger shadows.
 
 ### Logo
 

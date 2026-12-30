@@ -95,7 +95,7 @@ export function CheckoutPanel({ cart, checkout }) {
     return (
         <section
             aria-labelledby={heading}
-            className="space-y-5 rounded-2xl border border-border bg-surface p-5 lg:sticky lg:top-4"
+            className="space-y-5 rounded-2xl border border-border shadow-box bg-surface p-5 lg:sticky lg:top-4"
         >
             <h2 id={heading} className="text-lead font-bold text-ink">
                 {t('checkout.summary')}

@@ -29,7 +29,7 @@ export function SubmittedOrders({ orders, note }) {
                     <li
                         key={order.reference}
                         data-reveal
-                        className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl border border-border p-5"
+                        className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl border border-border shadow-box p-5"
                     >
                         <div className="min-w-0">
                             <p className="text-body font-bold break-words text-ink">

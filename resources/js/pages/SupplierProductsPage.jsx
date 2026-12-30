@@ -119,7 +119,7 @@ export default function SupplierProductsPage() {
                     </div>
                 )}
                 {items.length > 0 && (
-                    <div className="rounded-2xl border border-border">
+                    <div className="rounded-2xl border border-border shadow-box">
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
