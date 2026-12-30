@@ -21,4 +21,10 @@ return [
         ],
         'other' => 'You have a new notification.',
     ],
+
+    // An order cancelled because an account was deactivated: the text follows the notification's `reason_code`.
+    'cancellations' => [
+        'supplier_deactivated' => 'Your order :reference was cancelled because the supplier\'s account was deactivated.',
+        'store_deactivated' => 'Order :reference was cancelled because the store\'s account was deactivated.',
+    ],
 ];

@@ -21,4 +21,10 @@ return [
         ],
         'other' => 'لديك إشعار جديد.',
     ],
+
+    // An order cancelled because an account was deactivated: the text follows the notification's `reason_code`.
+    'cancellations' => [
+        'supplier_deactivated' => 'أُلغي طلبك :reference لأن حساب المورّد أُوقف.',
+        'store_deactivated' => 'أُلغي الطلب :reference لأن حساب المتجر أُوقف.',
+    ],
 ];
