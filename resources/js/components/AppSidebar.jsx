@@ -9,12 +9,14 @@ import {
     Tags,
     UsersRound,
 } from 'lucide-react';
-import { NavLink } from 'react-router';
+import { useRef } from 'react';
+import { NavLink, useLocation } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccount } from '@/lib/account';
 import { useCart } from '@/lib/cart';
 import { useLanguage } from '@/lib/i18n';
+import { OPENING_AT, useSlidingOpening } from '@/lib/motion/useSlidingOpening';
 import { cn } from '@/lib/utils';
 
 /** Each role's menu. Items are added with the stories that bring their pages. */
@@ -72,17 +74,43 @@ function initials(name) {
 }
 
 /**
- * The navigation of signed-in pages (design-system.md, "Sidebar"): a navy column held at full height, a gradient
- * header with the account, and the menu, whose active item takes the page colour and joins the page.
+ * The navigation of signed-in pages (design-system.md, "Sidebar"): a raised navy column held at full height, a
+ * gradient header with the account, and the menu, whose active item is an opening in the navy that shows the page
+ * and slides from item to item. The navy lies behind the menu on its own, so its shadow follows the opening.
  */
 export function AppSidebar() {
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
+    const { pathname } = useLocation();
     const account = useAccount();
     const items = account ? (menus[account.role] ?? []) : [];
+    const sidebar = useRef(null);
+    const plate = useRef(null);
+    const cover = useRef(null);
+    useSlidingOpening({
+        sidebar,
+        plate,
+        cover,
+        rtl: language === 'ar',
+        dependencies: [pathname, language, items.length],
+    });
 
     return (
-        <aside className="sticky top-2 hidden h-[calc(100vh-1rem)] w-64 shrink-0 flex-col rounded-[28px] bg-sidebar lg:flex">
-            <div className="rounded-t-[28px] bg-brand-gradient px-5 pt-6 pb-5">
+        <aside
+            ref={sidebar}
+            className="sticky top-2 hidden h-[calc(100vh-1rem)] w-64 shrink-0 flex-col rounded-[28px] lg:flex"
+        >
+            <div aria-hidden="true" className="sidebar-shadow pointer-events-none absolute inset-0">
+                <div className="absolute inset-0 overflow-hidden rounded-[28px]">
+                    <div
+                        ref={plate}
+                        data-sidebar-plate
+                        className="absolute inset-x-0 bg-sidebar"
+                        style={{ top: -OPENING_AT, height: 2 * OPENING_AT }}
+                    />
+                    <div ref={cover} data-sidebar-cover className="absolute inset-0 bg-sidebar" />
+                </div>
+            </div>
+            <div className="relative rounded-t-[28px] bg-brand-gradient px-5 pt-6 pb-5">
                 <Logo onDark />
                 <div className="mt-6 flex items-center gap-3">
                     {account ? (
@@ -112,7 +140,7 @@ export function AppSidebar() {
                 </div>
             </div>
 
-            <nav aria-label={t('nav.label')} className="flex-1 py-5 ps-3">
+            <nav aria-label={t('nav.label')} className="relative flex-1 pt-6 pb-5 ps-3">
                 <ul className="space-y-1">
                     {items.map(({ to, key, Icon, counted }) => (
                         <li key={to}>
@@ -120,11 +148,11 @@ export function AppSidebar() {
                                 to={to}
                                 className={({ isActive }) =>
                                     cn(
-                                        'flex items-center gap-3 rounded-s-2xl px-4 py-3 text-label font-medium transition-colors',
+                                        'flex items-center gap-3 px-5 py-3 text-label font-medium transition-colors duration-250',
                                         'focus-visible:outline-focus-on-dark',
                                         isActive
-                                            ? 'sidebar-tab-active -me-4 bg-canvas text-ink'
-                                            : 'me-3 rounded-e-2xl text-sidebar-ink hover:bg-navy-2 hover:text-accent-foreground',
+                                            ? 'rounded-s-full text-ink'
+                                            : 'me-3 rounded-full text-sidebar-ink hover:bg-navy-2 hover:text-accent-foreground',
                                     )
                                 }
                             >
