@@ -25,7 +25,7 @@ function OrderRow({ order, to, open }) {
             to={to}
             aria-current={open ? 'true' : undefined}
             className={cn(
-                'block rounded-2xl border border-border px-4 py-3 transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring',
+                'block rounded-2xl border border-border shadow-box px-4 py-3 transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring',
                 open && 'border-accent bg-surface-subtle',
             )}
         >
@@ -73,7 +73,7 @@ function Details({ id, back, news }) {
                 </div>
             )}
             {order && (
-                <div className="space-y-6 rounded-2xl border border-border p-5 sm:p-6">
+                <div className="space-y-6 rounded-2xl border border-border shadow-box p-5 sm:p-6">
                     <div>
                         <OrderStatusPill status={order.status} forStore className="block" />
                         <h2 className="mt-2 text-title font-bold break-words text-ink">

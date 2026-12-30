@@ -109,7 +109,7 @@ export default function AdminRegistrationsPage() {
                                         aria-current={String(item.id) === id ? 'true' : undefined}
                                         onClick={() => setDone(null)}
                                         className={cn(
-                                            'block rounded-2xl border border-border px-4 py-3 transition-colors hover:bg-surface-subtle',
+                                            'block rounded-2xl border border-border shadow-box px-4 py-3 transition-colors hover:bg-surface-subtle',
                                             String(item.id) === id &&
                                                 'border-accent bg-accent-subtle hover:bg-accent-subtle',
                                         )}
@@ -252,7 +252,7 @@ function Details({ id, back, onDecided }) {
     return (
         <div>
             {backLink}
-            <div className="rounded-2xl border border-border p-5 sm:p-6">
+            <div className="rounded-2xl border border-border shadow-box p-5 sm:p-6">
                 <span className="rounded-full bg-navy-2-subtle px-2.5 py-0.5 text-caption font-medium text-navy-2">
                     {t(`admin.role_${registration.role}`)}
                 </span>

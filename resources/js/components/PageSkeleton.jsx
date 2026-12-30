@@ -86,7 +86,7 @@ export function QueueSkeleton() {
         <Loading kind="queue">
             <div className="space-y-2">
                 {[1, 2, 3, 4].map((row) => (
-                    <div key={row} className="rounded-2xl border border-border px-4 py-3">
+                    <div key={row} className="rounded-2xl border border-border shadow-box px-4 py-3">
                         <div className="flex justify-between gap-3">
                             <Skeleton className="h-4 w-1/2" />
                             <Skeleton className="h-5 w-14 rounded-full" />
@@ -104,7 +104,7 @@ export function QueueSkeleton() {
 export function DetailsSkeleton() {
     return (
         <Loading kind="details">
-            <div className="rounded-2xl border border-border p-5 sm:p-6">
+            <div className="rounded-2xl border border-border shadow-box p-5 sm:p-6">
                 <Skeleton className="h-5 w-16 rounded-full" />
                 <Skeleton className="mt-3 h-8 w-1/2 rounded-lg" />
                 <Skeleton className="mt-2 h-4 w-1/3" />
@@ -148,7 +148,7 @@ export function AccountsSkeleton({ view = 'grid' }) {
             {view === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {[1, 2, 3, 4, 5, 6].map((card) => (
-                        <div key={card} className="rounded-2xl border border-border p-5">
+                        <div key={card} className="rounded-2xl border border-border shadow-box p-5">
                             <div className="flex justify-between gap-3">
                                 <Skeleton className="h-5 w-16 rounded-full" />
                                 <Skeleton className="h-5 w-16 rounded-full" />
@@ -160,7 +160,7 @@ export function AccountsSkeleton({ view = 'grid' }) {
                     ))}
                 </div>
             ) : (
-                <div className="divide-y divide-border rounded-2xl border border-border">
+                <div className="divide-y divide-border rounded-2xl border border-border shadow-box">
                     {[1, 2, 3, 4, 5].map((row) => (
                         <div key={row} className="flex items-center gap-5 px-5 py-4">
                             <div className="flex-1 space-y-2">
@@ -220,7 +220,7 @@ export function AccountDetailsSkeleton() {
 export function CategoriesSkeleton() {
     return (
         <Loading kind="categories">
-            <div className="divide-y divide-border rounded-2xl border border-border">
+            <div className="divide-y divide-border rounded-2xl border border-border shadow-box">
                 {[1, 2, 3, 4].map((row) => (
                     <div key={row} className="flex items-center justify-between gap-3 p-4 sm:px-5">
                         <div className="flex-1 space-y-2">
@@ -253,7 +253,7 @@ export function CategoriesPageSkeleton() {
 export function ProductsSkeleton() {
     return (
         <Loading kind="products">
-            <div className="rounded-2xl border border-border">
+            <div className="rounded-2xl border border-border shadow-box">
                 <div className="flex gap-6 border-b border-border px-3 py-3.5">
                     {[1, 2, 3, 4, 5].map((cell) => (
                         <Skeleton key={cell} className="h-3.5 flex-1" />
@@ -298,7 +298,7 @@ export function DirectorySkeleton({ view = 'grid' }) {
             {view === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {[1, 2, 3, 4, 5, 6].map((card) => (
-                        <div key={card} className="space-y-4 rounded-2xl border border-border p-5">
+                        <div key={card} className="space-y-4 rounded-2xl border border-border shadow-box p-5">
                             <Skeleton className="size-12 rounded-xl" />
                             <Skeleton className="h-5 w-2/3" />
                             <Skeleton className="h-4 w-1/3" />
@@ -306,7 +306,7 @@ export function DirectorySkeleton({ view = 'grid' }) {
                     ))}
                 </div>
             ) : (
-                <div className="divide-y divide-border rounded-2xl border border-border">
+                <div className="divide-y divide-border rounded-2xl border border-border shadow-box">
                     {[1, 2, 3, 4, 5].map((row) => (
                         <div key={row} className="flex items-center justify-between gap-4 px-5 py-4">
                             <Skeleton className="h-4 w-1/3" />
@@ -326,7 +326,7 @@ export function CatalogSkeleton({ view = 'grid' }) {
             {view === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {[1, 2, 3, 4, 5, 6].map((card) => (
-                        <div key={card} className="space-y-3 rounded-2xl border border-border p-5">
+                        <div key={card} className="space-y-3 rounded-2xl border border-border shadow-box p-5">
                             <Skeleton className="h-5 w-24 rounded-full" />
                             <Skeleton className="h-4 w-3/4" />
                             <div className="flex justify-between border-t border-border pt-3">
@@ -337,7 +337,7 @@ export function CatalogSkeleton({ view = 'grid' }) {
                     ))}
                 </div>
             ) : (
-                <div className="rounded-2xl border border-border">
+                <div className="rounded-2xl border border-border shadow-box">
                     {[1, 2, 3, 4, 5, 6].map((row) => (
                         <div
                             key={row}
@@ -377,7 +377,7 @@ export function BrowsePageSkeleton() {
 export function CartSkeleton({ view = 'grid' }) {
     const line = (key) =>
         view === 'grid' ? (
-            <div key={key} className="space-y-3 rounded-2xl border border-border bg-surface p-4">
+            <div key={key} className="space-y-3 rounded-2xl border border-border shadow-box bg-surface p-4">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3.5 w-1/2" />
                 <div className="flex justify-between border-t border-border pt-3">
@@ -396,12 +396,18 @@ export function CartSkeleton({ view = 'grid' }) {
     const groups = (
         <div className="space-y-4">
             {[1, 2].map((group) => (
-                <div key={group} className="space-y-4 rounded-2xl border border-border p-4 sm:p-5">
+                <div key={group} className="space-y-4 rounded-2xl border border-border shadow-box p-4 sm:p-5">
                     <div className="flex justify-between">
                         <Skeleton className="h-6 w-48" />
                         <Skeleton className="h-4 w-16" />
                     </div>
-                    <div className={view === 'grid' ? 'grid gap-3 sm:grid-cols-2' : 'rounded-2xl border border-border'}>
+                    <div
+                        className={
+                            view === 'grid'
+                                ? 'grid gap-3 sm:grid-cols-2'
+                                : 'rounded-2xl border border-border shadow-box'
+                        }
+                    >
                         {[1, 2].map((item) => line(item))}
                     </div>
                 </div>
@@ -416,7 +422,7 @@ export function CartSkeleton({ view = 'grid' }) {
             ) : (
                 <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     {groups}
-                    <div className="space-y-5 rounded-2xl border border-border p-5">
+                    <div className="space-y-5 rounded-2xl border border-border shadow-box p-5">
                         <Skeleton className="h-6 w-28" />
                         <Skeleton className="h-4 w-full" />
                         <Skeleton className="h-4 w-full" />
@@ -455,7 +461,7 @@ export function IncomingOrdersSkeleton({ view = 'grid' }) {
             {view === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {[1, 2, 3, 4, 5, 6].map((card) => (
-                        <div key={card} className="rounded-2xl border border-border p-5">
+                        <div key={card} className="rounded-2xl border border-border shadow-box p-5">
                             <div className="flex justify-between gap-3">
                                 <Skeleton className="h-5 w-1/2" />
                                 <Skeleton className="h-5 w-20 rounded-full" />
@@ -469,7 +475,7 @@ export function IncomingOrdersSkeleton({ view = 'grid' }) {
                     ))}
                 </div>
             ) : (
-                <div className="divide-y divide-border rounded-2xl border border-border">
+                <div className="divide-y divide-border rounded-2xl border border-border shadow-box">
                     {[1, 2, 3, 4, 5].map((row) => (
                         <div key={row} className="flex items-center gap-5 px-5 py-4">
                             <div className="flex-1 space-y-2">
@@ -535,7 +541,7 @@ export function HistorySkeleton() {
         <Loading kind="history">
             <div className="space-y-2">
                 {[1, 2, 3, 4, 5].map((row) => (
-                    <div key={row} className="rounded-2xl border border-border px-4 py-3">
+                    <div key={row} className="rounded-2xl border border-border shadow-box px-4 py-3">
                         <div className="flex justify-between gap-3">
                             <Skeleton className="h-5 w-1/2" />
                             <Skeleton className="h-5 w-20 rounded-full" />
@@ -554,7 +560,7 @@ export function HistorySkeleton() {
 /** One of the store's orders while it loads: status, supplier, three steps of the timeline and two lines. */
 export function HistoryOrderSkeleton() {
     return (
-        <Loading kind="history-order" className="rounded-2xl border border-border p-5 sm:p-6">
+        <Loading kind="history-order" className="rounded-2xl border border-border shadow-box p-5 sm:p-6">
             <Skeleton className="h-5 w-24 rounded-full" />
             <Skeleton className="mt-3 h-8 w-1/2 rounded-lg" />
             <Skeleton className="mt-2 h-4 w-1/3" />
@@ -603,7 +609,9 @@ export function NotificationsSkeleton({ rows = 6, framed = true }) {
         <Loading kind="notifications">
             <div
                 className={
-                    framed ? 'divide-y divide-border rounded-2xl border border-border' : 'divide-y divide-border'
+                    framed
+                        ? 'divide-y divide-border rounded-2xl border border-border shadow-box'
+                        : 'divide-y divide-border'
                 }
             >
                 {Array.from({ length: rows }, (_, row) => (

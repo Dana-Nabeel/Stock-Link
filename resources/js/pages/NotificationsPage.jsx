@@ -50,7 +50,7 @@ function List({ answer, page, onPage, onRetry }) {
                 {items.length > 0 && (
                     <ul
                         aria-label={t('notifications.title')}
-                        className="divide-y divide-border overflow-hidden rounded-2xl border border-border"
+                        className="divide-y divide-border overflow-hidden rounded-2xl border border-border shadow-box"
                     >
                         {items.map((item) => (
                             <li key={item.id} data-reveal>

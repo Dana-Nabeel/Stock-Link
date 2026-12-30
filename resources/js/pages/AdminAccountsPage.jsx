@@ -27,7 +27,7 @@ function AccountCard({ account, to }) {
         <Link
             id={`account-${account.id}`}
             to={to}
-            className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex h-full flex-col gap-4 rounded-2xl border border-border shadow-box bg-surface p-5 transition-colors hover:border-accent hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring"
         >
             <span className="flex items-start justify-between gap-3">
                 <RolePill role={account.role} />
@@ -241,7 +241,7 @@ export default function AdminAccountsPage() {
                         className={
                             view === 'grid'
                                 ? 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
-                                : 'divide-y divide-border rounded-2xl border border-border'
+                                : 'divide-y divide-border rounded-2xl border border-border shadow-box'
                         }
                     >
                         {items.map((account) => (

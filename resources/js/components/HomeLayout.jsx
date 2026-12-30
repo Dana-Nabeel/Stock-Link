@@ -21,7 +21,7 @@ export function HomeLayout({ children }) {
                     <div className="flex items-start gap-4">
                         <AppSidebar />
                         <div className="flex min-h-[calc(100vh-1rem)] min-w-0 flex-1 flex-col gap-2">
-                            <header className="flex items-center justify-between gap-4 rounded-[28px] bg-surface px-5 py-4 sm:px-10 lg:justify-end">
+                            <header className="flex items-center justify-between gap-4 rounded-[28px] bg-surface shadow-box px-5 py-4 sm:px-10 lg:justify-end">
                                 <Logo className="lg:hidden" />
                                 <div className="flex items-center gap-2 sm:gap-3">
                                     <LanguageToggle />
@@ -29,7 +29,7 @@ export function HomeLayout({ children }) {
                                 </div>
                             </header>
                             <MobileNav />
-                            <main className="flex-1 rounded-[28px] bg-surface px-5 py-8 sm:p-10">
+                            <main className="flex-1 rounded-[28px] bg-surface shadow-box px-5 py-8 sm:p-10">
                                 <div className="mx-auto w-full max-w-6xl">{children}</div>
                             </main>
                         </div>

@@ -112,7 +112,7 @@ export default function StoreCatalogPage() {
                                     <li
                                         key={item.id}
                                         data-reveal
-                                        className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-surface p-5"
+                                        className="flex h-full flex-col gap-3 rounded-2xl border border-border shadow-box bg-surface p-5"
                                     >
                                         <span className="w-fit rounded-full bg-navy-2-subtle px-2.5 py-0.5 text-caption font-medium text-navy-2">
                                             {category(item)}
@@ -132,7 +132,7 @@ export default function StoreCatalogPage() {
                             </ul>
                         )}
                         {items.length > 0 && view === 'list' && (
-                            <div className="rounded-2xl border border-border">
+                            <div className="rounded-2xl border border-border shadow-box">
                                 <Table>
                                     <TableHeader>
                                         <TableRow className="hover:bg-transparent">

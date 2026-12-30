@@ -36,6 +36,9 @@
     --color-success: #0a6360;
     --color-success-subtle: #e0f4f3;
 
+    /* Boxes (design-system.md, "Boxes"): the one shadow of cards, lists, tables and the page's white frames. */
+    --shadow-box: 0 1px 3px --alpha(var(--color-ink) / 10%), 0 8px 20px --alpha(var(--color-ink) / 10%);
+
     /* shadcn/ui names mapped to our tokens */
     --color-background: var(--color-canvas);
     --color-foreground: var(--color-ink);

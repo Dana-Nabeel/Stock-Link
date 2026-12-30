@@ -176,7 +176,7 @@ export default function AdminCategoriesPage() {
                         </div>
                     )}
                     {items.length > 0 && (
-                        <ul className="divide-y divide-border rounded-2xl border border-border">
+                        <ul className="divide-y divide-border rounded-2xl border border-border shadow-box">
                             {items.map((item) => (
                                 <CategoryRow
                                     key={`${item.id}:${item.name_ar}:${item.name_en}:${item.is_active}`}

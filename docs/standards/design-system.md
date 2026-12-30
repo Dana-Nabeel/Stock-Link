@@ -123,6 +123,18 @@ The sidebar is the navigation for the store, supplier and administrator screens:
 4. Below the menu each role gets a small calendar: delivery dates for a store, preparation dates for a supplier,
    registration requests for the administrator. The week starts on Saturday, and today is a filled `accent` circle.
 
+### Boxes
+
+On signed-in pages every box stands a little above the page (owner's request, 2026-12-30). There is one shadow for all of them,
+`shadow-box`: soft, navy, and falling downwards.
+
+1. It goes on the white frames of the page (header, main area) and on every card, list and table with an outline,
+   together with the outline. The log in and registration pages stay flat.
+2. Skeletons of these boxes have it too, so nothing changes shape when the content arrives.
+3. Tinted notes inside a card (`surface-subtle`, `warning-subtle` and the like), form fields, buttons and pills stay
+   flat. So do dashed boxes, which mark an empty place.
+4. Dialogs, side panels, menus and alerts float over the page and keep their own, larger shadows.
+
 ### Logo
 
 The mark is the "SL" monogram redrawn as one continuous double-line stroke. The files are in `docs/standards/brand/`:
