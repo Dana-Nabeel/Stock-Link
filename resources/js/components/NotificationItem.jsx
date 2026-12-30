@@ -1,5 +1,6 @@
-import { BadgeCheck, Bell, Check, ClipboardCheck, Clock, Inbox, Package, X } from 'lucide-react';
+import { BadgeCheck, Ban, Bell, Check, ClipboardCheck, Clock, Inbox, Package, X } from 'lucide-react';
 import { Link } from 'react-router';
+import { useAccount } from '@/lib/account';
 import { useLanguage } from '@/lib/i18n';
 import { noticeParts, noticePath, noticeTime } from '@/lib/notice';
 import { cn } from '@/lib/utils';
@@ -12,6 +13,7 @@ const RED = 'bg-danger-subtle text-danger';
 const looks = {
     'order.submitted': [Inbox, NAVY],
     'registration.submitted': [ClipboardCheck, NAVY],
+    'order.cancelled_account_deactivated': [Ban, RED],
     confirmed: [Check, NAVY],
     ready: [Package, NAVY],
     completed: [BadgeCheck, TEAL],
@@ -32,7 +34,7 @@ export function NoticeIcon({ item }) {
 /** Story 9: one notification; opening it marks it as read and goes to its order or registration request. */
 export function NotificationItem({ item, read, onOpen }) {
     const { language, t } = useLanguage();
-    const path = noticePath(item);
+    const path = noticePath(item, useAccount()?.role);
     const [before, reference, after] = noticeParts(item.text);
     const className = cn(
         'flex w-full items-start gap-3 px-4 py-3.5 text-start transition-colors hover:bg-track focus-visible:-outline-offset-2',

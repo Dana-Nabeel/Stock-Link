@@ -58,12 +58,13 @@ function Details({ order }) {
 
 /**
  * Stories 7 and 15: one incoming order in the side panel (owner's choice, 2026-12-27) with the store's note, its lines
- * and the next step. After a step the panel and the list behind it load again.
+ * and the next step. After a step, and when a notification says an order
+ * changed, the panel and the list behind it load again.
  */
-export function OrderPanel({ id, onChanged }) {
+export function OrderPanel({ id, news, onChanged }) {
     const { language, t } = useLanguage();
     const [version, setVersion] = useState(0);
-    const answer = useAnswer(`/supplier/orders/${id}`, `${language}:${id}:${version}`, language);
+    const answer = useAnswer(`/supplier/orders/${id}`, `${language}:${id}:${version}`, language, news);
     const [outcome, setOutcome] = useState(null);
     const [asked, setAsked] = useState({ step: null, open: false });
     const result = useRef(null);

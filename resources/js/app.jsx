@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { AuthLayout } from '@/components/AuthLayout';
 import { HomeLayout } from '@/components/HomeLayout';
 import {
+    AccountsPageSkeleton,
     AdminQueueSkeleton,
     BrowsePageSkeleton,
     CartPageSkeleton,
@@ -25,6 +26,7 @@ const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
 const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmailPage'));
 const ReapplyPage = lazy(() => import('@/pages/ReapplyPage'));
 const AdminRegistrationsPage = lazy(() => import('@/pages/AdminRegistrationsPage'));
+const AdminAccountsPage = lazy(() => import('@/pages/AdminAccountsPage'));
 const AdminCategoriesPage = lazy(() => import('@/pages/AdminCategoriesPage'));
 const SupplierProductsPage = lazy(() => import('@/pages/SupplierProductsPage'));
 const SupplierOrdersPage = lazy(() => import('@/pages/SupplierOrdersPage'));
@@ -72,6 +74,7 @@ createRoot(document.getElementById('app')).render(
                             path="/admin/registrations/:id?"
                             element={page(AdminRegistrationsPage, AdminQueueSkeleton)}
                         />
+                        <Route path="/admin/accounts/:id?" element={page(AdminAccountsPage, AccountsPageSkeleton)} />
                         <Route path="/admin/categories" element={page(AdminCategoriesPage, CategoriesPageSkeleton)} />
                         <Route path="/supplier/products" element={page(SupplierProductsPage, ProductsPageSkeleton)} />
                         <Route

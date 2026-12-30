@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useAccount } from '@/lib/account';
 import { get, post } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n';
 import { connectLive } from '@/lib/live';
@@ -19,6 +20,7 @@ const NotificationsContext = createContext(null);
 export function NotificationsProvider({ children }) {
     const { language, t } = useLanguage();
     const navigate = useNavigate();
+    const role = useAccount()?.role;
     const [feed, setFeed] = useState(EMPTY);
     const [readIds, setReadIds] = useState(() => new Set());
     const [live, setLive] = useState(false);
@@ -149,7 +151,7 @@ export function NotificationsProvider({ children }) {
         }
 
         const { showNotice } = await import('@/lib/noticeToast');
-        const path = noticePath(item);
+        const path = noticePath(item, role);
         showNotice({
             item,
             text: item.text,
@@ -224,7 +226,7 @@ export function NotificationsProvider({ children }) {
         () => ({
             // Texts come in one language: after a switch nothing is shown until the new ones arrive.
             answer: feed.language === language ? feed.answer : null,
-            newest: (type) => feed.answer?.data?.items?.find((item) => item.type === type)?.id ?? null,
+            newest: (types) => feed.answer?.data?.items?.find((item) => types.includes(item.type))?.id ?? null,
             loaded: feed.answer?.status === 200,
             unread: feed.unread,
             isRead: (item) => item.is_read || readIds.has(item.id),
@@ -245,12 +247,12 @@ export function useNotifications() {
 }
 
 /**
- * Counts up when a notification of this type arrives, live or found after a lost connection, so the page it is about
+ * Counts up when a notification of one of these types arrives, live or found after a lost connection, so the page it is about
  * can read its data again.
  */
-export function useNews(type) {
+export function useNews(...types) {
     const { newest, loaded } = useNotifications();
-    const id = newest(type);
+    const id = newest(types);
     const [seen, setSeen] = useState({ id: undefined, count: 0 });
     if (loaded && seen.id !== id) {
         setSeen({ id, count: seen.id === undefined ? 0 : seen.count + 1 });
