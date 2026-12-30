@@ -7,6 +7,9 @@ return [
     'ReapplicationReceived' => 'Your updated request was sent to the administrator for review.',
     'RegistrationApproved' => 'The request was approved, and its owner was emailed.',
     'RegistrationRejected' => 'The request was rejected, and the reason was emailed to its owner.',
+    'AccountDeactivated' => 'The account was deactivated and its open orders were cancelled.',
+    'AccountReactivated' => 'The account was reactivated, and its owner can log in again.',
+    'AccountNotApproved' => 'This registration is not approved, so its account cannot be changed.',
 
     'fields' => [
         'role' => 'account type',

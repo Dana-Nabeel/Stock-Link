@@ -8,12 +8,14 @@ use Illuminate\Http\JsonResponse;
 final class ApiResponse
 {
     /**
+     * The message is the code's text in `errors`, unless `$message` says it better for this reader.
+     *
      * @param  array<string, mixed>  $details
      * @param  array<string, string|int>  $headers
      */
-    public static function error(string $code, int $status, array $details = [], array $headers = []): JsonResponse
+    public static function error(string $code, int $status, array $details = [], array $headers = [], ?string $message = null): JsonResponse
     {
-        return self::body($code, (string) __('errors.'.$code), $status, $details, $headers);
+        return self::body($code, $message ?? (string) __('errors.'.$code), $status, $details, $headers);
     }
 
     /**

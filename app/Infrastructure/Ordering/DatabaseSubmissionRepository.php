@@ -11,6 +11,7 @@ use App\Domain\Ordering\Ports\SubmissionRepository;
 use App\Domain\Ordering\Submission;
 use App\Domain\Ordering\SubmissionLine;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 
 /** Submissions and orders, always reached through the store of the logged-in user (threat model 6, "Spoofing"). */
 final readonly class DatabaseSubmissionRepository implements SubmissionRepository
@@ -28,7 +29,11 @@ final readonly class DatabaseSubmissionRepository implements SubmissionRepositor
         return $row === null ? null : new Submission((string) $row->note_hash, $this->orders((int) $row->id), true);
     }
 
-    /** `FOR SHARE` on all four tables: a price, stock, product or supplier account cannot change until the commit. */
+    /**
+     * `FOR SHARE` on all four tables: a price, stock, product or supplier account cannot change until the commit. A store
+     * that was deactivated while this submission waited for its lock has nothing to send (Story 11); its session is
+     * already closed, so the next request logs it out.
+     */
     public function lines(int $storeId): array
     {
         return $this->db->table('cart_items')
@@ -36,6 +41,10 @@ final readonly class DatabaseSubmissionRepository implements SubmissionRepositor
             ->join('suppliers', 'suppliers.id', '=', 'products.supplier_id')
             ->join('users', 'users.id', '=', 'suppliers.user_id')
             ->where('cart_items.store_id', $storeId)
+            ->whereExists(fn (Builder $owner) => $owner->from('stores')
+                ->join('users as owners', 'owners.id', '=', 'stores.user_id')
+                ->whereColumn('stores.id', 'cart_items.store_id')
+                ->where('owners.status', 'active'))
             ->orderBy('products.id')
             ->sharedLock()
             ->get(['cart_items.id', 'cart_items.product_id', 'products.supplier_id', 'products.name', 'cart_items.quantity',

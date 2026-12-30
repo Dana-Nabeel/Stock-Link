@@ -7,6 +7,9 @@ return [
     'ReapplicationReceived' => 'أُرسل طلبك المعدّل إلى المسؤول للمراجعة.',
     'RegistrationApproved' => 'اعتُمد الطلب، وأُرسلت رسالة إلى صاحبه.',
     'RegistrationRejected' => 'رُفض الطلب، وأُرسل السبب إلى صاحبه.',
+    'AccountDeactivated' => 'أُوقف الحساب، وأُلغيت طلباته المفتوحة.',
+    'AccountReactivated' => 'أُعيد تفعيل الحساب، ويستطيع صاحبه تسجيل الدخول.',
+    'AccountNotApproved' => 'لم يُعتمد طلب تسجيل هذا الحساب، فلا يمكن تغيير حالته.',
 
     'fields' => [
         'role' => 'نوع الحساب',
