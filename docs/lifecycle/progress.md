@@ -1,6 +1,6 @@
 # Progress — StockLink
 
-Updated: 2026-12-30
+Updated: 2026-12-31
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
@@ -23,6 +23,7 @@ Updated: 2026-12-30
 - [x] Story 11: Deactivate and Reactivate Accounts (Done)
 - [x] Story 12: Manage Product Categories (Done)
 - [x] Story 16: Log Out (Done; moved up from Could Have)
+- [x] Story 17: See the Current Month in the Sidebar (Done; owner's request)
 
 ## Done in iteration 0 (setup)
 
@@ -57,7 +58,7 @@ Updated: 2026-12-30
   normalised name keys, the 500 limit and one audit entry per change, `GET /api/categories` (cached, 120 requests a
   minute) and the `/api/admin/categories` routes, the `/admin/categories` screen, and the sidebar for signed-in pages
   (a row of links below 1024px). AC 12.3 and 12.4 read and edit products through test-only routes until Stories 3
-  and 4 add the real ones. The sidebar has no calendar and no "log out" yet: neither has a story
+  and 4 add the real ones. "Log out" came with Story 16 and the calendar with Story 17
 - Story 3: the add, edit and deactivate product use cases with the field limits of spec 4.1 (price normalised to two
   decimals), a new category must be active while a product may keep a deactivated one (AC 12.4), one audit entry per
   price change, the `/api/supplier/products` routes under `role:supplier` (50 a page, newest first), the
@@ -137,6 +138,9 @@ Updated: 2026-12-30
   beside the bell below 1024px (owner's choice, 2026-12-30). `useLogout` loads the log in page anew, and tells the
   browser's other tabs to leave through a `BroadcastChannel`. Log in now forgets the account kept in the page's memory:
   before, the next account on the same page saw the menu of the one whose session had ended
+- Story 17: a plain calendar of the current month at the foot of the sidebar, with today's number large and faint behind
+  the days (owner's choice, 2026-12-31). It is in the browser only: `useToday` reads the day in Gaza every 30 seconds
+  and when the page is shown again. Its rows become lower on short windows; below about 640px of height it scrolls
 - CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
   Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
   the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
@@ -148,7 +152,7 @@ Updated: 2026-12-30
 
 ## Next
 
-- A story for the sidebar calendar (design-system.md "Sidebar" item 4), when the owner wants it
+- Every approved story is built; the next one is the owner's choice
 
 ## Open questions
 
