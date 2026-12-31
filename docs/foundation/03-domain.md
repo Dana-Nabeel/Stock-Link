@@ -23,7 +23,7 @@
 | **Account Status**          | Whether a user may use the platform: `active` or `suspended` (deactivated by an administrator).                | `AccountStatus`                    |
 | **Login Attempts**          | The count of consecutive failed logins for one normalised email, and the end of its lock.                     | `LoginAttempts`                    |
 | **Lock**                    | The 15-minute period after five consecutive failures during which every login for that email fails.          | error `AccountLocked`              |
-| **Session**                 | The logged-in state of one browser: an HttpOnly cookie whose data is stored server-side with the user id; deleted on deactivation. | `sessions` (database driver) |
+| **Session**                 | The logged-in state of one browser: an HttpOnly cookie whose data is stored server-side with the user id; deleted on log out and on deactivation. | `sessions` (database driver) |
 | **Category**                | An administrator-managed product class with an Arabic and an English name; active or inactive.                 | `Category`                         |
 | **Product**                 | An item in one supplier's catalog with category, unit, price and stock.                                        | `Product`                          |
 | **Available Product**       | A product with `is_active = true` whose supplier is approved and active; only these are shown to store owners. | `Product::isAvailable()`           |
@@ -89,6 +89,7 @@ category flag, and is always written with its subject; "available" is the store-
 | 33 | Status changes are never updated or deleted.                                                                    | DB: triggers reject `UPDATE` and `DELETE` on `order_status_changes` (NFR-6). |
 | 34 | Price changes, category changes and account deactivation or reactivation each write one audit entry.            | Code: the use case writes the entry in the same transaction (spec 4.1). |
 | 35 | A suspended or no longer approved account is logged out on its next request and its live connections are closed. | Code: account re-read per request; deactivation deletes sessions and calls Reverb's terminate-connections API for the user (AC 11.1). |
+| 36 | Logging out ends only the session of the browser it is used in, and that browser receives no live event afterwards. | Code: the session id comes from the request's own cookie; the user's live connections are closed after the session is deleted, and only a browser whose session is valid can subscribe again (AC 16.1–16.3, 16.7). |
                                         |
 
 ---
@@ -381,6 +382,7 @@ Sessions are also read on every authenticated request; that read is not repeated
 | **13: Register + Verify**  | C, R, U          | —              | C, R, U   | C, R, U | C, R, U       | —          | —          | —              | —          | —           | —      | —           | —              | C             |
 | **11: Deactivate**        | R, U             | —              | R         | R       | —             | D          | —          | —              | —          | —           | R, U   | —           | C              | C             |
 | **12: Categories**        | —                | —              | —         | —       | —             | —          | C, R, U    | R              | —          | —           | —      | —           | —              | —             |
+| **16: Log out**           | —                | —              | —         | —       | —             | D          | —          | —              | —          | —           | —      | —           | —              | —             |
 
 `audit_log` is written by Stories 3, 11 and 12 (C) and `order_reference_counters` by Story 6 (C, U); neither is read by a
 story. Every iteration-1 entity is touched by at least one story, and every story touches at least one entity.

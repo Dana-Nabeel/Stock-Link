@@ -37,10 +37,10 @@ token gets HTTP 419.
   (U32, U33), account deactivation (U34), category management (U36), product catalog (U6, U7), supplier directory and
   catalog browsing (U17, U18), cart (U20, U21), order submission (U22), supplier order dashboard and status updates
   (U12, U13), automatic expiry of pending orders after 72 hours, order history and timeline (U23), real-time
-  notifications (U38).
+  notifications (U38), logout (U16, U30, U37).
 - **Should Have (iteration 2):** bulk price update (U10), price lock (U11), product search (U19), order cancellation by
   the store (U24), PDF invoice (U25), AI recommendations (U26), analytics (U14, U27, U35), favorite suppliers (U28).
-- **Could Have:** password reset (U5), profile updates (U15, U29), logout (U16, U30, U37).
+- **Could Have:** password reset (U5), profile updates (U15, U29).
 - **Won't Have (v1):** native mobile apps, ERP or accounting integration, GPS delivery tracking, online payments.
 
 ---
@@ -473,6 +473,42 @@ Conventions of this story:
 
 ---
 
+### Story 16: Log Out
+
+Moved up from "Could Have" (U16, U30, U37) by the project owner on 2026-12-30. One story covers the three roles.
+
+**As a** logged-in store owner, supplier or administrator,  
+**I want to** log out of the browser I am using,  
+**So that** the next person at this computer cannot open my account.
+
+Conventions of this story:
+
+- **This browser only.** Logging out ends the session of the browser it is used in, with all its tabs. Sessions of the
+  same account in other browsers stay.
+- **No question first.** One press logs out. Everything saved stays, the cart too; text typed into a form and not sent
+  is discarded.
+- **No record.** Logging out writes no `audit_log` row and sends no notification or email.
+- **Rate limit.** That of every other authenticated route (4.1).
+
+| ID    | Given                                                                                                                | When                                                                   | Then |
+| :---- | :------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------- | :--- |
+| 16.1  | A store owner, a supplier and an administrator, each logged in                                                       | Each logs out                                                          | HTTP 204 with an empty body; that session no longer exists on the server |
+| 16.2  | A user who logged out, and a copy of the session cookie from before                                                  | A request is sent with the old cookie                                  | `Unauthenticated` |
+| 16.3  | One account logged in on browsers A and B                                                                            | The user logs out on A                                                 | The next request from A gets `Unauthenticated`; the next request from B succeeds |
+| 16.4  | A store owner with 2 lines in the cart and 1 `pending` order                                                         | The store owner logs out and logs in again                             | The cart has the same 2 lines and quantities; the order is still `pending` |
+| 16.5  | A visitor without a session, and a user whose session has ended                                                      | Each sends the log out request                                         | `Unauthenticated`; nothing changes |
+| 16.6  | A logged-in user                                                                                                     | The log out request is sent without a valid CSRF token                 | `CsrfTokenMismatch`; the user is still logged in |
+| 16.7  | One account with live connections open on browsers A and B, and the live server running                              | The user logs out on A, then a notification is created for the account | No tab of A receives it; B shows it without a page reload, within 60 seconds |
+| 16.8  | A logged-in user, and the live server is down                                                                        | The user logs out                                                      | HTTP 204 and the session has ended, as in 16.1 |
+| 16.9  | A logged-in user on the home page, and one on the notifications page, at 1366×768, 820×1180 and 390×844 (end-to-end) | The user presses "Log out"                                             | The log in page opens; the button is reachable by keyboard and has its text in Arabic and English |
+| 16.10 | A user who has just logged out (end-to-end)                                                                          | The user presses the browser's Back button                             | The account's business name, person name and the data of the page before are not shown |
+| 16.11 | A store owner who logged out (end-to-end)                                                                            | A supplier logs in on the same browser, without a page reload          | The sidebar, menu, notifications and unread count are the supplier's; nothing of the store owner's is shown |
+| 16.12 | A user whose session has already ended (end-to-end)                                                                  | The user presses "Log out"                                             | The log in page opens, with no error message |
+| 16.13 | A logged-in user whose log out request gets no answer, or any error other than `Unauthenticated` (end-to-end)        | The user presses "Log out"                                             | The page stays, a message asks to try again, and the button works again |
+| 16.14 | A logged-in user with a slow request still running                                                                   | The user logs out, then the slow request finishes                      | The next request from that browser gets `Unauthenticated`: the finished request does not bring the session back |
+
+---
+
 ## 5. Non-Functional Requirements (NFRs)
 
 | ID        | Quality Attribute  | Target Metric & Measurement Condition                                                                                                                                                         |
@@ -544,6 +580,7 @@ Conventions of this story:
 | The rate limits, size limits, pagination and audit records of section 4.1 apply to every story.                    | Project owner, 2026-12-22                             |
 | The administrator sees each applicant's name, email and phone before deciding (Story 14 replaces Story 2).            | Project owner, 2026-12-24                             |
 | A supplier sees an order's lines and the store's note before deciding (Story 15, beside Story 7).                    | Project owner, 2026-12-27                             |
+| Logging out ends the session of the current browser only, without a question first (Story 16).                       | Project owner, 2026-12-30                            |
 
 ---
 
