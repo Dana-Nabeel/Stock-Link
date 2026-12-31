@@ -142,7 +142,9 @@
         "suppliers": "Suppliers",
         "cart": "Cart",
         "orders": "Incoming orders",
-        "my_orders": "My orders"
+        "my_orders": "My orders",
+        "logout": "Log out",
+        "logout_failed": "We could not log you out, and your account is still open in this browser. Please try again."
     },
     "accounts": {
         "title": "Accounts",

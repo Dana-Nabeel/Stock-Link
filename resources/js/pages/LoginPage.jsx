@@ -4,6 +4,7 @@ import { FailureNotice } from '@/components/FailureNotice';
 import { FormField } from '@/components/FormField';
 import { PasswordField } from '@/components/PasswordField';
 import { Button } from '@/components/ui/button';
+import { forgetAccount } from '@/lib/account';
 import { useLanguage, useTitle } from '@/lib/i18n';
 import { useSubmit } from '@/lib/useSubmit';
 
@@ -25,6 +26,7 @@ export default function LoginPage() {
     const submit = async (event) => {
         const result = await form.submit(event);
         if (result.status === 200) {
+            forgetAccount();
             navigate('/home', { replace: true });
         }
     };

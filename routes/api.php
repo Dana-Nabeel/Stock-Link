@@ -6,6 +6,7 @@ use App\Http\Controllers\Catalog\ProductController;
 use App\Http\Controllers\Identity\AccountController;
 use App\Http\Controllers\Identity\CurrentAccountController;
 use App\Http\Controllers\Identity\EmailVerificationController;
+use App\Http\Controllers\Identity\LogoutController;
 use App\Http\Controllers\Identity\ReapplicationController;
 use App\Http\Controllers\Identity\RegistrationController;
 use App\Http\Controllers\Identity\RegistrationReviewController;
@@ -45,6 +46,9 @@ Route::middleware(['auth:sanctum', 'account.active', 'role:store'])->post('order
 // add `role:supplier`, `role:store` or `role:admin` (NFR-3).
 Route::middleware(['auth:sanctum', 'account.active', 'throttle:authenticated'])->group(function () {
     Route::get('me', CurrentAccountController::class);
+
+    // Story 16: log out of the current browser.
+    Route::delete('sessions/current', LogoutController::class);
 
     // Story 9: every user's own notifications, and the private channel they arrive on live.
     Route::prefix('notifications')->controller(NotificationController::class)->group(function () {
