@@ -39,10 +39,11 @@
 | **Order Status**            | `pending`, `confirmed`, `ready`, `completed`, `rejected` or `cancelled`.                                       | `OrderStatus`                      |
 | **Status Change**           | One transition of an order: from, to, actor (null for the system), reason and time. The ordered list is the order's **timeline**. | `OrderStatusChange`   |
 | **Expiry**                  | Cancellation of an order still `pending` 72 hours after creation, by the scheduled job or at the first action after that time. | `ExpirePendingOrders`, error `OrderExpired` |
-| **Reason Code**             | Why a status change happened: `supplier_reason` (free text given), `expired`, `supplier_deactivated`, `store_deactivated`. | `ReasonCode` enum |
-| **Reason Text**             | The free text a supplier or administrator types when rejecting; mandatory and never blank.                    | `reason_text`                      |
+| **Reason Code**             | Why a status change happened: `supplier_reason` and `store_reason` (free text given), `expired`, `supplier_deactivated`, `store_deactivated`. | `ReasonCode` enum |
+| **Reason Text**             | The free text a supplier or administrator types when rejecting, or a store owner when cancelling; mandatory and never blank. | `reason_text`                      |
 | **Notification**            | A message to one user about an event, stored as `type` + `data` with a read flag, rendered in the reader's language and pushed live on that user's private channel. | `Notification` |
-| **Price Lock**, **Invoice**, **Favorite** | Iteration-2 concepts (U11, U25, U28); listed so names stay stable, not built in iteration 1.     | `PriceLock`, `Invoice`, `Favorite` |
+| **Favorite**                | A supplier that one store marked to find it quickly; seen by that store only (Story 19).                       | `Favorite` (table `favorites`)     |
+| **Price Lock**, **Invoice** | Iteration-2 concepts (U11, U25); listed so names stay stable, not built yet.                                    | `PriceLock`, `Invoice`             |
 
 "Pending" always needs its subject: a *pending registration* (`ApprovalStatus::Pending`) and a *pending order*
 (`OrderStatus::Pending`) are different things. "Active" is likewise an account status, a product flag (`is_active`) or a
@@ -90,6 +91,11 @@ category flag, and is always written with its subject; "available" is the store-
 | 34 | Price changes, category changes and account deactivation or reactivation each write one audit entry.            | Code: the use case writes the entry in the same transaction (spec 4.1). |
 | 35 | A suspended or no longer approved account is logged out on its next request and its live connections are closed. | Code: account re-read per request; deactivation deletes sessions and calls Reverb's terminate-connections API for the user (AC 11.1). |
 | 36 | Logging out ends only the session of the browser it is used in, and that browser receives no live event afterwards. | Code: the session id comes from the request's own cookie; the user's live connections are closed after the session is deleted, and only a browser whose session is valid can subscribe again (AC 16.1–16.3, 16.7). |
+| 37 | A store has a supplier as a favorite at most once, and only that store sees it. | Both: primary key `(store_id, supplier_id)` with `INSERT ... ON CONFLICT DO NOTHING`; every query is scoped by the store of the session (AC 19.1, 19.4, 19.7). |
+| 38 | A store owner cancels only its own `pending` order, with a reason text; the stock does not change. | Both: the conditional update of #20; `CHECK` that `reason_text` is not blank when `reason_code = 'store_reason'` (AC 20.1–20.7). |
+| 39 | A password reset link works once, within 60 minutes, and only the newest one works; using it ends every session, live connection and login lock of the account. | Code: the single-use update of #8 with purpose `reset_password`; password, sessions, lock and audit entry change in one transaction, and the live connections are closed after it (AC 21.4–21.8). |
+| 40 | A reset request answers the same for every email, and one address gets at most three reset emails per hour. | Code: same status and body on every path; a limiter of its own keyed by the normalised email (AC 21.2, 21.9). |
+| 41 | A supplier or store owner changes only the name, business name and phone of their own account, and each change writes one audit entry. | Code: the use case takes only these fields and the user id of the session (AC 22.2, 22.6, 22.7). |
                                         |
 
 ---
@@ -165,10 +171,10 @@ erDiagram
   EMAIL_LINKS {
     bigint id PK
     bigint user_id FK
-    enum purpose "verify_email, reapply"
+    enum purpose "verify_email, reapply, reset_password"
     string token_hash UK
     timestamp sent_at
-    timestamp expires_at "sent_at + 24 h"
+    timestamp expires_at "sent_at + 24 h; + 60 min for reset_password"
     timestamp used_at
     timestamp revoked_at "set when a newer link is sent"
   }
@@ -251,8 +257,8 @@ erDiagram
     enum from_status "null for the first entry"
     enum to_status
     bigint changed_by FK "null when the system acts"
-    enum reason_code "supplier_reason, expired, supplier_deactivated, store_deactivated"
-    string reason_text "not blank when reason_code = supplier_reason"
+    enum reason_code "supplier_reason, store_reason, expired, supplier_deactivated, store_deactivated"
+    string reason_text "not blank when reason_code = supplier_reason or store_reason"
     timestamp changed_at
   }
   NOTIFICATIONS {
@@ -273,10 +279,11 @@ on `orders`), `order_status_changes` (AC 8.2), `orders.submission_id`, `order_it
 keys of invariant #17), `products.category_id` instead of free text, `phone` on the profiles, and notifications stored as
 `type` + `data` instead of a fixed title and body (invariant #28).
 
-### 3b. Iteration 2 (not built in iteration 1)
+### 3b. Iteration 2
 
 `INVOICES` (order_id, invoice_number UK, pdf_path, issued_at), `PRICE_LOCKS` (product_id, store_id, locked_price,
-valid_from, valid_until) and `FAVORITES` (store_id, supplier_id) stay as in the report until their stories are written.
+valid_from, valid_until) stay as in the report until their stories are written. `FAVORITES` (store_id, supplier_id,
+created_at; primary key of both ids) comes with Story 19.
 
 ---
 
@@ -287,7 +294,7 @@ stateDiagram-v2
   [*] --> pending : store submits cart
   pending --> confirmed : supplier confirms (stock reduced)
   pending --> rejected : supplier rejects (reason text required)
-  pending --> cancelled : expired after 72 h (system) or account deactivated (administrator)
+  pending --> cancelled : cancelled by the store (reason text required), expired after 72 h (system) or account deactivated (administrator)
   confirmed --> ready : supplier marks ready for pickup
   confirmed --> cancelled : account deactivated (administrator, stock returned)
   ready --> completed : supplier marks collected
@@ -297,7 +304,7 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
-Store-initiated cancellation (U24, iteration 2) will reuse `pending --> cancelled`. Suppliers and store owners can never
+A store owner cancels only a `pending` order, with a reason (Story 20). Suppliers and store owners can never
 cancel or reject after `confirmed`; only the deactivation of either account cancels a `confirmed` or `ready` order
 (spec Q2, decided 2026-12-18).
 
@@ -383,7 +390,12 @@ Sessions are also read on every authenticated request; that read is not repeated
 | **11: Deactivate**        | R, U             | —              | R         | R       | —             | D          | —          | —              | —          | —           | R, U   | —           | C              | C             |
 | **12: Categories**        | —                | —              | —         | —       | —             | —          | C, R, U    | R              | —          | —           | —      | —           | —              | —             |
 | **16: Log out**           | —                | —              | —         | —       | —             | D          | —          | —              | —          | —           | —      | —           | —              | —             |
+| **18: Search** | R | — | R | — | — | — | R | R | — | — | — | — | — | — |
+| **19: Favorites** | R | — | R | R | — | — | — | — | — | — | — | — | — | — |
+| **20: Cancel an order** | — | — | R | R | — | — | — | — | — | — | R, U | — | C | C |
+| **21: Reset password** | R, U | U | — | — | C, R, U | D | — | — | — | — | — | — | — | — |
+| **22: Profile** | R, U | — | R, U | R, U | — | — | — | — | — | — | — | — | — | — |
 
-`audit_log` is written by Stories 3, 11 and 12 (C) and `order_reference_counters` by Story 6 (C, U); neither is read by a
+`favorites` is created, read and deleted by Story 19 only. `audit_log` is written by Stories 3, 11, 12, 21 and 22 (C) and `order_reference_counters` by Story 6 (C, U); neither is read by a
 story. Every iteration-1 entity is touched by at least one story, and every story touches at least one entity.
 Iteration-2 entities (section 3b) are intentionally untouched.

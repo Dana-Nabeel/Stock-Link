@@ -3,6 +3,7 @@
 > **Governance Foundation Document 02:** Formal User Stories & Gherkin Acceptance Criteria.
 > Iteration 1 covers the Green-priority use cases of the FYP report (section 3.2.6) plus registration (U2, U3),
 > account deactivation (U34) and category management (U36), moved up by the project owner on 2026-12-18.
+> Iteration 2 starts with Stories 18 to 22.
 > Approved stories are never edited: deprecate and replace instead.
 
 ---
@@ -24,7 +25,7 @@ documented, timestamped status pipeline. Fulfilment is pickup: the store owner c
 | **System Administrator** | Approve or reject registrations; deactivate and reactivate supplier and store accounts; manage categories; see own notifications.   |
 | **Visitor**              | View the landing page, submit a registration request, use a re-application link, log in. No access to catalogs, orders or prices. |
 
-Public API routes (no session): registration, email verification, re-application, login. Every other API route requires a logged-in
+Public API routes (no session): registration, email verification, re-application, password reset, login. Every other API route requires a logged-in
 session (Sanctum SPA authentication: an HttpOnly session cookie plus a CSRF token on every state-changing request);
 a request without a valid session gets HTTP 401 `Unauthenticated`, and a state-changing request without a valid CSRF
 token gets HTTP 419.
@@ -38,9 +39,10 @@ token gets HTTP 419.
   catalog browsing (U17, U18), cart (U20, U21), order submission (U22), supplier order dashboard and status updates
   (U12, U13), automatic expiry of pending orders after 72 hours, order history and timeline (U23), real-time
   notifications (U38), logout (U16, U30, U37), a calendar of the current month in the sidebar (Story 17).
-- **Should Have (iteration 2):** bulk price update (U10), price lock (U11), product search (U19), order cancellation by
-  the store (U24), PDF invoice (U25), AI recommendations (U26), analytics (U14, U27, U35), favorite suppliers (U28).
-- **Could Have:** password reset (U5), profile updates (U15, U29).
+- **Should Have (iteration 2):** product search (U19, Story 18), favorite suppliers (U28, Story 19), order cancellation by
+  the store (U24, Story 20), password reset (U5, Story 21), profile updates (U15, U29, Story 22), then bulk price update
+  (U10), price lock (U11), PDF invoice (U25), analytics (U14, U27, U35) and AI recommendations (U26).
+- **Could Have:** nothing left; password reset and profile updates moved up on 2026-12-31.
 - **Won't Have (v1):** native mobile apps, ERP or accounting integration, GPS delivery tracking, online payments.
 
 ---
@@ -87,7 +89,7 @@ Added on 2026-12-22 from the threat models (`docs/lifecycle/threat-model/`), app
   | Route group                                   | Limit                                   | Counted per                |
   | :-------------------------------------------- | :-------------------------------------- | :------------------------- |
   | Login                                         | 10 requests per minute                  | client IP                  |
-  | Registration, re-application, email verification | 5 requests per minute                | client IP                  |
+  | Registration, re-application, email verification, password reset | 5 requests per minute                | client IP                  |
   | Directory, catalogs, categories (reads)       | 120 requests per minute                 | logged-in user             |
   | Order submission                              | 10 new submissions per minute           | store; a replay of an already used key (AC 6.5) is not counted |
   | Every other authenticated route               | 60 requests per minute                  | logged-in user             |
@@ -544,6 +546,187 @@ Conventions of this story:
 
 ---
 
+### Story 18: Search Products Across Suppliers
+
+Iteration 2 (U19), asked for by the project owner on 2026-12-31.
+
+**As a** store owner,  
+**I want to** search the products of all suppliers by word or by category,  
+**So that** I find what I need and compare prices without opening every catalog.
+
+Conventions of this story:
+
+- **What is searched.** Available products only (`is_active`, supplier approved and active), of every supplier.
+- **Search text** (`q`). Trimmed (4.0 "Blank"), then split into words at whitespace. A product matches when its name
+  contains every word, in any order and also inside a longer word. Names and words are compared after the normalisation
+  of Story 12. `%`, `_` and `\` are ordinary characters.
+- **Category** (`category_id`). Narrows the result to products of that category. A category that was deactivated still
+  finds the products that keep it; an id of no category finds nothing.
+- **At least one of the two is needed.** With both, a product must match both.
+- **Result.** Pages of 50 with `total` (4.1 "Lists"), by product name then id. Routes for store owners only, with the
+  read limit of 4.1 (120 requests per minute).
+- **Screen.** The search is sent by pressing Enter or the search button, not at each letter. The page address holds the
+  text, the category and the page number.
+
+| ID    | Given | When | Then |
+| :---- | :--- | :--- | :--- |
+| 18.1  | Available products "حليب طازج" and "جبنة بالحليب" of supplier A and "حليب مجفف" of supplier B, and "عصير" of A | The store owner searches for "حليب" | `total` 3 and exactly the three products with "حليب" in the name, by name then id, each with only `id`, `name`, `category_name_ar`, `category_name_en`, `unit`, `price`, `supplier_id` and `business_name` |
+| 18.2  | Products matching "rice": one available, one with `is_active = false`, one of a suspended supplier and one of a supplier that is not approved | The store owner searches for "rice" | Exactly the available one |
+| 18.3  | An available product "أرز بسمتي" and another "Basmati Rice" | The store owner searches for "ارز", for "بسمتي أرز" and for "RICE" | The first two find "أرز بسمتي"; the third finds "Basmati Rice" |
+| 18.4  | 3 available products in category X and 2 in category Y, one of each named with "tea" | The store owner sends category X alone, then category X with "tea" | Exactly the 3 of X; then exactly the one of X named with "tea" |
+| 18.5  | Any store owner | The search has no `category_id`, and `q` is missing or blank | `ValidationFailed` with error key `q` |
+| 18.6  | Any store owner | `q` has 101 characters after trimming; in another request `category_id` is not a whole number | `ValidationFailed` with error key `q`; then with error key `category_id` |
+| 18.7  | An available product "Juice 100%" and another "Juice 1000" | The store owner searches for "100%" | Exactly "Juice 100%" |
+| 18.8  | 120 available products named with "tea" | The store owner opens page 1, page 3, then page 4 | 50 products and `total` 120; the last 20; an empty page with `total` 120 |
+| 18.9  | A visitor, a supplier and an administrator | Each sends a search | `Unauthenticated`; `Forbidden`; `Forbidden` |
+| 18.10 | An available product found by a search (end-to-end) | The store owner adds it to the cart from the result, opens its supplier from the result, then presses Back | The cart has the product; the supplier's catalog opened; the same result is shown again with its text and category |
+| 18.11 | A search that finds nothing (end-to-end) | The store owner sends it | A message says that no product was found and names the searched text; the text stays in the field |
+
+---
+
+### Story 19: Keep a List of Favorite Suppliers
+
+Iteration 2 (U28), asked for by the project owner on 2026-12-31.
+
+**As a** store owner,  
+**I want to** mark suppliers as favorites and reach them from my home page,  
+**So that** I open the suppliers I order from every week without looking for them.
+
+Conventions of this story:
+
+- **Private.** Favorites belong to one store. No supplier or administrator can see them, and marking sends no
+  notification.
+- **Repeating is safe.** Marking a favorite again, or removing a supplier that is not a favorite, succeeds and changes
+  nothing.
+- **Hidden suppliers.** A favorite whose supplier is suspended is not listed; it comes back by itself when the supplier
+  is reactivated. It can still be removed meanwhile.
+- **List.** Pages of 50 with `total` (4.1 "Lists"), by business name then id. Every page also carries `supplier_ids`, the
+  ids of all listed favorites, so the screens can mark them. The directory and catalog answers of Story 4 do not change.
+
+| ID   | Given | When | Then |
+| :--- | :--- | :--- | :--- |
+| 19.1 | An approved, active supplier that is not a favorite of the store | The store owner marks it as a favorite, twice | HTTP 204 both times; the store has it as a favorite once |
+| 19.2 | A favorite of the store | The store owner removes it, twice | HTTP 204 both times; it is no longer a favorite |
+| 19.3 | Store X with favorites "Badr" and "Amal", and store Y with favorite "Cedar" | Store X's owner opens the favorites list | `total` 2 and exactly "Amal" then "Badr", each with only `id` and `business_name`; `supplier_ids` holds exactly their two ids |
+| 19.4 | A store with 52 favorites, one of them suspended | The store owner opens page 1, then page 2 | 50 suppliers, then 1; both pages have `total` 51 and the same 51 `supplier_ids`, without the suspended one |
+| 19.5 | A supplier that is pending, rejected or suspended, an id of no supplier and an id that is not a number | The store owner marks each as a favorite | `NotFound`, with the same status and body in every case; nothing is stored |
+| 19.6 | A favorite whose supplier is then suspended, and later reactivated | The store owner opens the favorites list after each change | It is absent, then listed again |
+| 19.7 | One supplier that is not a favorite | Two requests of the same store mark it concurrently (4.0) | Both get HTTP 204; the store has it as a favorite once |
+| 19.8 | A visitor, a supplier and an administrator | Each opens the favorites list, marks and removes a supplier (with a valid CSRF token) | `Unauthenticated`; `Forbidden`; `Forbidden`; nothing changes |
+| 19.9 | A store owner on the directory (end-to-end) | They mark a supplier with its favorite button, open the home page and press the supplier there | The button shows the marked state and tells it to screen readers (`aria-pressed`); the home page lists the supplier; its catalog opens |
+| 19.10 | A store owner without favorites (end-to-end) | They open the home page | The favorites area says how to add one and links to the directory |
+| 19.11 | A favorite button whose request gets no answer or an error (end-to-end) | The store owner presses it | The button returns to its earlier state and a message asks to try again |
+
+---
+
+### Story 20: Cancel a Pending Order
+
+Iteration 2 (U24), asked for by the project owner on 2026-12-31. The owner decided on 2026-12-18 that a store cancels
+only `pending` orders. An order is not edited: the store owner cancels it and submits a new one.
+
+**As a** store owner,  
+**I want to** cancel an order the supplier has not confirmed yet,  
+**So that** a mistake does not reach the supplier's preparation.
+
+Conventions of this story:
+
+- **Reason.** Required, 1–500 characters (4.1 "Size limits"), stored trimmed. It is text typed by a user and is only
+  ever shown as plain text.
+- **Order of checks.** CSRF token, session, role, an order of this store (`NotFound`), the 72 hours (`OrderExpired`),
+  the status (`InvalidTransition`), then the `reason` field (`ValidationFailed`), as for the supplier's actions.
+- **Stock.** It does not change, because only confirming reduces it.
+
+| ID    | Given | When | Then |
+| :---- | :--- | :--- | :--- |
+| 20.1  | A `pending` order of the store, of 4 units of a product with stock 10 | The store owner cancels it with the reason "Wrong quantity" | HTTP 200; status `cancelled`; stock 10; one status change (`pending` → `cancelled`, actor = the store owner, `reason_code = store_reason`, the trimmed reason, time = now) |
+| 20.2  | The order of 20.1 | The cancellation completes | The supplier gets one `order.cancelled_by_store` notification with `data.reference`, `data.reason` equal to the text and the `order_id`; the store owner gets none |
+| 20.3  | A `pending` order | The store owner cancels it with no reason, a blank one, or one of 501 characters after trimming | `ValidationFailed` with error key `reason`; the order stays `pending`; no notification |
+| 20.4  | One order in each of `confirmed`, `ready`, `completed`, `rejected` and `cancelled` | The store owner tries to cancel each | `InvalidTransition`; nothing changes |
+| 20.5  | A `pending` order created at time T that the expiry job has not processed yet | The store owner cancels it at T + 72 h or later | `OrderExpired`; the order becomes `cancelled` with `reason_code = expired`, with the notifications of 7.13 |
+| 20.6  | One `pending` order | The store owner's cancellation and the supplier's confirmation run concurrently (4.0) | The first to commit succeeds; the other returns `InvalidTransition`; the stock is reduced only when the confirmation won |
+| 20.7  | An order of another store, an id of no order and an id that is not a number | The store owner tries to cancel each | `NotFound`, with the same status and body in all three cases; nothing changes |
+| 20.8  | A visitor, a supplier and an administrator | Each tries to cancel an existing `pending` order (with a valid CSRF token) | `Unauthenticated`; `Forbidden`; `Forbidden`; nothing changes |
+| 20.9  | An order cancelled by its store with a reason | The store owner opens it (8.2) | The timeline is [`pending`, `cancelled`], and the last entry shows the store's business name and the reason |
+| 20.10 | A `pending` order and a `confirmed` one (end-to-end) | The store owner opens each | Only the `pending` one has the "Cancel order" button; pressing it asks for the reason first, and closing that question changes nothing |
+| 20.11 | A supplier with StockLink open and the live server running (end-to-end) | A store cancels a `pending` order addressed to it with the reason `<b>x</b>` | Within 5 seconds the alert shows the order's reference, and the list of notifications shows the reason exactly as typed |
+
+---
+
+### Story 21: Reset a Forgotten Password
+
+Iteration 2 (U5), moved up from "Could Have" by the project owner on 2026-12-31.
+
+**As a** supplier, store owner or administrator who forgot the password,  
+**I want to** set a new one through a link sent to my email address,  
+**So that** I get back into my account without asking anyone.
+
+Conventions of this story:
+
+- **Who gets a link.** Every account whose email address is verified, whatever its role, approval or status. A new
+  password changes none of these: a suspended or not approved account still cannot log in (1.5, 1.6).
+- **Link.** One use, valid 60 minutes, stored only as a hash. A newer link stops the older ones of the same account.
+  Opening the page does not use it; only a password that was accepted does.
+- **Emails.** `PasswordResetEmail` carries the link; `PasswordChangedEmail` tells that the password was changed and
+  carries neither a link that changes it nor the password. Subject and body are in Arabic and English. At most three
+  `PasswordResetEmail`s are sent to one address per hour, counted apart from the registration emails.
+- **Rate limit.** Both routes are public and count with registration: 5 requests per minute per client IP (4.1).
+- **Record.** Each reset writes one `audit_log` row `account.password_reset` with the account as actor and target and
+  no values.
+
+| ID    | Given | When | Then |
+| :---- | :--- | :--- | :--- |
+| 21.1  | An approved, active supplier, a store owner and an administrator, each with a verified email | A visitor asks for a reset for each address | HTTP 202 `PasswordResetRequested`; one `PasswordResetEmail` to each address with a link valid 60 minutes; the password and the sessions do not change |
+| 21.2  | An email without an account, one whose account is not verified, and one whose account is verified | A visitor asks for a reset for each | The same status and body in all three cases; only the verified one gets an email |
+| 21.3  | Any visitor | The email is blank or not an email address | `ValidationFailed` with error key `email`; no email is sent |
+| 21.4  | A link sent at time T, and the account logged in on two browsers | It is used before T + 60 min with a new password and the same confirmation | HTTP 204; the new password logs in and the old one gets `InvalidCredentials`; the next request from either browser gets `Unauthenticated`, and their live connections are closed; one `PasswordChangedEmail` is sent; no session is opened |
+| 21.5  | A link sent at time T | It is used at T + 60 min or later, a second time, or after a newer link was sent | `LinkExpired`; the password does not change |
+| 21.6  | An unused link | The password is shorter than 8 characters or differs from its confirmation, then a valid one is sent with the same link | `ValidationFailed` with error key `password`; then HTTP 204 |
+| 21.7  | One unused link | Two requests use it concurrently (4.0) | Exactly one succeeds; the other returns `LinkExpired` |
+| 21.8  | An email locked after 5 failed logins (1.3) | Its account resets the password, then logs in with it | Login succeeds: the reset ended the lock and set the failed-login count to 0 |
+| 21.9  | Three `PasswordResetEmail`s sent to one address in the last hour | A 4th reset is asked for | The same status and body as 21.1; no email; the newest link still works until its own end |
+| 21.10 | A suspended account with a verified email | It resets the password and logs in with it | The reset succeeds; the login returns `AccountSuspended` |
+| 21.11 | A verification or re-application link (Story 13) | Its token is sent as a reset link | `LinkExpired`; the password does not change |
+| 21.12 | A completed reset | The stored password, the audit row and the log are read | The password is a bcrypt hash with cost ≥ 10; neither the row nor the log holds the password, the token or the email address |
+| 21.13 | A visitor on the log in page (end-to-end) | They press "Forgot your password?", send their address, open the link and set a new password | The log in page opens and says that the password was changed; the new password logs in |
+| 21.14 | A visitor with an expired link (end-to-end) | They send a new password | A message says that the link no longer works, with a way to ask for a new one |
+
+---
+
+### Story 22: Update My Profile
+
+Iteration 2 (U15, U29), moved up from "Could Have" by the project owner on 2026-12-31. One story covers both roles.
+
+**As a** supplier or store owner,  
+**I want to** see my account's details and correct my name, business name and phone,  
+**So that** the businesses I trade with and the administrator see the right details.
+
+Conventions of this story:
+
+- **What can change.** `name`, `business_name` and `phone`, with the rules of registration (4.1 "Size limits"). The
+  change is immediate and needs no new approval.
+- **What cannot.** `email`, `role` and `license_number` are shown and cannot be changed here, because the approval was
+  given on them. When they are sent they are ignored, as any other field.
+- **Partial change.** A field that is not sent keeps its value. When one sent field is invalid, nothing is saved.
+- **Administrators** have no business profile, so they have no profile page.
+- **Names on orders.** Orders do not store business names, so orders made earlier show the new one too.
+- **Record.** A change writes one `audit_log` row `account.profile_changed`: the old and new `business_name` when it
+  changed, and only the field names for `name` and `phone`. A request that changes nothing writes no row.
+
+| ID    | Given | When | Then |
+| :---- | :--- | :--- | :--- |
+| 22.1  | A supplier, a store with a license number and a store without one | Each opens the profile | Only `role`, `name`, `business_name`, `phone`, `email` and `license_number` (`null` for the store that gave none) of its own account |
+| 22.2  | A supplier | It changes `name`, `business_name` and `phone` | HTTP 200 with the fields of 22.1 and the new, trimmed values; the directory (4.1) and the orders of its stores show the new business name; approval and status do not change |
+| 22.3  | A store owner | They send only `phone` | The phone changes; `name` and `business_name` stay |
+| 22.4  | A store owner | `name` is blank, `business_name` has 151 characters and `phone` has 21 | `ValidationFailed` with error keys exactly `name`, `business_name` and `phone`; nothing changes |
+| 22.5  | A store owner | A valid `phone` and a blank `name` are sent together | `ValidationFailed` with error key `name`; the phone does not change |
+| 22.6  | A supplier | The request also carries `email`, `role`, `license_number`, `approval_status`, `status` and another user's `id` | Those values do not change, and no other account changes |
+| 22.7  | A supplier | It changes `business_name` and `phone`, then sends the same values again | One `audit_log` row with the old and new business name and the field name `phone` without its value; the second request writes none |
+| 22.8  | A visitor and an administrator | Each opens the profile and sends a change (with a valid CSRF token) | `Unauthenticated`; `Forbidden`; nothing changes |
+| 22.9  | A signed-in store owner at 1366×768, 820×1180 and 390×844 (end-to-end) | They open the profile from any signed-in page, change the business name and save | A message says it was saved, and on the wide screen the sidebar shows the new business name without a page reload |
+| 22.10 | A store owner whose save gets no answer or an error (end-to-end) | They press "Save" | A message says it was not saved; what they typed stays in the fields |
+
+---
+
 ## 5. Non-Functional Requirements (NFRs)
 
 | ID        | Quality Attribute  | Target Metric & Measurement Condition                                                                                                                                                         |
@@ -564,10 +747,11 @@ Conventions of this story:
 - Registration never creates an administrator; administrators are created by a seed command.
 - A registration reaches the administrator only after its email address is verified through a one-time, 24-hour link.
 - An email is unique after trimming and lower-casing.
-- Login and registration answers never reveal whether an email has an account.
+- Login, registration and password reset answers never reveal whether an email has an account.
 - Five consecutive failed logins for an email lock it for 15 minutes; failures during the lock do not extend it, and
   a new count starts when the lock ends.
-- At most three registration emails are sent to one address per hour.
+- At most three registration emails, and at most three password reset emails, are sent to one address per hour.
+- A password reset link works once, for 60 minutes, and ends every session of the account.
 - Rejecting a registration or an order requires a non-blank reason.
 - A registration changes only from `pending` (approve or reject), or from `rejected` back to `pending` through a valid
   re-application link. Only approved accounts can be deactivated.
@@ -585,6 +769,10 @@ Conventions of this story:
 - A `pending` order expires 72 hours after creation; any action on it after that cancels it as expired.
 - A supplier sees and changes only its own products and the orders addressed to it; a store owner sees only its own
   cart and orders; every user sees only their own notifications. Records of others always answer `NotFound`.
+- A store owner cancels only a `pending` order, with a reason; an order is never edited.
+- A store's favorites are seen by that store only.
+- A supplier or store owner changes only the name, business name and phone of their own account; email, role and license
+  number stay as approved.
 - A user receives live events only on their own private channel.
 - An invoice is issued once an order is `ready`: lines never change, so the invoice matches exactly what the store
   collects (story U25, iteration 2).
@@ -617,6 +805,10 @@ Conventions of this story:
 | A supplier sees an order's lines and the store's note before deciding (Story 15, beside Story 7).                    | Project owner, 2026-12-27                             |
 | Logging out ends the session of the current browser only, without a question first (Story 16).                       | Project owner, 2026-12-30                            |
 | The sidebar calendar shows the current month only, without orders, requests or other dates (Story 17).               | Project owner, 2026-12-31                            |
+| The remaining features of the report are built before the delivery on 2027-01-25, starting with Stories 18 to 22. | Project owner, 2026-12-31 |
+| An order is not edited: the store cancels it while `pending`, with a reason, and submits a new one (Story 20). | Agent proposal, approved by the project owner with Stories 18 to 22, 2026-12-31 |
+| A password reset link lasts 60 minutes and is open to all three roles; the reset logs the account out everywhere (Story 21). | Agent proposal, approved by the project owner with Stories 18 to 22, 2026-12-31 |
+| A changed business name needs no new approval and leaves an audit entry; email and license number cannot be changed (Story 22). | Agent proposal, approved by the project owner with Stories 18 to 22, 2026-12-31 |
 
 ---
 
