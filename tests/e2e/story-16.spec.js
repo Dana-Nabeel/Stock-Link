@@ -21,7 +21,10 @@ async function expectLoggedOut(page) {
     await expect(page.getByRole('alert')).toHaveCount(0);
 }
 
-/** The browser loses its session. An answer still on its way sets the cookie again, so it is cleared until it stays away. */
+/**
+ * The browser loses its session. An answer still on its way sets the cookie again, so it is cleared until it stays away.
+ * Log in with `logInLive` first: a page that is still loading would get 401 and open the log in page by itself.
+ */
 async function endSession(page, context) {
     await expect(async () => {
         await context.clearCookies();
@@ -107,7 +110,7 @@ test('ac_16_11', async ({ page }) => {
 
 test('e2e_16_next_account_after_an_ended_session', async ({ page, context }) => {
     const [store, supplier] = [seedAccount('store'), seedAccount('supplier')];
-    await logIn(page, store);
+    await logInLive(page, store);
     const menu = page.getByRole('navigation', { name: 'القائمة الرئيسية' });
     await expect(menu.getByRole('link', { name: 'السلة' })).toBeVisible();
     await endSession(page, context);
@@ -121,7 +124,7 @@ test('e2e_16_next_account_after_an_ended_session', async ({ page, context }) => 
 });
 
 test('ac_16_12', async ({ page, context }) => {
-    await logIn(page, seedAccount('store'));
+    await logInLive(page, seedAccount('store'));
     await endSession(page, context);
 
     await button(page).click();

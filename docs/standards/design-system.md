@@ -120,8 +120,9 @@ The sidebar is the navigation for the store, supplier and administrator screens:
    (owner's request, 2026-12-30). It is fully round at its start, the navy has 24px round corners where the opening
    meets the page, and the shadow follows its outline. When another item is chosen, the opening slides to it in 400 ms
    (`useSlidingOpening`); with reduced motion it is there at once. On a page outside the menu the navy is whole.
-4. Below the menu each role gets a small calendar: delivery dates for a store, preparation dates for a supplier,
-   registration requests for the administrator. The week starts on Saturday, and today is a filled `accent` circle.
+4. Below the menu every role has a plain calendar of the current month (Story 17). Today's number stands very large and
+   faint (`navy-2`) behind the days, at the bottom corner on the end side; it is decoration, hidden from screen readers.
+   The week starts on Saturday, and today is a filled `accent` circle (owner's choice, 2026-12-31).
 5. "Log out" is at the foot of the sidebar, under a thin line. Below 1024px, where the sidebar is hidden, it is beside
    the bell: icon and text, and on a phone the icon only, with its text for screen readers (owner's choice, 2026-12-30).
 

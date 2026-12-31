@@ -129,6 +129,10 @@
         "reject_send": "إرسال الرفض",
         "license_in_list": "رقم الترخيص:"
     },
+    "calendar": {
+        "title": "{weekday}، {month} {year}",
+        "today": "{weekday}، {day} {month} {year}"
+    },
     "nav": {
         "label": "القائمة الرئيسية",
         "home": "الرئيسية",

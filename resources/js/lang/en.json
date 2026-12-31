@@ -129,6 +129,10 @@
         "reject_send": "Send rejection",
         "license_in_list": "License number:"
     },
+    "calendar": {
+        "title": "{weekday}, {month} {year}",
+        "today": "{weekday}, {day} {month} {year}"
+    },
     "nav": {
         "label": "Main menu",
         "home": "Home",

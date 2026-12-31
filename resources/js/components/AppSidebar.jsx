@@ -12,6 +12,7 @@ import {
 import { useRef } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { Logo } from '@/components/Logo';
+import { SidebarCalendar } from '@/components/SidebarCalendar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccount } from '@/lib/account';
 import { useCart } from '@/lib/cart';
@@ -77,7 +78,7 @@ function initials(name) {
  * The navigation of signed-in pages (design-system.md, "Sidebar"): a raised navy column held at full height, a
  * gradient header with the account, and the menu, whose active item is an opening in the navy that shows the page
  * and slides from item to item. The navy lies behind the menu on its own, so its shadow follows the opening.
- * `logout` is the button at its foot (Story 16).
+ * Below the menu is the current month (Story 17), and `logout` is the button at its foot (Story 16).
  */
 export function AppSidebar({ logout }) {
     const { language, t } = useLanguage();
@@ -111,7 +112,7 @@ export function AppSidebar({ logout }) {
                     <div ref={cover} data-sidebar-cover className="absolute inset-0 bg-sidebar" />
                 </div>
             </div>
-            <div className="relative rounded-t-[28px] bg-brand-gradient px-5 pt-6 pb-5">
+            <div className="relative shrink-0 rounded-t-[28px] bg-brand-gradient px-5 pt-6 pb-5">
                 <Logo onDark />
                 <div className="mt-6 flex items-center gap-3">
                     {account ? (
@@ -166,7 +167,9 @@ export function AppSidebar({ logout }) {
                 </ul>
             </nav>
 
-            <div className="relative border-t border-sidebar-ink/20 p-3">{logout}</div>
+            <SidebarCalendar />
+
+            <div className="relative shrink-0 border-t border-sidebar-ink/20 p-3">{logout}</div>
         </aside>
     );
 }
