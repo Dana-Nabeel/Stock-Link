@@ -1,6 +1,6 @@
 # Progress — StockLink
 
-Updated: 2026-12-29
+Updated: 2026-12-30
 
 ## Stories (iteration 1, report Green priority + registration; Story 13 is built first)
 
@@ -22,6 +22,7 @@ Updated: 2026-12-29
 - [x] Story 9: Receive and Read Notifications (Done)
 - [x] Story 11: Deactivate and Reactivate Accounts (Done)
 - [x] Story 12: Manage Product Categories (Done)
+- [x] Story 16: Log Out (Done; moved up from Could Have)
 
 ## Done in iteration 0 (setup)
 
@@ -129,6 +130,13 @@ Updated: 2026-12-29
   2026-12-29): `/admin/accounts` with cards or a list, search by business name, a status filter, and a side panel with
   the details and the button; email and phone are in the panel only. Nine `e2e_11_*` tests pass on Chromium, Firefox
   and WebKit at both sizes (54 runs)
+- Sidebar and boxes (owner's request, 2026-12-30): the active item is an opening that slides, and every box on signed-in
+  pages has the shadow `shadow-box` (`design-system.md`, "Sidebar" and "Boxes")
+- Story 16: `DELETE /api/sessions/current` ends the session of the browser that asks, then closes the user's live
+  connections; the account's other browsers connect again by themselves. The button is at the foot of the sidebar, and
+  beside the bell below 1024px (owner's choice, 2026-12-30). `useLogout` loads the log in page anew, and tells the
+  browser's other tabs to leave through a `BroadcastChannel`. Log in now forgets the account kept in the page's memory:
+  before, the next account on the same page saw the menu of the one whose session had ended
 - CI (`.github/workflows/ci.yml`, 2026-12-27): every pull request and every push to `main` runs Pint, PHPStan, ESLint,
   Prettier, the test suite on PostgreSQL 18, mutation tests on `app/Domain` (minimum score 90), `governance check` and
   the Vite build. The first run with every step green was pull request 13. The Playwright tests are not in CI; run them
@@ -140,7 +148,7 @@ Updated: 2026-12-29
 
 ## Next
 
-- A story for the sidebar calendar (design-system.md "Sidebar" item 4) and one for logout, when the owner wants them
+- A story for the sidebar calendar (design-system.md "Sidebar" item 4), when the owner wants it
 
 ## Open questions
 

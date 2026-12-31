@@ -122,6 +122,8 @@ The sidebar is the navigation for the store, supplier and administrator screens:
    (`useSlidingOpening`); with reduced motion it is there at once. On a page outside the menu the navy is whole.
 4. Below the menu each role gets a small calendar: delivery dates for a store, preparation dates for a supplier,
    registration requests for the administrator. The week starts on Saturday, and today is a filled `accent` circle.
+5. "Log out" is at the foot of the sidebar, under a thin line. Below 1024px, where the sidebar is hidden, it is beside
+   the bell: icon and text, and on a phone the icon only, with its text for screen readers (owner's choice, 2026-12-30).
 
 ### Boxes
 

@@ -77,8 +77,9 @@ function initials(name) {
  * The navigation of signed-in pages (design-system.md, "Sidebar"): a raised navy column held at full height, a
  * gradient header with the account, and the menu, whose active item is an opening in the navy that shows the page
  * and slides from item to item. The navy lies behind the menu on its own, so its shadow follows the opening.
+ * `logout` is the button at its foot (Story 16).
  */
-export function AppSidebar() {
+export function AppSidebar({ logout }) {
     const { language, t } = useLanguage();
     const { pathname } = useLocation();
     const account = useAccount();
@@ -164,6 +165,8 @@ export function AppSidebar() {
                     ))}
                 </ul>
             </nav>
+
+            <div className="relative border-t border-sidebar-ink/20 p-3">{logout}</div>
         </aside>
     );
 }

@@ -33,7 +33,8 @@ async function boxes(page) {
 async function expectRaised(page, paths) {
     for (const path of paths) {
         await page.goto(path);
-        await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+        // Below 1024px an open order hides the list with the page's title, so any heading will do.
+        await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible();
         const { count, flat } = await boxes(page);
         expect(count, path).toBeGreaterThan(0);
         expect(flat, path).toEqual([]);
