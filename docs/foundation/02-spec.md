@@ -37,7 +37,7 @@ token gets HTTP 419.
   (U32, U33), account deactivation (U34), category management (U36), product catalog (U6, U7), supplier directory and
   catalog browsing (U17, U18), cart (U20, U21), order submission (U22), supplier order dashboard and status updates
   (U12, U13), automatic expiry of pending orders after 72 hours, order history and timeline (U23), real-time
-  notifications (U38), logout (U16, U30, U37).
+  notifications (U38), logout (U16, U30, U37), a calendar of the current month in the sidebar (Story 17).
 - **Should Have (iteration 2):** bulk price update (U10), price lock (U11), product search (U19), order cancellation by
   the store (U24), PDF invoice (U25), AI recommendations (U26), analytics (U14, U27, U35), favorite suppliers (U28).
 - **Could Have:** password reset (U5), profile updates (U15, U29).
@@ -509,6 +509,41 @@ Conventions of this story:
 
 ---
 
+### Story 17: See the Current Month in the Sidebar
+
+Asked for by the project owner on 2026-12-31: a plain calendar of the current month. It shows no orders, dates of orders
+or registration requests, so it needs no API and no data of the account.
+
+**As a** logged-in store owner, supplier or administrator,  
+**I want to** see the current month in the sidebar,  
+**So that** I know today's date and its place in the month while I work.
+
+Conventions of this story:
+
+- **Current month only.** There is no way to another month, and a day cannot be pressed.
+- **Which day.** Today and the month follow the `Asia/Gaza` time zone, whatever the zone of the user's device.
+  The time itself is the device's clock.
+- **Look** (project owner's choice, 2026-12-31): "the big number". Today's number stands very large and faint behind the
+  month, at the bottom corner on the end side; it is decoration, hidden from screen readers. The title is today's
+  weekday, the month and the year. The week starts on Saturday and today is a filled `accent` circle
+  (design-system.md, "Sidebar"). Digits are Latin in both languages. Motion runs once after a full page load, not
+  when moving between pages, and not at all with reduced motion.
+- **Small screens.** It is part of the sidebar, so it is not shown below 1024px.
+
+| ID   | Given (all end-to-end) | When | Then |
+| :--- | :--- | :--- | :--- |
+| 17.1 | A logged-in store owner, supplier and administrator, on 31 December 2026, at 1366×768 | A signed-in page opens | The calendar is below the menu: the title "Thursday, December 2026", days 1 to 31, a large faint 31 behind them, 1 December under Tuesday, and only day 31 marked as today; the calendar, the header and "Log out" are wholly in view without scrolling |
+| 17.2 | A device set to another time zone, at 2026-12-31 22:00:00 UTC | A signed-in page opens | The calendar shows January 2027 with day 1 as today |
+| 17.3 | A signed-in page left open past midnight in Gaza | The new day begins, or a page hidden at that time is shown again | Within 60 seconds today, the title and the large number move to the new day, and to the new month when it changed, without a page reload |
+| 17.4 | The calendar in Arabic, then in English | The user switches the language | Month and weekday names are in that language, and the days run in its direction |
+| 17.5 | A screen reader user | They reach the calendar | It is one element whose name is today's full date ("Thursday, 31 December 2026"); the day numbers are hidden from screen readers, and nothing in it is in the Tab order |
+| 17.6 | A user who asks for reduced motion | A signed-in page opens | The calendar is there at once, without motion |
+| 17.7 | A viewport of 820×1180, and one of 390×844 | A signed-in page opens | The calendar is not shown |
+| 17.8 | A signed-in page whose calendar has appeared | The user opens another page from the menu | The calendar stays as it is, and its motion does not run again |
+| 17.9 | 1 May 2026, a month that covers six weeks, at 1366×768 | An administrator opens a signed-in page | Days 1 to 31 are all wholly in view without scrolling, and so is "Log out" |
+
+---
+
 ## 5. Non-Functional Requirements (NFRs)
 
 | ID        | Quality Attribute  | Target Metric & Measurement Condition                                                                                                                                                         |
@@ -581,6 +616,7 @@ Conventions of this story:
 | The administrator sees each applicant's name, email and phone before deciding (Story 14 replaces Story 2).            | Project owner, 2026-12-24                             |
 | A supplier sees an order's lines and the store's note before deciding (Story 15, beside Story 7).                    | Project owner, 2026-12-27                             |
 | Logging out ends the session of the current browser only, without a question first (Story 16).                       | Project owner, 2026-12-30                            |
+| The sidebar calendar shows the current month only, without orders, requests or other dates (Story 17).               | Project owner, 2026-12-31                            |
 
 ---
 

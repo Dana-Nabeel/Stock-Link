@@ -15,7 +15,8 @@
     "13": "e11528d2a23bda18cd26a8d5a6c64bdee2d5cca20941a530a686464c9ccb65d8",
     "14": "2fd569e9e30f7aeea3afec267ebce74253e47dea9224fc9e38ed1bf48ec63cba",
     "15": "fa395146e0b2bb5afeff43df1d025413516cf8e04a119e3ede91043c0afeea32",
-    "16": "f2c563201527e8ac7e75170ba2016e3b04825d0aa8b52288394b97a3d4375ee4"
+    "16": "f2c563201527e8ac7e75170ba2016e3b04825d0aa8b52288394b97a3d4375ee4",
+    "17": "7c6160a7afbd060737f9c130c2e3f479c240f4ca66074fecff15d24cc8674eec"
   },
   "deprecatedStories": {
     "2": {
@@ -252,10 +253,42 @@
         "specHash": "eb63a02aca79b2dbbca0982af23ea44c0faebde8f0db004286d9de93186f2dd5"
       },
       "hash": "64a9fbb31841c21bc397a4ff2aa76c46534eec673fdfc3b5942e632e0770d498"
+    },
+    {
+      "index": 7,
+      "timestamp": "2026-12-31T09:41:56.978Z",
+      "action": "APPROVE_SPEC",
+      "author": "Dana-Nabeel",
+      "previousHash": "64a9fbb31841c21bc397a4ff2aa76c46534eec673fdfc3b5942e632e0770d498",
+      "attestation": {
+        "isGit": true,
+        "userName": "Dana-Nabeel",
+        "userEmail": "213043608+Dana-Nabeel@users.noreply.github.com",
+        "commitSha": "f903796e9b5bc7d651cd141a6bee4edddebe851d",
+        "treeHash": "8d760ad74d2504675a89d93ed4f0038b53606dd4",
+        "signatureStatus": "E",
+        "signerName": "",
+        "signerKey": "B5690EEEBB952194",
+        "tagAnchor": {
+          "tag": "governance/spec-v7",
+          "commitSha": "f903796e9b5bc7d651cd141a6bee4edddebe851d",
+          "treeHash": "8d760ad74d2504675a89d93ed4f0038b53606dd4"
+        }
+      },
+      "details": {
+        "addedStories": [
+          "17"
+        ],
+        "updatedStories": [],
+        "prunedStories": [],
+        "totalActiveStories": 15,
+        "specHash": "de4f968bca940723428356d0e144b6d19105f6eebc3d98ecc824ac1e1f24842b"
+      },
+      "hash": "9811050e17c4f63c0cb7015029053b83e734105af7295a245c8c9d98eed639da"
     }
   ],
-  "lastVerifiedAt": "2026-12-30T13:18:51.458Z",
-  "lastApprovedAt": "2026-12-30T13:18:51.241Z",
+  "lastVerifiedAt": "2026-12-31T09:41:57.587Z",
+  "lastApprovedAt": "2026-12-31T09:41:56.978Z",
   "lastApprovedBy": "Dana-Nabeel",
-  "headAnchor": "ce8fde01cb6c19e0befe7d1cd648abbac4ee3cd1ee3821c79094d9790f8a9e67"
+  "headAnchor": "eea00acbf68c75d7dfb3990209fadd792b99f70ea9542204dc3661205907b65e"
 }
